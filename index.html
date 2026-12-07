@@ -99,9 +99,40 @@ button.opt:hover,button.opt:focus-visible{border-color:rgba(255,255,255,.75);bac
 #gl{touch-action:none}html{overscroll-behavior:none}
 #fail{display:none;position:fixed;inset:0;place-items:center;text-align:center;font:300 18px var(--serif);padding:24px}
 
+#fin{position:fixed;inset:0;z-index:20;pointer-events:none;color:#f6ecd6}
+#cap{position:absolute;left:0;right:0;bottom:calc(8vh + env(safe-area-inset-bottom,0px));text-align:center;opacity:0;transition:opacity 2s ease;padding:0 24px}
+#cap.on{opacity:1}
+#cap p{margin:0;font:400 clamp(22px,3vw,34px)/1.3 var(--serif);letter-spacing:.01em;text-shadow:0 0 22px rgba(255,200,110,.35),0 0 60px rgba(255,170,60,.18)}
+#cap small{display:block;margin-top:1em;font:300 11px var(--sans);letter-spacing:.4em;text-transform:uppercase;color:#e3bd62;opacity:0;transition:opacity 1.6s ease}
+#cap.hint small{opacity:1}
+#tapb{position:absolute;left:50%;top:5vh;width:min(72vw,560px);height:64vh;transform:translateX(-50%);background:none;border:0;padding:0;pointer-events:auto;cursor:pointer;border-radius:28px;-webkit-tap-highlight-color:transparent}
+#tapb[hidden]{display:none}
+#tapb:focus-visible{outline:1px dashed #d9a21f;outline-offset:6px}
+#lw{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 6vw}
+#letter{pointer-events:none;visibility:hidden;opacity:0;width:min(540px,100%);max-height:84vh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:clamp(26px,4vw,52px);transform-origin:50% 0;outline:none;scrollbar-width:thin;scrollbar-color:#dccaa0 transparent;
+ color:#4a3a22;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.3),0 24px 70px rgba(0,0,0,.6),0 0 70px rgba(255,196,100,.14);
+ background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),#fbf3e0}
+#letter.open{visibility:visible;opacity:1;pointer-events:auto;animation:unfold 1.5s cubic-bezier(.2,.8,.2,1) both}
+#letter>*{opacity:0}
+#letter.open>*{animation:pin 1.2s ease forwards;animation-delay:calc(1.1s + var(--i)*.55s)}
+#letter p{margin:0 0 var(--lmg,1.05em);font:400 var(--lfs,clamp(17px,1.5vw + 11px,22px))/var(--llh,1.75) var(--serif)}
+#letter p.sign{font:500 var(--sfs,clamp(25px,3vw,32px))/1.35 'Caveat','Segoe Script',cursive;color:#8a6a1c;margin:1.3em 0 0}
+#sfb{display:block;margin:1.2em auto 0;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;transition:box-shadow 1.4s ease,filter 1.4s ease;-webkit-tap-highlight-color:transparent}
+#sfb:focus-visible{outline:1px dashed #d9a21f;outline-offset:6px}
+#sfb g.pet{transform-box:fill-box;transform-origin:center;transition:transform 1.8s cubic-bezier(.3,.8,.3,1)}
+#sfb.bloom{box-shadow:0 0 38px 14px rgba(255,205,70,.5);filter:drop-shadow(0 0 8px rgba(255,190,40,.8))}
+#sfb.bloom g.pet{transform:rotate(26deg) scale(1.16)}
+.dp{position:fixed;z-index:30;width:10px;height:18px;margin:-9px 0 0 -5px;pointer-events:none;background:linear-gradient(#ffd54a,#e29b0c);border-radius:60% 40% 60% 40%/80% 80% 30% 30%;opacity:0;animation:drift var(--d) ease-out forwards}
+@keyframes unfold{0%{opacity:0;transform:perspective(1200px) rotateX(-88deg) scaleY(.5)}25%{opacity:1}100%{opacity:1;transform:perspective(1200px) rotateX(0) scaleY(1)}}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes drift{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.6)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@media (max-aspect-ratio:9/10){#lw{align-items:flex-end;justify-content:center;padding:0 5vw calc(3vh + env(safe-area-inset-bottom,0px))}#letter{max-height:68vh}#tapb{height:58vh}}
+@media (max-aspect-ratio:9/10) and (max-height:720px){#letter{max-height:72vh;padding:20px 22px}}
+@media (prefers-reduced-motion:reduce){#letter.open{animation:fadein .6s ease both}#letter.open>*{animation-duration:.5s;animation-delay:calc(.3s + var(--i)*.15s)}#sfb g.pet{transition-duration:.3s}}
 
 /* ===================== PIN GATE (opening scene) ===================== */
-html,body{overscroll-behavior:none;touch-action:none}
+html,body{overscroll-behavior:none;touch-action:none}#letter{touch-action:pan-y}
 #fx2{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:150}
 #mhint{position:fixed;left:0;right:0;top:calc(6vh + env(safe-area-inset-top,0px));margin:0;padding:0 20px;text-align:center;font:300 11px/1.7 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:#ecd6a2;opacity:0;transition:opacity 1.6s ease;pointer-events:none;z-index:5;text-wrap:balance}
 #mhint.on{opacity:.75}
@@ -277,6 +308,7 @@ html,body{overscroll-behavior:none;touch-action:none}
 <div id="ask">
 <div class="btns"><button class="opt" id="yes">YES</button><button class="opt" id="no">NO</button></div></div>
 <p id="mhint" aria-hidden="true"></p><div id="white"></div><div id="mem"><p id="memcap" aria-live="polite"></p><p id="memhint"></p></div><div id="fail">This experience needs a browser with WebGL enabled.</div>
+<div id="fin"><button id="tapb" hidden aria-label="Sunflower bouquet. Tap to see what is waiting for you"></button><div id="cap"><p>Something is waiting for you…</p><small>Tap the bouquet</small></div><div id="lw"><article id="letter" tabindex="-1" aria-label="A letter for you"><p style="--i:0">There’s a little something I’ve been wanting to tell you.</p><p style="--i:1">I’ve heard of the sunflower theory — how sunflowers turn towards the light, how they find warmth even on the cloudiest days.</p><p style="--i:2">And if I could wish for one little thing…</p><p style="--i:3">I wouldn’t want to be your sunshine.</p><p style="--i:4">I’d just want to be another sunflower beside you.</p><p style="--i:5">To stand next to you through the sunny days and the darker ones, to grow alongside you, and to make the little moments a little more beautiful.</p><p style="--i:6">No grand promises. No perfect words.</p><p style="--i:7">Just me, choosing to be there, one day at a time.</p><p class="sign" style="--i:8">A little sunflower, always wishing to bloom beside you.</p><button id="sfb" style="--i:9" aria-label="Sunflower. Tap to make it bloom"></button></article></div></div>
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="pin-name" data-state="idle">
 <div class="pin-neb"></div><div class="pin-halo"></div><canvas id="pin-fx" aria-hidden="true"></canvas>
 <main class="pin-panel" id="pin-panel" tabindex="-1">
@@ -645,21 +677,309 @@ const mUp=e=>{const d=mDrag;if(!d||d.id!==e.pointerId)return;mDrag=null;if(perfo
 addEventListener('pointerup',mUp,{passive:true});addEventListener('pointercancel',mUp,{passive:true});
 no.addEventListener('click',e=>{e.preventDefault();const r=yes.getBoundingClientRect();dodge(e.detail?lp0.x:r.left+r.width/2,e.detail?lp0.y:r.top+r.height/2)});
 
-/* ===================== FINALE BEGIN ===================== */
-/* ===================== THE FINALE: a little universe, just for her =====================
-   Reached straight from the Grand Prix on the same scroll. The race's floodlights became sparks; those sparks land exactly
-   on this world's swarm of golden light, and the scroll carries on:
-   - travel: the camera glides through layers of stars toward the swarm (the centre of her little universe), slowing down
-   - the sunflower: the swarm spirals in and settles on the surfaces of a real 3D sunflower (seed spiral, two whorls of
-     curved petals, bracts, stem and leaves), which then materialises out of the light (PBR materials, soft shadows,
-     light through the petals); it keeps turning slowly and its petals breathe
-   - the message: one paragraph at a time, each in the part of the screen the flower leaves free, while the camera
-     changes its angle between them
-   - goodbye: the camera pulls away, the flower lets go of some of its light, the light rises and becomes a constellation
-     (a sunflower drawn in stars) beside the Moon, and the last words stay on screen. A tap on the stars plays it again.
-   Shares the single renderer R; one draw loop; quality adapts to the device and to the frame time. */
-const END=(()=>{
- const C=typeof FINALE_CONFIG!=='undefined'?FINALE_CONFIG:{};
+/* ---------- FINAL SCENE: A Sunflower, Next to You ---------- */
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
+const rn=(a,b)=>a+Math.random()*(b-a);
+/* ===================== FINALE: a sunflower bouquet rebuilt from light =====================
+   Five sunflowers, stems, leaves, a paper wrap and a ribbon, all made of glowing particles.
+   One Points draw for the bouquet; every motion (gathering, blooming, sway, shimmer) happens on the GPU.
+   - discs: real sunflower seed spirals (golden angle), with the 21/34 parastichies brought out
+   - two whorls of golden ray petals that open from closed buds
+   - invisible depth-only discs behind each head, so what is behind a flower is hidden (it reads as solid)
+   - a golden comet of light that spirals up around the bouquet, rising pollen, a quiet starfield */
+const F={built:false,on:false,opened:false,base:1,T:0,px:0,yaw:0,spin:0,sv:0,pitch:0,lastDrag:-9,drag:null,ptX:0,ptY:0,ptS:0,cometT0:3.2,left:5,ready:false,key:null,onAll:null,
+ hs:[0,1,2,3,4].map(()=>({t0:-1,g0:-9})),pos0:{x:0,y:.3},pos1:{x:0,y:0,s:1},heads:[],occ:[],U:null};
+const cl01=x=>x<0?0:x>1?1:x;
+function buildFinale(){
+ F.built=true;
+ const sc=F.scene=new THREE.Scene(),cm=F.cam=new THREE.PerspectiveCamera(35,1,.1,90);cm.position.set(0,.4,9.5);cm.lookAt(0,.3,0);
+ const grp=F.grp=new THREE.Group();sc.add(grp);
+ const Q=mobile?.55:1,QH=mobile?.8:1,TAU=Math.PI*2,rnd=Math.random,V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ const U=F.U={uT:{value:0},uAsm:{value:0},uBloom:{value:-1},uPx:{value:800},uS:{value:1},uSw:{value:0},uSwirl:{value:RM?0:1},
+  uAmb:{value:0},uH:{value:-1},uT0:{value:-1e3},uBg:{value:1},uAsp:{value:1},uGl:{value:new THREE.Vector2(0,.05)},
+  uHB:{value:new THREE.Vector4()},uHB4:{value:0},uHG:{value:new THREE.Vector4()},uHG4:{value:0},uB0:{value:new THREE.Vector4(-1e3,-1e3,-1e3,-1e3)},uB4:{value:-1e3},
+  uPtr:{value:new THREE.Vector3()},uRp:{value:new THREE.Vector4(0,0,-1e3,0)}};
+
+ /* ---- particle buffers: open position, bud position, scattered start, colour, info ---- */
+ const P=[],BD=[],FR=[],CO=[],IN=[],BL=[];
+ function put(x,y,z,bx,by,bz,r,g,b,d,sz,idx,w,bl){P.push(x,y,z);BD.push(bx,by,bz);CO.push(r,g,b);
+  const a=rnd()*TAU,c=rnd()*2-1,q=Math.sqrt(1-c*c),rr=2.6+Math.pow(rnd(),.55)*8;FR.push(q*Math.cos(a)*rr,c*rr*.7+.3,q*Math.sin(a)*rr*.5+1.1);
+  IN.push(d,sz,rnd(),idx+Math.min(.99,Math.max(0,w)));BL.push(bl)}
+ const A=[0,0,0],B=[0,0,0];
+ const pw=t=>Math.pow(Math.sin(Math.PI*t),.7)*(1-.3*t)/.85;                       /* ray petal outline */
+ const lw=t=>Math.pow(Math.sin(Math.PI*Math.pow(t,.72)),.85);                     /* broad, pointed sunflower leaf */
+ const mixc=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+
+ /* ---- the five heads: centre, left, right, front-left, front-right ---- */
+ const HD=[[0,1.34,.15,0,.26,1,1.12],[-1.26,.72,-.4,-.62,.16,1,.96],[1.28,.78,-.36,.64,.14,1,.98],[-.6,-.06,.5,-.3,-.12,1,.8],[.7,-.12,.55,.36,-.16,1,.76]];
+ const occG=new THREE.CircleGeometry(.66,48),occM=new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide}),Z=V(0,0,1),up=V(0,1,0);
+ const PB=[1,.4,.03],PM=[1,.7,.07],PT=[1,.84,.22];
+ HD.forEach((h,hi)=>{
+  const c=V(h[0],h[1],h[2]),n=V(h[3],h[4],h[5]).normalize(),u=new THREE.Vector3().crossVectors(up,n).normalize(),v=new THREE.Vector3().crossVectors(n,u),s=h[6],spin=rnd()*TAU;
+  const H={c,n,u,v,s,i:hi};F.heads.push(H);
+  const L=(x,y,z,o)=>{o[0]=c.x+s*(u.x*x+v.x*y+n.x*z);o[1]=c.y+s*(u.y*x+v.y*y+n.y*z);o[2]=c.z+s*(u.z*x+v.z*y+n.z*z);return o};
+  const rd=.34,hd=.5+hi*.05;
+  /* disc florets on a Vogel spiral */
+  const M=Math.round(1700*s*s*QH);
+  for(let i=0;i<M;i++){const f=(i+.5)/M,r=rd*Math.sqrt(f),a=i*2.39996+spin;L(r*Math.cos(a),r*Math.sin(a),.075*(1-f*f)+.005*rnd(),A);
+   const col=f<.03?[.75,.72,.2]:f<.55?[.56,.25,.06]:f<.8?[.72,.33,.07]:rnd()<.35?[1,.85,.32]:[1,.55,.1];
+   const br=(.52+.32*Math.cos(TAU*i/34)+.2*Math.cos(TAU*i/21))*(.9+.2*rnd());
+   put(A[0],A[1],A[2],A[0],A[1],A[2],col[0]*br,col[1]*br,col[2]*br,hd+.12*f+.04*rnd(),f>.8?.026:.022,hi,1,0)}
+  /* green bracts behind the head */
+  const bp=Math.round(24*s*s*Q);
+  for(let k=0;k<22;k++){const phi=(k+.25)/22*TAU+spin,cp=Math.cos(phi),sp=Math.sin(phi);
+   for(let m=0;m<bp;m++){const t=rnd(),so=rnd()*2-1,w=Math.sin(Math.PI*Math.min(1,t*1.1))*(1-t*.6),rad=rd*.65+t*.36,lat=so*.05*w,j=.8+.4*rnd();
+    L(rad*cp-lat*sp,rad*sp+lat*cp,-.05-.12*t*t,A);put(A[0],A[1],A[2],A[0],A[1],A[2],.2*j,.55*j,.17*j,hd+.05*rnd(),.02,hi,1,0)}}
+  /* two whorls of ray petals; each particle knows its open and its bud position */
+  for(const wh of[0,1]){const NP=17,W=wh?.1:.118,Lb=wh?.54:.65,r0=rd*(wh?.9:.97),aO=wh?.3:.12,aB=wh?1.42:1.3,zO=wh?.02:0,ppp=Math.round((wh?120:155)*s*s*QH);
+   for(let k=0;k<NP;k++){const phi=(k+(wh?.5:0))/NP*TAU+spin+(rnd()-.5)*.06,cp=Math.cos(phi),sp=Math.sin(phi),
+     Lp=Lb*(.92+.16*rnd()),Wp=W*(.9+.2*rnd()),dr=.1+.14*rnd(),tw=(rnd()-.5)*.3,ao=aO+(rnd()-.5)*.08,bl=rnd()*.1;
+    for(let m=0;m<ppp;m++){let t,so,kind;const q=rnd();
+     if(q<.46){t=Math.pow(rnd(),.8);so=(rnd()<.5?-1:1)*(.96+.04*rnd());kind=2}
+     else if(q<.56){t=rnd()*.9;so=(m%2?0:(rnd()<.5?-.5:.5))+(rnd()-.5)*.03;kind=1}
+     else{do{t=rnd()}while(rnd()>pw(t));so=rnd()*2-1;kind=0}
+     const w=pw(t),al=t*Lp,lat=so*Wp*w,hh=Lp*(.1*t-dr*t*t)+.28*Wp*so*so*w+tw*lat*t;
+     const pp=(alpha,lm,o)=>{const a2=al*lm,ca=Math.cos(alpha),sa=Math.sin(alpha),rad=r0+a2*ca-hh*lm*sa;return L(rad*cp-lat*lm*sp,rad*sp+lat*lm*cp,a2*sa+hh*lm*ca+zO,o)};
+     pp(ao,1,A);pp(aB,.72,B);
+     let col=mixc(mixc(PB,PM,sm(0,.35,t)),PT,sm(.55,1,t));const j=.9+.2*rnd();
+     col=kind===2?[col[0]*j,(col[1]*1.02+.02)*j,col[2]*.95*j]:kind===1?[col[0]*.8*j,col[1]*.7*j,col[2]*.6*j]:[col[0]*.72*j,col[1]*.64*j,col[2]*.52*j];
+     put(A[0],A[1],A[2],B[0],B[1],B[2],col[0],col[1],col[2],hd+.15+.2*t+.05*rnd(),kind===0?.024:.018,hi,1,bl)}}}
+  /* depth-only disc: hides whatever is behind this head (stems, the back paper, other heads) */
+  const oc=new THREE.Mesh(occG,occM);oc.quaternion.setFromUnitVectors(Z,n);oc.userData={c:c.clone().addScaledVector(n,-.055*s),s,ph:hi*1.7};
+  oc.position.copy(oc.userData.c);oc.scale.setScalar(.001);oc.renderOrder=1;grp.add(oc);F.occ.push(oc)});
+
+ /* ---- stems: from the back of each head, gathered into the wrap ---- */
+ const G=V(0,-1.02,.05),T=V(0,0,0),N=V(0,0,0),Bn=V(0,0,0),pt=V(0,0,0);
+ const swayAt=(H,y)=>Math.pow(cl01((y-G.y)/(H.c.y-G.y)),1.6);
+ F.heads.forEach(H=>{const c=H.c,x=c.x,p0=c.clone().addScaledVector(H.n,-.12*H.s);
+  const cu=H.stem=new THREE.CatmullRomCurve3([p0,V(x*.78,c.y-.42,c.z*.6-.12),V(x*.22,G.y+.18,G.z+c.z*.2),V(x*.12,G.y-.3,G.z),V(x*.05,-2.42,0)],false,'centripetal');
+  const ns=Math.round(1050*Q);
+  for(let m=0;m<ns;m++){const uu=rnd();cu.getPointAt(uu,pt);cu.getTangentAt(uu,T);N.crossVectors(T,Z);if(N.lengthSq()<1e-4)N.set(1,0,0);N.normalize();Bn.crossVectors(T,N);
+   const th=rnd()*TAU,q=rnd(),hair=q>.93,rad=(.03+.016*uu)*H.s*(q<.18?rnd()*.5:hair?1.6+rnd()*.6:1),j=.85+.3*rnd();
+   const x2=pt.x+rad*(Math.cos(th)*N.x+Math.sin(th)*Bn.x),y2=pt.y+rad*(Math.cos(th)*N.y+Math.sin(th)*Bn.y),z2=pt.z+rad*(Math.cos(th)*N.z+Math.sin(th)*Bn.z);
+   const col=hair?[.32,.46,.26]:rnd()<.3?[.48,.95,.4]:[.24,.68,.22];
+   put(x2,y2,z2,x2,y2,z2,col[0]*j,col[1]*j,col[2]*j,.04+.36*cl01((pt.y+2.45)/4)+.03*rnd(),hair?.014:.02,H.i,swayAt(H,pt.y),0)}});
+
+ /* ---- leaves: broad, serrated, veined; they unfurl from their stalks ---- */
+ const LV=[[1,.42,198,.86,.38,.55,.12],[2,.42,-18,.86,.38,-.55,.12],[0,.5,148,.74,.33,.75,-.2],[0,.58,32,.72,.32,-.75,-.2],
+  [3,.55,218,.74,.34,.45,.22],[4,.55,-38,.74,.34,-.45,.22],[-1,0,196,.95,.42,.35,-.15],[-1,0,-16,.95,.42,-.35,-.15]];
+ LV.forEach(l=>{const H=F.heads[Math.max(0,l[0])],ang=l[2]*Math.PI/180,own=l[0]>=0;
+  const S=own?H.stem.getPointAt(l[1]):G.clone().add(V(Math.cos(ang)*.25,.12,.15));
+  const d=V(Math.cos(ang),Math.sin(ang),l[6]).normalize(),Lf=l[3],Wf=l[4],e2=new THREE.Vector3().crossVectors(Z,d).normalize(),e2b=new THREE.Vector3().crossVectors(d,e2);
+  e2.multiplyScalar(Math.cos(l[5])).addScaledVector(e2b,Math.sin(l[5]));const e3=new THREE.Vector3().crossVectors(d,e2).normalize();
+  const base=S.clone().addScaledVector(d,.16*Lf),idx=own?H.i:5,wS=own?swayAt(H,S.y):0,nl=Math.round(1700*Lf*Lf*Q);
+  for(let m=0;m<nl;m++){const q=rnd(),j=.85+.3*rnd();
+   if(q<.05){const tt=rnd();pt.copy(S).addScaledVector(d,.16*Lf*tt);put(pt.x,pt.y,pt.z,S.x,S.y,S.z,.36*j,.82*j,.3*j,.3+.04*rnd(),.019,idx,wS,-.5);continue}
+   let t,so,kind;
+   if(q<.36){t=Math.pow(rnd(),.9);so=rnd()<.5?-1:1;kind=2}
+   else if(q<.46){t=rnd();so=(rnd()-.5)*.04;kind=1}
+   else if(q<.6){const jv=(rnd()*6)|0,qq=rnd();t=.08+.13*jv+.2*Math.pow(qq,1.2);so=(rnd()<.5?-1:1)*.86*qq;kind=1}
+   else{do{t=rnd()}while(rnd()>lw(t));so=rnd()*2-1;kind=0}
+   let w=lw(Math.min(1,t));if(kind===2)w*=.93+.07*((t*16)%1);
+   const al=Math.min(1,t)*Lf,lat=so*Wf*w,hh=Lf*(.16*t-.3*t*t)+.22*Wf*so*so*w;
+   pt.copy(base).addScaledVector(d,al).addScaledVector(e2,lat).addScaledVector(e3,hh);
+   const col=kind===2?[.4,.9,.35]:kind===1?[.32,.78,.3]:[.15,.5,.17];
+   put(pt.x,pt.y,pt.z,base.x+(pt.x-base.x)*.12,base.y+(pt.y-base.y)*.12,base.z+(pt.z-base.z)*.12,col[0]*j,col[1]*j,col[2]*j,.28+.22*t+.06*rnd(),kind===0?.022:.019,idx,wS,-.45+.15*t+.05*rnd())}});
+
+ /* ---- the wrap: a tall back sheet and a lower front sheet, with creases and glowing rims ---- */
+ const yB=-2.46;
+ const sheet=(n,th0,th1,top,rTop,yRef,zOff,rim,crease,fill)=>{const cr=[];for(let i=0;i<5;i++)cr.push(th0+(th1-th0)*(i+.5+(rnd()-.5)*.4)/5);
+  for(let m=0;m<n;m++){const q=rnd();let th=th0+rnd()*(th1-th0),kind=0;if(q>=.22&&q<.34){th=cr[(rnd()*5)|0]+(rnd()-.5)*.02;kind=1}else if(q>=.34&&q<.4){th=rnd()<.5?th0:th1;kind=2}else if(q<.22)kind=3;
+   const yT=top(th),y=kind===3?yT:yB+(yT-yB)*(kind===1?rnd():Math.sqrt(rnd())),r=.09+(rTop-.09)*Math.max(0,(y-yB)/(yRef-yB)),j=.85+.3*rnd(),col=kind>=2?rim:kind===1?crease:fill;
+   const x=r*Math.cos(th),z=-r*Math.sin(th)*.6+zOff;put(x,y,z,x,y,z,col[0]*j,col[1]*j,col[2]*j,.05+.3*rnd()+.1*cl01((y-yB)/2.4),.022,5,0,0)}};
+ sheet(Math.round(4200*Q),-.04*Math.PI,1.04*Math.PI,th=>-.32+.55*Math.max(0,Math.sin(th))+.05*Math.sin(th*9),1.45,-.32,-.05,[.85,.7,.5],[.55,.43,.32],[.4,.31,.23]);
+ sheet(Math.round(5200*Q),1.06*Math.PI,1.94*Math.PI,th=>-.95+.16*Math.abs(Math.cos(th))+.04*Math.sin(th*11),1.42,-.95,.05,[1,.76,.6],[.66,.45,.37],[.48,.32,.27]);
+
+ /* ---- ribbon: a band, a bow and two tails ---- */
+ const y0=-1.42,rB=.09+1.32*((y0-yB)/(-.98-yB)),K=V(0,y0,rB*.6+.07),RE=[1,.45,.6],RF=[.7,.22,.36];
+ const rib=(x,y,z,edge)=>{const j=.85+.3*rnd(),col=edge?RE:RF;put(x,y,z,x,y,z,col[0]*j,col[1]*j,col[2]*j,.55+.1*rnd(),.02,5,0,0)};
+ for(let m=0,n=Math.round(500*Q);m<n;m++){const th=(1.08+rnd()*.84)*Math.PI,r=rB+.015,e=rnd()<.4,wv=e?(rnd()<.5?-.5:.5):rnd()-.5;rib(r*Math.cos(th),y0+wv*.075,-r*Math.sin(th)*.6+.06,e)}
+ for(const sg of[-1,1]){
+  for(let m=0,n=Math.round(700*Q);m<n;m++){const u=rnd()*TAU,e=rnd()<.4,wv=(e?(rnd()<.5?-.5:.5):rnd()-.5)*.075;
+   rib(K.x+sg*.36*(1-Math.cos(u))/2,K.y+.16*Math.sin(u)+.04*(1-Math.cos(u))/2+Math.cos(u*.5)*wv,K.z+.07*Math.sin(u/2)+Math.sin(u*.5)*.8*wv,e)}
+  for(let m=0,n=Math.round(350*Q);m<n;m++){const q=rnd(),e=rnd()<.4,wv=(e?(rnd()<.5?-.5:.5):rnd()-.5)*.07;
+   rib(K.x+sg*(.04+.2*q)+wv,K.y-.04-.52*q,K.z+.03*Math.sin(q*6)+.02+sg*wv*.3,e)}}
+ for(let m=0,n=Math.round(150*Q);m<n;m++){const a=rnd()*TAU,b=Math.acos(rnd()*2-1),r=Math.cbrt(rnd());rib(K.x+.055*r*Math.sin(b)*Math.cos(a),K.y+.045*r*Math.cos(b),K.z+.03*r*Math.sin(b)*Math.sin(a)+.01,r>.8)}
+
+ /* ---- GPU: shaders ---- */
+ const spr=`uniform float uGain;varying vec3 vC;varying float vA;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;gl_FragColor=vec4(vC*vA*uGain*(exp(-r*4.5)*.85+.15*(1.-r)),1.);}`;
+ const pm=(vs,gain)=>{const m=new THREE.ShaderMaterial({uniforms:Object.assign({},U,{uGain:{value:gain||1}}),vertexShader:vs,fragmentShader:spr,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});m.toneMapped=false;return m};
+ const pts=(geo,mat,ro,parent)=>{const p=new THREE.Points(geo,mat);p.frustumCulled=false;p.renderOrder=ro;(parent||grp).add(p);return p};
+ const f32=a=>new Float32Array(a),ga=(g,k,a,n)=>g.setAttribute(k,new THREE.BufferAttribute(a instanceof Float32Array?a:f32(a),n));
+
+ const bq=new THREE.BufferGeometry();ga(bq,'position',P,3);ga(bq,'aBud',BD,3);ga(bq,'aFrom',FR,3);ga(bq,'aCol',CO,3);ga(bq,'aInfo',IN,4);ga(bq,'aBl',BL,1);
+ pts(bq,pm(`uniform float uT,uAsm,uBloom,uPx,uS,uSw,uSwirl,uAsp,uHB4,uHG4;uniform vec4 uHB,uHG,uRp;uniform vec3 uPtr;attribute vec3 aBud,aFrom,aCol;attribute vec4 aInfo;attribute float aBl;varying vec3 vC;varying float vA;
+  float qe(float x){x=clamp(x,0.,1.);return x<.5?16.*x*x*x*x*x:1.-pow(-2.*x+2.,5.)/2.;}
+  float ob(float x){x=clamp(x,0.,1.)-1.;return 1.+2.2*x*x*x+1.2*x*x;}
+  void main(){float sd=aInfo.z,k=qe((uAsm-aInfo.x*.55)/.45),id=floor(aInfo.w),
+    hb=id<.5?uHB.x:id<1.5?uHB.y:id<2.5?uHB.z:id<3.5?uHB.w:uHB4,hg=id<.5?uHG.x:id<1.5?uHG.y:id<2.5?uHG.z:id<3.5?uHG.w:id<4.5?uHG4:0.,
+    b=ob(((aBl<0.?uBloom:hb)-aBl)/.6),fl=1.-k;   /* petals open when she wakes their flower; leaves unfurl on their own */
+   vec3 p=mix(aFrom,mix(aBud,position,b),k);
+   float an=fl*fl*uSwirl*(2.4+sd*1.2),c=cos(an),s=sin(an);p.xz=mat2(c,-s,s,c)*p.xz;
+   p+=fl*.45*vec3(sin(uT*.7+sd*40.),cos(uT*.6+sd*31.),sin(uT*.5+sd*17.));
+   float w=fract(aInfo.w)*uSw,ph=id*1.7;
+   p+=w*vec3(sin(uT*.7+ph)*.05+sin(uT*1.9+ph*2.)*.01,sin(uT*.9+ph)*.012,sin(uT*.55+ph+1.)*.04);
+   p+=k*.004*vec3(sin(uT*1.3+sd*90.),sin(uT*1.1+sd*70.),cos(uT*1.7+sd*50.));
+   vec4 mv=modelViewMatrix*vec4(p,1.);float dz=-mv.z;
+   vec2 dv=mv.xy-uPtr.xy*vec2(uAsp,1.)*.3153*dz;float dl=length(dv)+1e-4,kk=uPtr.z*exp(-dl*dl/(.25*uS*uS));mv.xy+=dv/dl*kk*.2*uS;mv.z+=kk*.15*uS;
+   vec2 dq=mv.xy-uRp.xy*vec2(uAsp,1.)*.3153*dz;float ql=length(dq)+1e-4,ag=uT-uRp.z,rg=uRp.w*step(0.,ag)*exp(-pow((ql-ag*2.4*uS)/(.2*uS),2.))*exp(-ag*1.4);
+   mv.xy+=dq/ql*rg*.12*uS;mv.z+=rg*.1*uS;gl_Position=projectionMatrix*mv;
+   gl_PointSize=min(48.,aInfo.y*uPx*uS*(1.+.6*fl)/-mv.z);
+   float tw=.82+.18*sin(uT*(1.2+sd*2.5)+sd*60.);
+   vC=mix(vec3(1.,.8,.45)*.55,aCol,k*k)*tw*(1.+kk*.6+rg*.9+hg*1.2)
+    *(id<4.5&&aBl>=0.?mix(.5+.2*sin(uT*2.6+id*1.3),1.,clamp(hb*1.6,0.,1.)):1.);   /* a sleeping flower glows softly, as if breathing */vA=mix(.5,1.,k);}`,1.3),2);
+
+ /* the comet of light that spirals up around the bouquet */
+ const nc=Math.round(2600*(mobile?.6:1)),cj=new Float32Array(nc*4),cs=new Float32Array(nc),cp=new Float32Array(nc*3);
+ for(let i=0;i<nc;i++){const a=rnd()*TAU,z=rnd()*2-1,q=Math.sqrt(1-z*z),r=rnd();cj.set([q*Math.cos(a)*r,z*r,q*Math.sin(a)*r,Math.pow(rnd(),1.6)],i*4);cs[i]=rnd()}
+ const cg=new THREE.BufferGeometry();ga(cg,'position',cp,3);ga(cg,'aJ',cj,4);ga(cg,'aS',cs,1);
+ pts(cg,pm(`uniform float uT,uPx,uS,uH,uAmb;attribute vec4 aJ;attribute float aS;varying vec3 vC;varying float vA;
+  vec3 path(float u){float a=5.1+u*6.2832*1.6,r=mix(1.85,1.15,u);return vec3(r*cos(a),mix(-2.3,2.3,u),r*sin(a)*.8);}
+  void main(){float f=aJ.w,u=uH-f*.38;vec3 p=path(clamp(u,0.,1.))+aJ.xyz*(.012+.2*f*f*aS)-vec3(0.,.35*f*f,0.);
+   p+=f*.03*vec3(sin(uT*2.+aS*30.),cos(uT*1.7+aS*20.),sin(uT*1.3+aS*10.));
+   vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;float hd=1.-smoothstep(0.,.06,f);
+   gl_PointSize=min(40.,(.022+.05*hd)*uPx*uS/-mv.z);
+   vA=uAmb*pow(1.-f,1.7)*smoothstep(0.,.04,u)*(1.-smoothstep(.93,1.,u))*step(0.,u)*step(u,1.)*(.6+.4*sin(uT*9.+aS*50.));
+   vC=mix(vec3(1.,.72,.28),vec3(1.,.97,.86),hd*.8+.2*(1.-f));}`),3);
+
+ /* rising pollen */
+ const np=Math.round(900*Q),pp=new Float32Array(np*3),ps=new Float32Array(np);
+ for(let i=0;i<np;i++){pp.set([(rnd()*2-1)*2.3,rnd()*5.6-2.7,(rnd()*2-1)*1.6],i*3);ps[i]=rnd()}
+ const pg=new THREE.BufferGeometry();ga(pg,'position',pp,3);ga(pg,'aS',ps,1);
+ pts(pg,pm(`uniform float uT,uPx,uS,uAmb;attribute float aS;varying vec3 vC;varying float vA;
+  void main(){vec3 p=position;float y=mod(p.y+2.7+uT*(.06+.08*aS),5.6)-2.7;p.y=y;p.x+=sin(uT*.31+aS*20.)*.18;p.z+=cos(uT*.27+aS*13.)*.14;
+   vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;float big=step(.9,aS),tw=.5+.5*sin(uT*(1.+aS*3.)+aS*50.);
+   gl_PointSize=min(40.,mix(.016,.06,big)*uPx*uS/-mv.z);
+   vA=uAmb*smoothstep(-2.7,-2.,y)*(1.-smoothstep(2.,2.9,y))*mix(.9,.18,big)*(.35+.65*tw);vC=mix(vec3(1.,.78,.34),vec3(1.,.92,.7),fract(aS*7.));}`),4);
+
+ /* golden glints that fall from the flowers when the letter opens */
+ const nw=Math.round(700*Q),wp=new Float32Array(nw*3),wv=new Float32Array(nw*3),wsd=new Float32Array(nw),whd=new Float32Array(nw);
+ for(let i=0;i<nw;i++){const H=F.heads[(rnd()*5)|0],a=rnd()*TAU,r=(.35+.6*rnd())*H.s,o=H.c.clone().addScaledVector(H.u,Math.cos(a)*r).addScaledVector(H.v,Math.sin(a)*r),dv=o.clone().sub(H.c).normalize();
+  wp.set([o.x,o.y,o.z],i*3);wv.set([dv.x*.25+(rnd()-.5)*.2,dv.y*.2+.12+rnd()*.15,.2+rnd()*.25],i*3);wsd[i]=rnd();whd[i]=H.i}
+ const wg=new THREE.BufferGeometry();ga(wg,'position',wp,3);ga(wg,'aV',wv,3);ga(wg,'aS',wsd,1);ga(wg,'aH',whd,1);
+ pts(wg,pm(`uniform float uT,uPx,uS,uB4;uniform vec4 uB0;attribute vec3 aV;attribute float aS,aH;varying vec3 vC;varying float vA;
+  void main(){float age=uT-(aH<.5?uB0.x:aH<1.5?uB0.y:aH<2.5?uB0.z:aH<3.5?uB0.w:uB4)-aS*.5;vec3 p=position+aV*age+vec3(sin(age*2.1+aS*30.)*.1*age,-.11*age*age,cos(age*1.7+aS*20.)*.06*age);
+   vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=min(40.,(.028+.02*fract(aS*9.))*uPx*uS/-mv.z);
+   vA=step(0.,age)*smoothstep(0.,.25,age)*(1.-smoothstep(2.6,4.6,age))*(.6+.4*sin(age*8.+aS*40.));vC=mix(vec3(1.,.62,.1),vec3(1.,.88,.35),fract(aS*5.));}`),5);
+ F.burst=i=>{const t=U.uT.value;if(i<4)U.uB0.value.setComponent(i,t);else U.uB4.value=t};F.shower=()=>{for(let i=0;i<5;i++)F.burst(i)};
+
+ /* a quiet starfield far behind */
+ const nst=mobile?800:1400,sp=new Float32Array(nst*3),ss=new Float32Array(nst);
+ for(let i=0;i<nst;i++){sp.set([(rnd()*2-1)*32,(rnd()*2-1)*16,-20-rnd()*14],i*3);ss[i]=rnd()}
+ const sg=new THREE.BufferGeometry();ga(sg,'position',sp,3);ga(sg,'aS',ss,1);
+ pts(sg,pm(`uniform float uT,uPx,uAmb;attribute float aS;varying vec3 vC;varying float vA;
+  void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=min(6.,(.025+.035*fract(aS*13.))*uPx/-mv.z);
+   vA=uAmb*(.35+.65*(.5+.5*sin(uT*(.6+aS*1.7)+aS*40.)))*(.2+.6*fract(aS*7.));vC=mix(vec3(.75,.82,1.),vec3(1.,.9,.75),fract(aS*3.));}`),0,sc);
+
+ /* night sky: starts as the pure white the memories ended on, then opens from the edges inward */
+ const bgm=new THREE.ShaderMaterial({uniforms:{uBg:U.uBg,uAsp:U.uAsp,uGl:U.uGl,uAmb:U.uAmb},depthTest:false,depthWrite:false,
+  vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader:`uniform float uBg,uAsp,uAmb;uniform vec2 uGl;varying vec2 vU;
+   void main(){vec2 p=(vU-.5)*vec2(uAsp,1.);float r=length(p);
+    vec3 c=mix(vec3(.034,.03,.058),vec3(.005,.005,.014),smoothstep(0.,.95,r));vec2 g=p-uGl;
+    c+=vec3(.15,.085,.02)*exp(-dot(g,g)*5.5)*(.35+.4*uAmb)+vec3(.04,.04,.09)*exp(-r*r*1.4)*.5;
+    c=mix(c,vec3(1.),smoothstep(0.,1.,uBg*1.8-r*.8*(1.-uBg*uBg)));
+    c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}`});
+ bgm.toneMapped=false;const bgq=new THREE.Mesh(new THREE.PlaneGeometry(2,2),bgm);bgq.frustumCulled=false;bgq.renderOrder=-1;sc.add(bgq);
+
+ /* the small sunflower button at the end of the letter */
+ const svg=['<svg viewBox="0 0 100 100" width="56" height="56" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd54a"/><stop offset="1" stop-color="#e39a0b"/></linearGradient><radialGradient id="sd"><stop offset="0" stop-color="#2e1a09"/><stop offset="1" stop-color="#5a3412"/></radialGradient></defs><g class="pet">'];
+ for(let i=0;i<14;i++)svg.push('<ellipse cx="50" cy="19" rx="6.5" ry="16" fill="url(#sg)" transform="rotate('+i*360/14+' 50 50)"/>');
+ for(let i=0;i<14;i++)svg.push('<ellipse cx="50" cy="24" rx="5.5" ry="12" fill="#f4b81c" transform="rotate('+(i*360/14+13)+' 50 50)"/>');
+ svg.push('</g><circle cx="50" cy="50" r="15" fill="url(#sd)"/><circle cx="50" cy="50" r="10" fill="none" stroke="#8a5a1a" stroke-width="1.2" stroke-dasharray="1.2 2.2"/></svg>');$('#sfb').innerHTML=svg.join('');
+}
+function flay(){if(!F.cam)return;const a=innerWidth/innerHeight,c=F.cam,tn=Math.tan(17.5*Math.PI/180);c.aspect=a;c.updateProjectionMatrix();const vh=2*9.5*tn,vw=vh*a,pt=a<.9;
+ F.base=Math.min(1,vw*.94/4.2,vh*.76/4.9);F.pos0={x:0,y:.3+vh*(pt?.05:.03)+.08*F.base};
+ F.pos1=pt?{x:0,y:vh*.33,s:F.base*.52}:{x:-vw*.24,y:.3,s:F.base*.9};
+ F.U.uPx.value=innerHeight*R.getPixelRatio()/(2*tn)*(mobile?1.15:1);F.U.uAsp.value=a;
+ if(F.opened){F.grp.position.set(F.pos1.x,F.pos1.y,0);F.grp.scale.setScalar(F.pos1.s)}
+ else{F.grp.position.set(F.pos0.x,F.pos0.y,0);F.grp.scale.setScalar(F.base)}}
+addEventListener('resize',()=>{if(F.on)flay()});
+const fv=new THREE.Vector3();
+function fupd(dt){const U=F.U,T=F.T+=dt*(RM?2.5:1),k=RM?0:1,g=F.grp;U.uT.value+=dt;const t=U.uT.value;
+ U.uBg.value=F.dark?0:1-sm(.25,3.4,T);   /* after the Grand Prix it opens on night, not white */U.uAsm.value=cl01((T-.4)/5.2);U.uBloom.value=Math.min(1.15,-.5+(T-2.4)/4.4*1.6);
+ U.uAmb.value=sm(1.2,4.2,T);const sw=U.uSw.value=k*sm(5.5,8.5,T);
+ const tc=T-F.cometT0;U.uH.value=RM||tc<0?-1:(tc%7.8)/4.8*1.45;
+ F.yaw+=((Math.sin(t*.23)*(F.opened?.14:.3)+F.px*.16)*k*sm(3,7,T)-F.yaw)*Math.min(1,dt*2.5);
+ if(!F.drag){F.spin+=F.sv*dt;F.sv*=Math.exp(-dt*2.2);if(t-F.lastDrag>2.2){const e=1-Math.exp(-dt*1.3);F.spin+=(Math.round(F.spin/6.2832)*6.2832-F.spin)*e;F.pitch-=F.pitch*e}}
+ g.rotation.set(F.pitch,F.yaw+F.spin,0);U.uS.value=g.scale.x;
+ const hbv=U.uHB.value,hgv=U.uHG.value;for(let i=0;i<5;i++){const s=F.hs[i],b=s.t0<0?0:Math.min(1.15,(t-s.t0)/1.7*1.15),gl=Math.max(0,1-(t-s.g0)/1.3);
+  if(i<4){hbv.setComponent(i,b);hgv.setComponent(i,gl*gl)}else{U.uHB4.value=b;U.uHG4.value=gl*gl}}
+ const pv=U.uPtr.value;pv.x=F.ptX;pv.y=F.ptY;pv.z+=((RM?.3:1)*F.ptS-pv.z)*Math.min(1,dt*6);
+ const os=sm(.74,.9,U.uAsm.value);
+ F.occ.forEach(o=>{const d=o.userData,ph=d.ph;o.position.set(d.c.x+sw*(Math.sin(t*.7+ph)*.05+Math.sin(t*1.9+ph*2)*.01),d.c.y+sw*Math.sin(t*.9+ph)*.012,d.c.z+sw*Math.sin(t*.55+ph+1)*.04);o.scale.setScalar(Math.max(.001,os*d.s))});
+ fv.set(0,.5,0);g.localToWorld(fv);fv.project(F.cam);U.uGl.value.set(fv.x*.5*F.cam.aspect,fv.y*.5)}
+async function openLetter(){if(F.opened)return;F.opened=true;$('#tapb').hidden=true;$('#cap').classList.remove('on','hint');F.shower();
+ const g=F.grp,x0=g.position.x,y0=g.position.y,s0=g.scale.x,P=F.pos1,mv=tween(1900,e=>{g.position.x=x0+(P.x-x0)*e;g.position.y=y0+(P.y-y0)*e;g.scale.setScalar(s0+(P.s-s0)*e)},E.io3);
+ await sleep(1100);const L=$('#letter');fitLetter();L.classList.add('open');L.focus({preventScroll:true});await mv}
+/* the whole letter is always on screen at once: the type steps down only as far as this screen needs (never below 13.5px) */
+function fitLetter(){const L=$('#letter'),p=L.querySelector('p:not(.sign)');if(!p)return;['--lfs','--llh','--sfs','--lmg'].forEach(k=>L.style.removeProperty(k));
+ let fs=parseFloat(getComputedStyle(p).fontSize),lh=1.75,mg=1.05,g=0;
+ while(L.scrollHeight>L.clientHeight+1&&g++<80){if(lh>1.55)lh=Math.max(1.55,lh-.05);else if(mg>.72)mg=Math.max(.72,mg-.06);else if(fs>13.5)fs-=.5;else break;
+  L.style.setProperty('--lfs',fs+'px');L.style.setProperty('--llh',lh.toFixed(2));L.style.setProperty('--lmg',mg.toFixed(2)+'em');L.style.setProperty('--sfs',(fs*1.45).toFixed(1)+'px')}}
+addEventListener('resize',()=>{if(F.opened)requestAnimationFrame(fitLetter)});
+$('#tapb').addEventListener('click',()=>{if(F.key)F.key()});
+const sfb=$('#sfb');sfb.addEventListener('click',()=>{if(sfb.classList.contains('bloom'))return;sfb.classList.add('bloom');
+ const r=sfb.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ for(let i=0;i<(RM?3:11);i++){const d=document.createElement('div');d.className='dp';d.style.left=cx+'px';d.style.top=cy+'px';
+  d.style.setProperty('--dx',(rn(60,260)*(Math.random()<.5?-1:1))+'px');d.style.setProperty('--dy',rn(120,420)+'px');d.style.setProperty('--r',rn(-300,300)+'deg');d.style.setProperty('--d',rn(3.6,5.4)+'s');d.style.animationDelay=rn(0,.7)+'s';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),6500)}
+ setTimeout(()=>sfb.classList.remove('bloom'),3800)});
+async function finale(){try{if(!F.built)buildFinale()}catch(e){console.error(e);return}
+ F.on=true;const cn=R.domElement,g=$('#gl'),U=F.U,cap=$('#cap'),cp=cap.querySelector('p'),cs=cap.querySelector('small'),tb=$('#tapb'),
+  until=s=>new Promise(r=>{(function w(){F.T>=s?r():setTimeout(w,100)})()}),pause=ms=>new Promise(r=>setTimeout(r,ms)),txt0=[cp.textContent,cs.textContent,tb.getAttribute('aria-label')];
+ R.toneMapping=THREE.NoToneMapping;R.toneMappingExposure=1;R.setClearColor(0x000000,1);cn.style.transition='';cn.style.opacity=1;flay();F.T=0;tb.style.pointerEvents='none';
+
+ /* ---- her touch: wake a sunflower, spin the bouquet, push the light around ---- */
+ const toN=e=>[e.clientX/innerWidth*2-1,-(e.clientY/innerHeight*2-1)],v=new THREE.Vector3(),w2=new THREE.Vector3();
+ function hit(e){F.grp.updateMatrixWorld();let inside=-1,id=9,near=-1,nd=1.5;
+  F.heads.forEach((H,i)=>{v.copy(H.c);F.grp.localToWorld(v).project(F.cam);w2.copy(H.c).addScaledVector(H.u,.9*H.s);F.grp.localToWorld(w2).project(F.cam);
+   const sx=(v.x+1)/2*innerWidth,sy=(1-v.y)/2*innerHeight,r=Math.max(26,Math.hypot((w2.x-v.x)/2*innerWidth,(w2.y-v.y)/2*innerHeight)),d=Math.hypot(e.clientX-sx,e.clientY-sy)/r;
+   if(d<1&&d<id){id=d;inside=i}if(F.hs[i].t0<0&&d<nd){nd=d;near=i}});
+  return inside>=0?inside:near}
+ function bloom(i){const s=F.hs[i],t=U.uT.value;if(s.t0<0){s.t0=t;F.left--}s.g0=t;F.burst(i);if(!F.left&&F.onAll){const f=F.onAll;F.onAll=null;f()}}
+ F.key=()=>{if(F.opened)return;if(F.left>0)bloom(F.hs.findIndex(s=>s.t0<0));else if(F.ready)openLetter()};
+ addEventListener('pointermove',e=>{F.px=e.clientX/innerWidth*2-1;const n=toN(e);F.ptX=n[0];F.ptY=n[1];if(e.pointerType==='mouse')F.ptS=e.target.closest('#letter')?0:.28;
+  const d=F.drag;if(!d||d.id!==e.pointerId)return;const now=performance.now(),dx=e.clientX-d.lx,dy=e.clientY-d.ly,dt=Math.max(8,now-d.lt)/1000;d.lx=e.clientX;d.ly=e.clientY;d.lt=now;
+  if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)d.moved=true;if(!d.moved)return;
+  const a=dx*.0085;F.spin+=a;F.sv=Math.max(-8,Math.min(8,F.sv*.5+a/dt*.5));F.pitch=Math.max(-.45,Math.min(.45,F.pitch+dy*.004));F.lastDrag=U.uT.value},{passive:true});
+ addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('#letter,#sfb'))return;const n=toN(e),now=performance.now();F.ptX=n[0];F.ptY=n[1];F.ptS=1;
+  F.drag={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,lt:now,t:now,moved:false};F.sv=0},{passive:true});
+ const up=e=>{if(e.pointerType!=='mouse')F.ptS=0;const d=F.drag;if(!d||d.id!==e.pointerId)return;F.drag=null;F.lastDrag=U.uT.value;if(performance.now()-d.lt>90)F.sv=0;
+  if(d.moved||e.type==='pointercancel'||performance.now()-d.t>650)return;
+  const n=toN(e);U.uRp.value.set(n[0],n[1],U.uT.value,1);if(U.uAsm.value<.85)return;
+  const i=hit(e),wasLeft=F.left;if(i>=0){bloom(i);FX.burst(e.clientX,e.clientY,22,110)}
+  if(!F.opened&&F.ready&&!wasLeft)openLetter()};
+ addEventListener('pointerup',up,{passive:true});addEventListener('pointercancel',up,{passive:true});
+ document.documentElement.addEventListener('mouseleave',()=>{F.ptS=0});
+
+ let last=performance.now();const step=n=>{const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;fupd(dt);R.render(F.scene,F.cam)};
+ step(last);g.style.zIndex=10;g.style.pointerEvents='none';$('#white').style.opacity=0;   /* this first frame is the same pure white, so the hand-over can't be seen */
+ (function fl(n){requestAnimationFrame(fl);step(n)})(performance.now());
+ await until(4);document.body.style.background='#000';
+ await until(5.9);if(F.hs[0].t0<0)bloom(0);                        /* the centre flower opens by itself: that is how she learns */
+ await until(7.2);
+ if(F.left>0){cp.textContent='Wake up the sunflowers';cs.textContent=TAPW+' each flower';tb.setAttribute('aria-label','Sunflower bouquet. Press to wake the next sunflower');
+  tb.hidden=false;cap.classList.add('on','hint');
+  await new Promise(r=>{F.onAll=r});
+  cap.classList.remove('on','hint');F.cometT0=F.T-.1;await pause(1700)}   /* all five awake: a comet of light circles them */
+ cp.textContent=txt0[0];cs.textContent=txt0[1];tb.setAttribute('aria-label',txt0[2]);tb.hidden=false;
+ cap.classList.add('on');await pause(1800);F.ready=true;cap.classList.add('hint')}
+
+/* ===================== UNIVERSE BEGIN ===================== */
+/* ===================== THE UNIVERSE HAS ONE MORE THING TO SAY =====================
+   A chapter added after the original ending. Nothing before it is changed: it waits until the little sunflower at the
+   end of the letter has been tapped and has bloomed, then takes over the same canvas.
+   - Act 1: the camera pulls away from the bouquet; its light becomes a small golden seed in deep space
+   - Act 2: the seed streams through the cosmos (layered stars, nebula clouds, distant galaxies, a ringed planet with an
+            atmosphere, comets, tumbling asteroids) and the camera follows it past the Moon, orbiting around behind it
+   - Act 3: the light pours into a vortex and settles on a real 3D sunflower, which materialises and unfurls its petals
+   - Act 4: the message, written into the space beside the flower by a moving point of light, one beat at a time
+   - Act 5: the flower lets its light go, the camera pulls far back, the light becomes a constellation, the last words
+   Scroll-driven like the voyage and the race (Act 1 plays by itself). Shares the single renderer R; one draw loop;
+   quality adapts to the device and to the frame time. The words can be changed in UNIVERSE_CONFIG = {text:{...}}. */
+const UNI=(()=>{
+ const C=typeof UNIVERSE_CONFIG!=='undefined'?UNIVERSE_CONFIG:{};
  /* iOS Safari reports at most a couple of cores whatever the phone, so it is not read as low-end here; adapt() still steps down on a phone that cannot keep up */
  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
   lowEnd=!IOS&&((navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4),TAU=Math.PI*2,D2R=Math.PI/180;
@@ -667,52 +987,75 @@ const END=(()=>{
  const ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},s5=x=>{x=cl(x);return x*x*x*(x*(x*6-15)+10)},eo3=x=>1-Math.pow(1-cl(x),3);
  const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
  const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)};
- const HEART=/❤/;
- const SPD=1.9;            /* story units per screen-height scrolled */
- const LEN=76;             /* story units: the arrival to the last words */
- /* the words: C.text (FINALE_CONFIG) or these */
+ const SPD=2.1;            /* story units per screen-height scrolled */
+ const LEN=92;             /* story units: from the cosmos to the last words */
+ /* the words: C.text (UNIVERSE_CONFIG) or these */
  const TX=Object.assign({
-  intro:"Before you leave this little universe, there’s just one thing I want you to know…",
-  paras:[
-   ["Thank you for taking a little part of your day to explore something I created especially for you."],
-   ["I hope every moment here made you smile, even if just a little."],
-   ["Some people make ordinary days feel a little more special simply by being themselves.","And you’re one of those people."],
-   ["I hope the year ahead brings you countless reasons to smile, dreams that find their way to reality, unexpected adventures and happiness in places you never imagined."],
-   ["Never stop being the beautiful, sunshine-filled person you are.","You deserve a universe full of beautiful things."],
-   ["And if this little corner of the universe could give you even one unforgettable smile, then every moment spent creating it was worth it."]],
-  birthday:"Happy Birthday, Sakshuuuuu! ❤️",
-  last:["Keep shining, Sakshuu. The universe looks a little brighter with you in it.","Happy Birthday, once again. ❤️"],
-  replay:{touch:'Tap the stars to watch it again',mouse:'Click the stars to watch it again'}},C.text||{});
+  title:'The universe has one more thing to say…',
+  msg:[
+   'Some moments are created to be remembered.',
+   'And some people make those moments worth creating.',
+   'Thank you for taking the time to explore this little world.',
+   'I hope it brought you a smile, because every little detail was created with the hope of making your birthday a little more special.',
+   'May this new chapter of your life be filled with beautiful surprises, endless laughter, adventures worth remembering and dreams that come true.',
+   'Keep being your sunshine-filled self, Sakshuuu.',
+   'You deserve all the happiness this universe has to offer.',
+   'Happy Birthday, Sakshuuu! ❤️'],
+  last:['Keep shining, Sakshuuu.','The universe looks a little brighter with you in it.'],
+  bday:'Happy Birthday. ❤️',
+  replay:{touch:'Tap the stars to watch them form again',mouse:'Click the stars to watch them form again'}},C.text||{});
 
- /* ---------- the timeline (story units) ---------- */
- const T={form0:4.8,form1:13.2,rev0:11,rev1:16,rel0:61,rel1:67.5,con0:65,con1:70.5,ln0:69.5,ln1:72.5};
- /* camera stops: [u0,u1] held (with a slow drift), eased moves between them. yaw/pitch in degrees, s = the flower's
-    radius on screen (fraction of the short half-side), cx/cy = where its centre sits on screen (-1..1).
-    land = wide screens (the words beside the flower), por = tall screens (the words above it). The camera only moves
-    between paragraphs, never under the words. */
- const ARR={yaw:20,pitch:0,d:46,cx:0,cy:-.1};
+ /* ---------- the world ---------- */
+ /* the seed's path through the cosmos (Act 2): from where the bouquet's light lands, past the Moon, round behind it and
+    down into the flower at the origin. Catmull-Rom; the first and last entries are only there to shape the ends. */
+ const HP=[[14,4,300],[20,10,240],[34,18,165],[54,28,70],[76,38,-40],[98,42,-140],[82,40,-205],[46,26,-160],[20,12,-80],[5,3,-22],[0,0,0],[-3,-2,12]];
+ const NH=HP.length-3;     /* the head runs t = 0..NH */
+ const MOON={p:[66,34,-162],r:11};
+ const PLANET={p:[-430,-60,620],r:150,tilt:[.38,0,-.3]};
+ const SUN=[12,9,7];       /* the direction the light comes from, everywhere in this world */
+ /* the camera through Act 2: positions and where it looks, one key every 2 units of story (uniform, so the spline's speed is smooth) */
+ const CK=[
+  {p:[38,20,292],t:[20,10,240]},
+  {p:[40,24,262],t:[26,14,205]},
+  {p:[48,30,214],t:[38,20,150]},
+  {p:[60,38,140],t:[52,27,78]},
+  {p:[76,46,52],t:[70,34,-20]},
+  {p:[96,52,-48],t:[84,38,-110]},
+  {p:[118,50,-128],t:[90,40,-170]},
+  {p:[120,46,-212],t:[78,36,-196]},
+  {p:[92,40,-256],t:[52,26,-170]},
+  {p:[52,28,-206],t:[18,10,-80]},
+  {p:[30,18,-120],t:[2,1,-16]},
+  {p:[24,14,-80],t:[0,0,0]}];
+ const CKU=2,CKN=CK.length-1,U_ORB=CKN*CKU;   /* the spline ends at U=22, where the orbit around the flower begins */
+ /* the story's timeline (story units) */
+ const T={head0:.8,head1:20,spr0:.4,spr1:5,form0:20,form1:28.5,rev0:23.5,rev1:29,open0:24.5,open1:32,rel0:78.5,rel1:85,con0:82,con1:87.5,ln0:86.5,ln1:89.5};
+ /* camera stops around the flower: [u0,u1] held (drifting a little), eased moves between them. yaw/pitch in degrees, s = the
+    flower's radius on screen (fraction of the short half-side), cx/cy = where its centre sits on screen (-1..1).
+    land = wide screens (words beside the flower), por = tall screens (words above it); pyaw, where given, is the yaw on tall
+    screens (so the Moon is never behind the words). The first stop is a breath: no words. */
  const KEYS=[
-  {u:[7.5,10.4], yaw:-22,pitch:11,land:{s:.26,cx:0,cy:.3},   por:{s:.38,cx:0,cy:.34}},
-  {u:[11.8,15.2],yaw:-8, pitch:7, land:{s:.5,cx:0,cy:.04},   por:{s:.66,cx:0,cy:.06}},
-  {u:[16.6,21.6],yaw:22, pitch:6, land:{s:.62,cx:.42,cy:.02},por:{s:.74,cx:0,cy:-.42},side:'L'},
-  {u:[23,28],    yaw:-30,pitch:13,land:{s:.58,cx:-.42,cy:.04},por:{s:.74,cx:0,cy:-.42},side:'R'},
-  {u:[29.4,34.6],yaw:9,  pitch:3, land:{s:1.0,cx:.58,cy:0},  por:{s:1.05,cx:0,cy:-.52},side:'L'},
-  {u:[36,41.4],  yaw:-34,pitch:-5,land:{s:.6,cx:-.42,cy:.05},por:{s:.74,cx:0,cy:-.42},side:'R'},
-  {u:[42.8,48],  yaw:26, pitch:17,land:{s:.62,cx:.42,cy:.02},por:{s:.74,cx:0,cy:-.42},side:'L'},
-  {u:[49.4,54.6],yaw:-14,pitch:6, land:{s:.56,cx:-.42,cy:.02},por:{s:.74,cx:0,cy:-.42},side:'R'},
-  {u:[56,60.4],  yaw:0,  pitch:8, land:{s:.42,cx:0,cy:-.3},  por:{s:.6,cx:0,cy:-.38}},
-  {u:[70,1e9],   yaw:3,  pitch:4, land:{s:.15,cx:0,cy:-.62}, por:{s:.24,cx:0,cy:-.68}}];
- /* the text blocks: [in0,in1,out0,out1] */
+  {u:[31,33],    yaw:-12,pitch:8, land:{s:.5,cx:0,cy:-.02},   por:{s:.62,cx:0,cy:-.06}},
+  {u:[34.8,39.6],yaw:18, pitch:6, land:{s:.6,cx:.4,cy:0},     por:{s:.7,cx:0,cy:-.4},side:'L'},
+  {u:[41.4,45.4],yaw:-26,pyaw:-4,pitch:12,land:{s:.58,cx:-.4,cy:.02}, por:{s:.7,cx:0,cy:-.4},side:'R'},
+  {u:[47.2,52],  yaw:6,  pitch:3, land:{s:.98,cx:.56,cy:0},   por:{s:1.02,cx:0,cy:-.5},side:'L'},
+  {u:[53.8,58.6],yaw:-32,pitch:-4,land:{s:.6,cx:-.4,cy:.04},  por:{s:.7,cx:0,cy:-.42},side:'R'},
+  {u:[60.4,64.4],yaw:24, pitch:16,land:{s:.62,cx:.4,cy:.02},  por:{s:.72,cx:0,cy:-.42},side:'L'},
+  {u:[66.2,70.2],yaw:-14,pyaw:0,pitch:6, land:{s:.56,cx:-.4,cy:.02}, por:{s:.72,cx:0,cy:-.42},side:'R'},
+  {u:[72,76.4],  yaw:0,  pitch:8, land:{s:.42,cx:0,cy:-.32},  por:{s:.6,cx:0,cy:-.38}},
+  {u:[88,1e9],   yaw:4,  pitch:5, land:{s:.13,cx:0,cy:-.66},  por:{s:.2,cx:0,cy:-.7}}];
+ /* the words: [in, fully written by, out0, out1] in story units; each block is written into space at its camera stop */
  const BL=[
-  {k:'intro',key:0,w:[3.4,4.6,9.6,10.4]},
-  {k:'para',i:0,key:2,w:[16.8,17.8,20.6,21.4]},
-  {k:'para',i:1,key:3,w:[23.2,24.2,27,27.8]},
-  {k:'para',i:2,key:4,w:[29.6,30.6,33.6,34.4]},
-  {k:'para',i:3,key:5,w:[36.2,37.2,40.4,41.2]},
-  {k:'para',i:4,key:6,w:[43,44,47,47.8]},
-  {k:'para',i:5,key:7,w:[49.6,50.6,53.6,54.4]},
-  {k:'bday',key:8,w:[56.2,57,59.6,60.4]},
-  {k:'last',key:9,w:[71,72.2,1e9,1e9]}];
+  {k:'title',key:-1,w:[-1,-1,.6,2.2]},
+  {k:'msg',l:[0,1],key:1,w:[34.9,36.6,39.2,40.2]},
+  {k:'msg',l:[2],key:2,w:[41.5,42.8,45,46]},
+  {k:'msg',l:[3],key:3,w:[47.3,49,51.6,52.6]},
+  {k:'msg',l:[4],key:4,w:[53.9,55.6,58.2,59.2]},
+  {k:'msg',l:[5],key:5,w:[60.5,61.6,64,65]},
+  {k:'msg',l:[6],key:6,w:[66.3,67.6,69.8,70.8]},
+  {k:'bday1',l:[7],key:7,w:[72.1,73.2,76,77]},
+  {k:'last',key:8,w:[88.4,89.6,1e9,1e9]},
+  {k:'bday',key:8,w:[89.6,91,1e9,1e9],after:'last'}];
  const RF=2.3;   /* the flower's radius used for framing (petal tips) */
 
  /* ---------- GLSL ---------- */
@@ -742,18 +1085,19 @@ float fbm(vec3 p,int o){float f=0.,a=.5;for(int i=0;i<7;i++){if(i>=o)break;f+=a*
 `;
  const FSQ_V='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}';
 
- /* the sky, baked once into a cube: a faint Milky Way with its dust lanes, and two soft nebulae (violet, and gold near the flower) */
+ /* the sky, baked once into a cube: the Milky Way with its dust lanes, two large nebulae (rose-gold and violet-blue), faint far ones */
  const NEB_V='varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
  const NEB_F=G_SN+`varying vec3 vD;
-void main(){vec3 d=normalize(vD);vec3 G=normalize(vec3(.62,.75,-.2));float g=dot(d,G);
+void main(){vec3 d=normalize(vD);vec3 G=normalize(vec3(.55,.8,-.25));float g=dot(d,G);
  vec3 w=vec3(snoise(d*2.2+1.),snoise(d*2.2+7.),snoise(d*2.2+13.));
- float band=exp(-g*g/.045),core=exp(-g*g/.007);
- float f=fbm(d*3.8+w*.5,6)*.5+.5,dust=smoothstep(.5,.8,fbm(d*7.+w*.8+4.,6)*.5+.5);
- vec3 mw=mix(vec3(.38,.45,.75),vec3(1.,.8,.6),core)*band*pow(f,1.7)*(1.-.85*dust*band)*.13;
- vec3 n1=normalize(vec3(-.35,.3,-.88)),n2=normalize(vec3(.7,-.25,-.65));
- float a1=exp(-pow(acos(clamp(dot(d,n1),-1.,1.))/.55,2.)),a2=exp(-pow(acos(clamp(dot(d,n2),-1.,1.))/.6,2.));
- float c1=pow(max(fbm(d*3.1+w*.6+3.,6)*.5+.5-.4,0.)*2.,2.3),c2=pow(max(fbm(d*2.5+w*.5+8.,6)*.5+.5-.38,0.)*2.,2.3);
- vec3 neb=vec3(1.,.66,.32)*c1*a1*.11+vec3(.42,.3,.9)*c2*a2*.13+vec3(.2,.45,.8)*c1*a2*.05;
+ float band=exp(-g*g/.05),core=exp(-g*g/.008);
+ float f=fbm(d*3.8+w*.5,6)*.5+.5,dust=smoothstep(.48,.8,fbm(d*7.+w*.8+4.,6)*.5+.5);
+ vec3 mw=mix(vec3(.36,.43,.75),vec3(1.,.8,.6),core)*band*pow(f,1.6)*(1.-.88*dust*band)*.16;
+ vec3 n1=normalize(vec3(-.4,.25,-.88)),n2=normalize(vec3(.75,-.2,-.6)),n3=normalize(vec3(.1,.55,.83));
+ float a1=exp(-pow(acos(clamp(dot(d,n1),-1.,1.))/.6,2.)),a2=exp(-pow(acos(clamp(dot(d,n2),-1.,1.))/.62,2.)),a3=exp(-pow(acos(clamp(dot(d,n3),-1.,1.))/.5,2.));
+ float c1=pow(max(fbm(d*3.1+w*.6+3.,6)*.5+.5-.4,0.)*2.,2.2),c2=pow(max(fbm(d*2.5+w*.5+8.,6)*.5+.5-.38,0.)*2.,2.2),c3=pow(max(fbm(d*3.6+w*.7+21.,5)*.5+.5-.42,0.)*2.,2.4);
+ float fil=pow(1.-abs(snoise(d*5.+w*1.3+2.)),6.);
+ vec3 neb=vec3(1.,.6,.38)*c1*a1*.13+vec3(1.,.5,.6)*fil*c1*a1*.06+vec3(.42,.3,.92)*c2*a2*.15+vec3(.2,.48,.85)*c1*a2*.06+vec3(.3,.55,.75)*c3*a3*.07;
  gl_FragColor=vec4(mw+neb+pow(fbm(d*14.,3)*.5+.5,3.)*.006*vec3(.6,.65,.85),1.);}`;
  /* the sky sphere: the cube, and stars drawn per pixel (sharp at any resolution) */
  const SKY_V='varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}';
@@ -770,62 +1114,138 @@ void main(){vec3 d=normalize(vD);gl_FragColor=vec4((textureCube(tNeb,d).rgb+star
 void main(){vec2 c=floor(vU*2.),p=fract(vU*2.)*2.-1.;float s=c.x+c.y*2.;vec3 q=vec3(p*1.25,s*3.7);
  vec3 w=vec3(fbm(q+1.3,4),fbm(q+7.1,4),0.);float f=fbm(q*1.4+w*1.1,6)*.5+.5;float r=length(p+w.xy*.18);
  float a=smoothstep(1.,.15,r)*pow(f,2.)*1.6;gl_FragColor=vec4(vec3(.65+.7*pow(f,3.)),clamp(a,0.,1.));}`;
- /* soft clouds of light: dust lit by the flower, and the deep violet far away */
+ /* clouds of gas at real depths: the camera flies through them (they thin out as they come close, so nothing pops) */
  const NP_V=`attribute vec3 iP,iC;attribute vec4 iS;varying vec2 vU;varying vec3 vC;varying float vA;uniform float uOp;
 void main(){vec4 c=modelViewMatrix*vec4(iP,1.);float s=iS.x,r=iS.y;vec2 q=position.xy*s;q=vec2(q.x*cos(r)-q.y*sin(r),q.x*sin(r)+q.y*cos(r));
- c.xy+=q;float z=-c.z;vA=iS.w*uOp*smoothstep(s*.2,s*1.1,z);vec2 cell=vec2(mod(iS.z,2.),floor(iS.z/2.))*.5;vU=cell+(position.xy+.5)*.5;vC=iC;gl_Position=projectionMatrix*c;}`;
+ c.xy+=q;float z=-c.z;vA=iS.w*uOp*smoothstep(s*.15,s*1.1,z)*(1.-smoothstep(900.,1400.,z));vec2 cell=vec2(mod(iS.z,2.),floor(iS.z/2.))*.5;vU=cell+(position.xy+.5)*.5;vC=iC;gl_Position=projectionMatrix*c;}`;
  const NP_F='uniform sampler2D tP;varying vec2 vU;varying vec3 vC;varying float vA;void main(){vec4 t=texture2D(tP,vU);gl_FragColor=vec4(vC*t.rgb*t.a*vA,1.);}';
  /* stars and dust at real depths (parallax while the camera travels) */
  const PT_V=`attribute float aS,aP;attribute vec3 aC;uniform float uPx,uT,uOp;varying vec3 vC;
 void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float d=-mv.z;float sz=aS*uPx/max(d,.1);
- float tw=.78+.22*sin(uT*(1.2+fract(aP*7.)*2.)+aP*30.);vC=aC*tw*uOp*clamp(sz/1.4,.25,1.)*smoothstep(.5,3.,d);gl_PointSize=clamp(sz,1.,7.);gl_Position=projectionMatrix*mv;}`;
+ float tw=.78+.22*sin(uT*(1.2+fract(aP*7.)*2.)+aP*30.);vC=aC*tw*uOp*clamp(sz/1.4,.25,1.)*smoothstep(.5,4.,d);gl_PointSize=clamp(sz,1.,7.);gl_Position=projectionMatrix*mv;}`;
  const PT_F='varying vec3 vC;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;gl_FragColor=vec4(vC*(exp(-r*5.)*.9+.1*(1.-r)),1.);}';
- /* the Moon: NASA-derived map and relief, lit by the same sun as the flower */
+ /* far galaxies: each a real tilted disc in space (spiral arms with dust lanes, or a smooth elliptical) */
+ const GX_V=`attribute vec4 aG;varying vec2 vU;varying vec4 vG;varying float vF;
+void main(){vU=position.xy*2.;vG=aG;vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vec3 n=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*vec3(0.,0.,1.));
+ vF=abs(dot(n,normalize(cameraPosition-w.xyz)));gl_Position=projectionMatrix*viewMatrix*w;}`;
+ const GX_F=G_SN+`uniform float uK,uT;varying vec2 vU;varying vec4 vG;varying float vF;
+void main(){float r=length(vU);if(r>1.)discard;float th=atan(vU.y,vU.x);float sd=vG.x*40.;
+ vec3 col;float b;
+ if(vG.y<.72){float k=2.+vG.z*2.;float arm=pow(max(cos(2.*(th-log(r+.03)*k+sd)),0.),3.);float nz=fbm(vec3(vU*5.,sd),4)*.5+.5;
+  float lane=1.-.75*pow(max(cos(2.*(th-log(r+.03)*k+sd)-.55),0.),12.)*smoothstep(.1,.35,r);
+  b=exp(-r*r*55.)*2.6+arm*exp(-r*3.2)*(.55+.9*nz)*lane+exp(-r*4.5)*.18;
+  col=mix(vec3(1.,.82,.58),vec3(.62,.74,1.),smoothstep(.04,.5,r))*(1.+.4*arm*nz*vec3(-.2,0.,.25));}
+ else{b=exp(-r*r*18.)*1.6+exp(-r*5.)*.4;col=vec3(1.,.86,.68);}
+ b*=smoothstep(1.,.6,r)*(.35+.65*smoothstep(0.,.35,vF));gl_FragColor=vec4(col*b*vG.w*uK,1.);}`;
+ /* the Moon: NASA-derived map and relief, lit by the same sun as everything else */
  const MOON_V='varying vec2 vU;varying vec3 vN,vW;void main(){vU=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
  const MOON_F=G_H+`uniform sampler2D tC,tB;uniform vec3 uL;uniform float uOk,uK,uBump;varying vec2 vU;varying vec3 vN,vW;
 void main(){vec3 n=normalize(vN);vec3 c=uOk>.5?s2l(texture2D(tC,vU).rgb):vec3(.42);
  if(uOk>.5){float h=texture2D(tB,vU).r;vec3 dpx=dFdx(vW),dpy=dFdy(vW);float dhx=dFdx(h),dhy=dFdy(h);vec3 r1=cross(dpy,n),r2=cross(n,dpx);float det=dot(dpx,r1);
   vec3 gr=sign(det)*(dhx*r1+dhy*r2);n=normalize(abs(det)*n-gr*uBump);}
  float l=max(dot(n,uL),0.);float tm=smoothstep(-.05,.25,dot(normalize(vN),uL));
- vec3 col=c*(l*1.6*vec3(1.,.97,.92)*tm+.012);gl_FragColor=vec4(col*uK,1.);}`;
- const HALO_F='varying vec2 vU;uniform vec3 uC;uniform float uK;void main(){float r=length(vU-.5)*2.;gl_FragColor=vec4(uC*uK*(exp(-r*r*5.)*.5+exp(-r*12.)*.0)*smoothstep(1.,.5,r),1.);}';
+ vec3 v=normalize(cameraPosition-vW);float opp=pow(max(dot(v,uL),0.),8.)*.25;
+ vec3 col=c*(l*(1.55+opp)*vec3(1.,.97,.92)*tm+.01);gl_FragColor=vec4(col*uK,1.);}`;
+ /* the ringed planet: banded clouds that turn slowly, a soft terminator, the shadow of its rings */
+ const PL_V='varying vec3 vO,vN,vW;void main(){vO=position;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
+ const PL_F=G_SN+`uniform vec3 uL,uRN,uC;uniform float uT,uK,uRi,uRo;varying vec3 vO,vN,vW;
+void main(){vec3 n=normalize(vN),o=normalize(vO);float an=uT*.012,ca=cos(an),sa=sin(an);vec3 r=vec3(ca*o.x-sa*o.z,o.y,sa*o.x+ca*o.z);float lat=o.y;
+ float tw=fbm(r*vec3(2.4,7.,2.4)+3.,4);
+ float bl=lat*8.+tw*.55+fbm(r*vec3(1.2,26.,1.2),3)*.22;
+ float b1=.5+.5*sin(bl*3.14159),b2=.5+.5*sin(bl*1.7+1.3);
+ vec3 c=mix(vec3(.44,.36,.27),vec3(.84,.76,.6),b1);c=mix(c,vec3(.58,.44,.3),smoothstep(.55,.95,b2)*.55);c=mix(c,vec3(.95,.88,.72),smoothstep(.7,1.,fbm(r*4.+11.,3)*.5+.5)*.25);
+ c*=1.-.25*smoothstep(.75,1.,abs(lat));
+ vec3 v=normalize(cameraPosition-vW);float mu=max(dot(n,v),0.),l=dot(n,uL);
+ float lit=smoothstep(-.12,.35,l)*(.25+.75*max(l,0.));
+ /* the rings' shadow: walk from this point toward the sun and see where it crosses the ring plane */
+ float rs=1.;{vec3 p=vW-uC;float dn=dot(uL,uRN);if(abs(dn)>1e-3){float t=-dot(p,uRN)/dn;if(t>0.){float x=length(p+uL*t)/length(p);
+  rs=1.-.62*smoothstep(uRi,uRi+.05,x)*smoothstep(uRo,uRo-.1,x)*(.6+.4*sin(x*90.));}}}
+ vec3 col=c*lit*rs*(.55+.45*pow(mu,.35))*1.15;
+ gl_FragColor=vec4(col*uK,1.);}`;
+ /* its atmosphere: a thin shell; light scattered at the limb (blue where the sun is low, a warm rim where it is behind) */
+ const AT_F=`uniform vec3 uL;uniform float uK;varying vec3 vO,vN,vW;
+void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);float mu=dot(n,v);float limb=pow(clamp(1.-mu,0.,1.),2.4)*smoothstep(0.,.12,mu);
+ float l=dot(n,uL),fw=pow(max(dot(-v,uL),0.),6.);
+ vec3 c=vec3(.5,.6,.85)*limb*smoothstep(-.3,.4,l)*.55+vec3(1.,.72,.45)*limb*fw*1.2*smoothstep(-.5,0.,l);
+ gl_FragColor=vec4(c*uK,1.);}`;
+ /* its rings: bands and gaps, lit from either side, darker where the planet's shadow falls */
+ const RG_V='varying vec3 vW;varying float vR;uniform float uRi,uRo;void main(){vR=length(position.xy);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
+ const RG_F=G_H+`uniform vec3 uL,uC,uRN;uniform float uK,uPR,uRi,uRo;varying vec3 vW;varying float vR;
+float bands(float x){float b=0.;for(int i=0;i<5;i++){float f=float(i);b+=(.5+.5*sin(x*(13.+f*17.)+f*2.3))*(1./(1.+f));}return b/2.3;}
+void main(){float x=(vR/uPR-uRi)/(uRo-uRi);if(x<0.||x>1.)discard;
+ float d=(.2+.8*bands(x*7.))*(.8+.2*bands(x*31.+5.))*smoothstep(0.,.06,x)*smoothstep(1.,.85,x)*(1.-.85*smoothstep(.56,.575,x)*smoothstep(.62,.605,x))*(1.-.6*smoothstep(.2,.21,x)*smoothstep(.24,.23,x));
+ vec3 c=mix(vec3(.6,.53,.44),vec3(.86,.79,.67),bands(x*14.+3.));
+ vec3 p=vW-uC;float t=-dot(p,uL);vec3 cp=p+uL*t;float sh=(t>0.&&length(cp)<uPR)?.1:1.;
+ vec3 v=normalize(cameraPosition-vW);float lit=.35+.65*abs(dot(uRN,uL));float fwd=pow(max(dot(-v,uL),0.),4.)*.8;
+ gl_FragColor=vec4(c*d*(lit+fwd)*sh*uK*.4,1.);}`;
+ /* tumbling rocks: a standard PBR material, each one spinning about its own axis */
+ /* comets: a bright head, a curved dust tail and a straight blue ion tail, both pointing away from the sun */
+ const CM_V=`attribute vec4 aR;uniform vec3 uP,uV,uL;uniform float uPx,uT,uK;varying vec3 vC;varying float vA;
+void main(){float o=aR.x;bool ion=aR.w>.62;vec3 away=-uL;vec3 dir=ion?away:normalize(mix(away,-uV,.45+.3*o));
+ vec3 side=normalize(cross(dir,vec3(0.,1.,0.)+.01)),up=cross(side,dir);float spread=(ion?.25:1.)*(.15+o*2.2);
+ vec3 p=uP+dir*o*(ion?46.:30.)+(side*(aR.y-.5)+up*(aR.z-.5))*spread*(1.+.3*sin(uT*.7+aR.y*30.));
+ if(o<.002)p=uP;vec4 mv=viewMatrix*vec4(p,1.);
+ vA=uK*(o<.002?1.1:(ion?.5:.85)*pow(1.-o,1.6)*(.6+.4*sin(uT*2.+aR.z*40.)));vC=o<.002?vec3(.9,.95,1.):ion?vec3(.45,.65,1.):vec3(1.,.9,.75);
+ gl_PointSize=clamp((o<.002?.8:(ion?.35:.6)*(1.+o))*uPx/max(-mv.z,.1),1.,12.);gl_Position=projectionMatrix*mv;}`;
+ const CM_F='varying vec3 vC;varying float vA;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;gl_FragColor=vec4(vC*vA*exp(-r*3.),1.);}';
 
- /* the swarm: every particle has a place in the galaxy (aFrom) and a place on the flower (aTo, flower space);
-    a few are let go at the end and become a star of the constellation (aStar) */
- const SW_V=G_N+`attribute vec3 aFrom,aTo,aCol,aStar;attribute vec4 aR;
-uniform mat4 uFM;uniform mat3 uGal;uniform float uT,uForm,uSpin,uRev,uRel,uCon,uPx,uA,uTw,uRep;varying vec3 vC;varying float vA;
+ /* the light: every particle has a place in the seed (aSeed), in the stream that flows through space (aS), on the flower
+    (aTo, flower space) and, for some, a star of the constellation (aStar). Out-of-focus particles open into soft discs. */
+ const SW_V=G_N+G_SN+`attribute vec3 aSeed,aTo,aCol,aStar;attribute vec4 aR,aS;
+uniform vec3 uH[12];uniform mat4 uFM;uniform float uT,uHT,uLenT,uSp,uForm,uRev,uRel,uCon,uPx,uA,uTw,uRep,uFoc,uAp,uSeedK,uSz;
+varying vec3 vC;varying float vA,vB;
+vec3 crh(float t){t=clamp(t,0.,${(NH-.001).toFixed(3)});int i=int(floor(t));float f=t-float(i);vec3 a=uH[i],b=uH[i+1],c=uH[i+2],d=uH[i+3];
+ return .5*((2.*b)+(-a+c)*f+(2.*a-5.*b+4.*c-d)*f*f+(-a+3.*b-3.*c+d)*f*f*f);}
 void main(){
- vec3 s=aFrom;float r=length(s.xz);float an=uSpin*2.4/(.6+r*.22)+uT*uTw*.05/(.6+r*.25);float c=cos(an),sn=sin(an);s.xz=mat2(c,sn,-sn,c)*s.xz;
- s.y+=sin(uT*.6+aR.z*40.)*.12*uTw;s=uGal*s;
- vec3 tg=(uFM*vec4(aTo,1.)).xyz,ax=normalize(mat3(uFM)*vec3(0.,0.,1.)),fc=uFM[3].xyz;
- float f=clamp((uForm-aR.x*.62)/.38,0.,1.),e=f*f*f*(f*(f*6.-15.)+10.);
- vec3 p=mix(s,tg,e);float sw=(1.-e)*e*4.;
- p+=cross(ax,p-fc)*sw*.55+ax*sw*(aR.z-.5)*1.4;
+ /* in the stream: behind the head along the path, coiling around it, stirred by a slow turbulence */
+ float o=aS.x,tp=uHT-o*uLenT*uSp;vec3 b=crh(tp),tg=normalize(crh(tp+.03)-crh(tp-.03)+vec3(0.,1e-4,0.));
+ vec3 n1=normalize(cross(tg,vec3(.0,1.,.001))),n2=cross(tg,n1);float an=aS.y+uT*(.6+aS.z*.9)*uTw+o*11.;
+ float rad=(.25+2.6*o*o+.5*aS.z*o)*uSp;vec3 q=b*.035+vec3(uT*.05*uTw,0.,aS.w*7.);
+ vec3 turb=vec3(snoise(q),snoise(q+17.3),snoise(q+41.7))*(.3+3.2*o)*uSp;
+ /* the seed turns like a tiny galaxy: the inside faster than the outside */
+ vec3 sd=aSeed;float ra=uT*(.22+.4/(.25+length(sd)))*uTw;float cr=cos(ra),sr=sin(ra);sd.xz=mat2(cr,-sr,sr,cr)*sd.xz;sd.y*=.75;
+ vec3 s=b+(n1*cos(an)+n2*sin(an))*rad+turb+sd*(1.-uSp)*uSeedK;
+ /* into the flower */
+ vec3 tgt=(uFM*vec4(aTo,1.)).xyz,ax=normalize(mat3(uFM)*vec3(0.,0.,1.)),fc=uFM[3].xyz;
+ float f=clamp((uForm-(aR.x*.5+o*.22))/.28,0.,1.),e=f*f*f*(f*(f*6.-15.)+10.);
+ vec3 p=mix(s,tgt,e);float sw=(1.-e)*e*4.;
+ p+=cross(ax,p-fc)*sw*.65+ax*sw*(aR.z-.5)*1.6;
  float rel=0.,ce=0.;
  if(aR.w>=0.){float rk=clamp((uRel-aR.w*.45)/.55,0.,1.);rk=rk*rk*(3.-2.*rk);
   float ck=clamp((uCon-aR.w*.35)/.65,0.,1.);ce=ck*ck*(3.-2.*ck);
-  vec3 up=tg+vec3(sin(rk*5.+aR.z*30.)*rk*1.1,rk*rk*8.+rk*1.8,cos(rk*4.+aR.z*20.)*rk*1.1);
+  vec3 up=tgt+vec3(sin(rk*5.+aR.z*30.)*rk*1.4,rk*rk*9.+rk*2.,cos(rk*4.+aR.z*20.)*rk*1.4)+vec3(snoise(tgt*.7+rk*2.),0.,snoise(tgt*.7+9.+rk*2.))*rk*1.2;
   p=mix(p,up,step(.0001,rk));p=mix(p,aStar,ce);rel=rk;}
- vec4 mv=viewMatrix*vec4(p,1.);
- float q=revq(aTo),hide=smoothstep(q-.03,q+.07,uRev);
+ vec4 mv=viewMatrix*vec4(p,1.);float z=max(-mv.z,.1);
+ float qq=revq(aTo),hide=smoothstep(qq-.03,qq+.07,uRev);
  float a=max(1.-hide,smoothstep(0.,.06,rel)*(1.-.55*ce));
  float tw=.72+.28*sin(uT*2.6+aR.z*60.);
- vA=a*uA*mix(1.,tw,max(1.-e,rel))*mix(1.,.34,e*(1.-rel))*(aR.w>=0.?uRep:1.);
- vC=mix(vec3(1.,.82,.52),aCol,.35+.65*e)*mix(1.,1.5,rel);
- float sz=aR.y*mix(1.7,1.,e)*mix(1.,.7,ce)*uPx/max(-mv.z,.1);
- gl_PointSize=clamp(sz,1.1,22.);gl_Position=projectionMatrix*mv;}`;
- const SW_F='varying vec3 vC;varying float vA;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;gl_FragColor=vec4(vC*vA*(exp(-r*4.)*.85+.15*(1.-r)),1.);}';
+ float head=exp(-o*14.)*uSp*(1.-e);
+ vA=a*uA*mix(1.,tw,max(1.-e,rel))*mix(1.,.36,e*(1.-rel))*(aR.w>=0.?uRep:1.)*(1.+head*1.5);
+ vC=mix(vec3(1.,.8,.5),aCol,.35+.65*e)*mix(1.,1.5,rel)*mix(vec3(1.),vec3(1.,.9,.75),o*(1.-e));
+ float sz=aR.y*mix(1.6,1.,e)*mix(1.,.7,ce)*uPx/z*uSz;
+ /* depth of field: the circle of confusion grows with the distance from the focus; the light spreads over it */
+ float coc=abs(1./z-1./uFoc)*uAp*uPx;float s2=min(sz+coc,46.);vB=clamp(coc/(sz+coc+1e-3),0.,1.);
+ vA*=clamp(sz*sz/(s2*s2)*1.25,.03,1.);
+ gl_PointSize=max(s2,1.1);gl_Position=projectionMatrix*mv;}`;
+ const SW_F='varying vec3 vC;varying float vA,vB;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;float g=exp(-r*4.)*.85+.15*(1.-r);float d=(.55+.45*smoothstep(.55,1.,r))*smoothstep(1.,.86,r);gl_FragColor=vec4(vC*vA*mix(g,d,vB),1.);}';
+ /* fine dust all around the camera, wherever it is (a wrapped volume): it gives every move its parallax */
+ const DU_V=`attribute vec4 aR;uniform float uPx,uT,uA,uFoc,uAp,uBox;uniform vec3 uCam;varying float vA,vB;
+void main(){vec3 p=mod(aR.xyz*uBox-uCam+uBox*.5,uBox)-uBox*.5+uCam;p.y+=sin(uT*.2+aR.w*30.)*.15;
+ vec4 mv=viewMatrix*vec4(p,1.);float z=max(-mv.z,.05);float sz=(.025+.03*aR.w)*uPx/z;float coc=abs(1./z-1./uFoc)*uAp*uPx*.7;float s2=min(sz+coc,40.);
+ vB=clamp(coc/(sz+coc+1e-3),0.,1.);vA=uA*(.4+.6*aR.w)*clamp(sz*sz/(s2*s2)*1.4,.02,1.)*smoothstep(uBox*.5,uBox*.3,length(p-uCam))*smoothstep(.2,1.,z);
+ gl_PointSize=max(s2,1.);gl_Position=projectionMatrix*mv;}`;
+ const DU_F='varying float vA,vB;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;float g=exp(-r*4.);float d=(.5+.5*smoothstep(.6,1.,r))*smoothstep(1.,.85,r);gl_FragColor=vec4(vec3(.95,.86,.72)*vA*mix(g,d,vB),1.);}';
  /* pollen drifting around the flower */
- const PO_V=`attribute vec4 aR;uniform float uT,uPx,uA;uniform mat4 uFM;varying float vA;
+ const PO_V=`attribute vec4 aR;uniform float uT,uPx,uA,uFoc,uAp;uniform mat4 uFM;varying float vA,vB;
 void main(){vec3 p=(aR.xyz-.5)*vec3(5.4,5.,4.);p.y=mod(p.y+uT*(.12+aR.w*.18)+2.5,5.)-2.5;p.x+=sin(uT*.3+aR.w*20.)*.3;p.z+=cos(uT*.25+aR.w*13.)*.3;
- vec4 mv=viewMatrix*vec4(uFM[3].xyz+p,1.);vA=uA*(.5+.5*sin(uT*2.+aR.w*50.))*smoothstep(2.5,1.8,abs(p.y))*smoothstep(.4,1.4,length(p.xy))*smoothstep(2.8,1.9,abs(p.x));
- gl_PointSize=clamp((.03+.03*aR.w)*uPx/max(-mv.z,.1),1.,9.);gl_Position=projectionMatrix*mv;}`;
- const PO_F='varying float vA;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;gl_FragColor=vec4(vec3(1.,.8,.45)*vA*exp(-r*3.5)*1.4,1.);}';
+ vec4 mv=viewMatrix*vec4(uFM[3].xyz+p,1.);float z=max(-mv.z,.1);float sz=(.03+.03*aR.w)*uPx/z;float coc=abs(1./z-1./uFoc)*uAp*uPx;float s2=min(sz+coc,30.);
+ vB=clamp(coc/(sz+coc+1e-3),0.,1.);vA=uA*(.5+.5*sin(uT*2.+aR.w*50.))*smoothstep(2.5,1.8,abs(p.y))*smoothstep(.4,1.4,length(p.xy))*smoothstep(2.8,1.9,abs(p.x))*clamp(sz*sz/(s2*s2)*1.3,.05,1.);
+ gl_PointSize=max(s2,1.);gl_Position=projectionMatrix*mv;}`;
+ const PO_F='varying float vA,vB;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;float g=exp(-r*3.5);float d=(.5+.5*smoothstep(.6,1.,r))*smoothstep(1.,.85,r);gl_FragColor=vec4(vec3(1.,.8,.45)*vA*mix(g,d,vB)*1.4,1.);}';
  /* the constellation: its stars and the lines that join them */
  const CS_V=`attribute vec2 aB;uniform float uK,uPR,uT,uTw;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);
  vA=uK*(.84+.16*sin(uT*1.3*uTw+aB.y*9.));gl_PointSize=aB.x*uPR*(.94+.06*sin(uT*.9*uTw+aB.y*5.));gl_Position=projectionMatrix*mv;}`;
  const CS_F='varying float vA;void main(){vec2 q=gl_PointCoord-.5;float r=length(q)*2.;if(r>1.)discard;float x=abs(q.x),y=abs(q.y);float sp=exp(-x*70.)*exp(-y*9.)+exp(-y*70.)*exp(-x*9.);gl_FragColor=vec4(vec3(1.,.9,.74)*vA*(exp(-r*r*40.)*2.2+exp(-r*5.5)*.32+sp*.5)*smoothstep(1.,.75,r),1.);}';
- /* the lines between the stars: thin ribbons in screen space, each drawn from one star toward the next, in order */
  const CL_V=`attribute vec3 aB2;attribute vec4 aQ;uniform vec2 uRes;uniform float uW,uGap;varying vec2 vQ;varying float vK,vLen;
 void main(){vec4 a=projectionMatrix*modelViewMatrix*vec4(position,1.),b=projectionMatrix*modelViewMatrix*vec4(aB2,1.);
  vec2 pa=a.xy/a.w*uRes*.5,pb=b.xy/b.w*uRes*.5;vec2 d=pb-pa;float L=max(length(d),1.);d/=L;vec2 n=vec2(-d.y,d.x);
@@ -833,22 +1253,46 @@ void main(){vec4 a=projectionMatrix*modelViewMatrix*vec4(position,1.),b=projecti
  const CL_F=`uniform float uK,uP,uW;varying vec2 vQ;varying float vK,vLen;
 void main(){float r=clamp((uP-vK)*4.,0.,1.);if(vQ.x>r)discard;float head=smoothstep(r,r-6./max(vLen,1.),vQ.x);float side=1.-vQ.y*vQ.y;
  gl_FragColor=vec4(vec3(1.,.84,.6)*uK*.55*side*mix(1.,head,step(r,.999)),1.);}`;
- /* post: bloom (a mip chain), light shafts out of the flower, exposure, a filmic curve, vignette, grain, fades */
+ /* the words, written into space: r = the letters, g = a soft shadow behind them, b = the order the pen passes each point.
+    Drawn after the grade (display colours, so the type stays exactly the colour it was set in). */
+ const TX_V='varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+ const TX_F=G_N+`uniform sampler2D tT;uniform float uP,uQ,uK,uT,uGl;uniform vec3 uCol;uniform vec2 uTs;varying vec2 vU;
+void main(){vec4 t=texture2D(tT,vU);float m=t.r,ord=t.b;
+ float nz=vn(vec3(vU*uTs/22.,uT*.25)),nz2=vn(vec3(vU*uTs/7.,3.1));
+ float rv=clamp((uP-ord)/.012+(nz-.5)*.9,0.,1.);
+ float out1=uQ*1.25-.12;float keep=smoothstep(out1,out1+.12,nz2*.7+nz*.3+(1.-ord)*.0);
+ float front=exp(-pow((uP-ord)/.018,2.))*step(.001,uP)*step(uP,1.02);float soft=texture2D(tT,vU,2.5).r;
+ float edge=(1.-keep)*keep*4.*step(.001,uQ);
+ vec3 gold=vec3(1.,.78,.42);
+ vec3 c=uCol*m*rv*keep+gold*(front*(.9*m+.6*soft)*rv+edge*m*1.2)*uGl;
+ float a=clamp(m*rv*keep+t.g*.5*smoothstep(0.,.25,uP)*(1.-uQ),0.,1.);
+ gl_FragColor=vec4(c*uK,a*uK);}`;
+ /* the pen's sparks (and, when the words leave, the dust they fall apart into) */
+ const SP_V=`attribute vec4 aR;uniform float uP,uQ,uT,uPx,uSc,uLw,uK;varying float vA;
+void main(){float ag=(uP-aR.z)*9.,ao=(uQ*1.25-.12-aR.w)*3.;vec3 p=vec3(aR.xy,0.);float a=0.;
+ if(ag>0.&&ag<1.){p+=vec3(sin(aR.w*80.)*.6,.4+cos(aR.w*50.)*.5,0.)*ag*uSc*1.6;a=(1.-ag)*(1.-ag);}
+ if(ao>0.&&ao<1.){p+=vec3(sin(aR.w*61.)*.8+.6,1.+cos(aR.w*33.),sin(aR.w*17.))*ao*uSc*4.;a=max(a,(1.-ao)*.8*ao*4.);}
+ vec4 mv=modelViewMatrix*vec4(p,1.);vA=a*uK;gl_PointSize=a>0.?clamp(uLw*uPx*.06/max(-mv.z,.1)*(1.+aR.w),1.5,6.):0.;gl_Position=projectionMatrix*mv;}`;
+ const SP_F='varying float vA;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;gl_FragColor=vec4(vec3(1.,.8,.45)*vA*exp(-r*3.),vA*exp(-r*3.)*.6);}';
+ /* post: bloom (a mip chain), light shafts from the brightest point, exposure, a filmic curve, vignette, grain, fades */
  const DOWN_F='uniform sampler2D tS;uniform vec2 uTx;uniform float uPre;varying vec2 vU;vec3 T(vec2 o){return texture2D(tS,vU+o*uTx).rgb;}void main(){vec3 a=T(vec2(-1,-1))+T(vec2(1,-1))+T(vec2(-1,1))+T(vec2(1,1));vec3 b=T(vec2(-2,0))+T(vec2(2,0))+T(vec2(0,-2))+T(vec2(0,2));vec3 c=T(vec2(-2,-2))+T(vec2(2,-2))+T(vec2(-2,2))+T(vec2(2,2));vec3 col=T(vec2(0))*.125+a*.125+b*.0625+c*.03125;if(uPre>0.){float l=max(col.r,max(col.g,col.b));col*=max(l-1.,0.)/max(l,1e-4);}gl_FragColor=vec4(min(col,vec3(40.)),1.);}';
  const UP_F='uniform sampler2D tS;uniform vec2 uTx;varying vec2 vU;vec3 T(vec2 o){return texture2D(tS,vU+o*uTx).rgb;}void main(){vec3 c=T(vec2(0))*4.+(T(vec2(-1,0))+T(vec2(1,0))+T(vec2(0,-1))+T(vec2(0,1)))*2.+T(vec2(-1,-1))+T(vec2(1,-1))+T(vec2(-1,1))+T(vec2(1,1));gl_FragColor=vec4(c/16.,1.);}';
- const COMP_F=G_H+`uniform sampler2D tS,tB,tR;uniform float uBloom,uExpo,uT,uAsp,uRays,uFade,uWhite,uOver;uniform vec2 uLp;uniform int uRN;varying vec2 vU;
+ const COMP_F=G_H+`uniform sampler2D tS,tB,tR;uniform float uBloom,uExpo,uT,uAsp,uRays,uFade,uOver,uCA;uniform vec2 uLp;uniform int uRN;varying vec2 vU;
 vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
-void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c+=b*uBloom;
+void main(){vec2 q=vU-.5;vec3 c;
+ if(uCA>0.){vec2 o=q*dot(q,q)*uCA;c=vec3(texture2D(tS,vU-o).r,texture2D(tS,vU).g,texture2D(tS,vU+o).b);}else c=texture2D(tS,vU).rgb;
+ c+=texture2D(tB,vU).rgb*uBloom;
  if(uRays>0.){vec2 dl=(vU-uLp)/32.;vec2 p=vU;float w=1.;vec3 acc=vec3(0.);for(int i=0;i<32;i++){if(i>=uRN)break;p-=dl*(32./float(uRN));acc+=texture2D(tR,p).rgb*w;w*=.95;}
   vec2 dq=(vU-uLp)*vec2(uAsp,1.);c+=acc/float(uRN)*uRays*vec3(1.,.82,.55)*exp(-dot(dq,dq)*2.2);}
  c=aces(c*uExpo);
- vec2 q=vU-.5;c*=1.-.32*dot(q*vec2(uAsp*.8,1.),q*vec2(uAsp*.8,1.));
+ c*=1.-.34*dot(q*vec2(uAsp*.8,1.),q*vec2(uAsp*.8,1.));
  c=pow(c,vec3(1./2.2));c+=(h12(gl_FragCoord.xy+fract(uT*7.))-.5)*.016;
- c=mix(c,vec3(0.),uFade);c=mix(c,vec3(1.),uWhite);gl_FragColor=vec4(c,uOver);}`;
+ c=mix(c,vec3(0.),uFade);gl_FragColor=vec4(c,uOver);}`;
 
  /* ---------- quality: by device, then by the frame time ---------- */
  const QD=lowEnd?0:mobile?1:2;                              /* 0 low · 1 phone · 2 desktop */
- const NSW=[16000,26000,60000][QD],NSEED=[700,1000,1700][QD],NREL=[1300,2000,3400][QD],NPOL=[400,600,1000][QD];
+ const NSW=[16000,26000,56000][QD],NSEED=[700,1000,1700][QD],NREL=[1300,2000,3400][QD],NPOL=[300,450,800][QD],NDU=[220,380,700][QD],
+  NAST=[36,70,150][QD],NGAL=[10,16,26][QD],NCM=[260,420,800][QD],NSPK=[160,260,420][QD];
  const PSEG=QD===2?[18,8]:[14,6];
  let W=null,built=false;
 
@@ -873,9 +1317,10 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c+=b*uBloom;
   x.lineWidth=1.3;x.strokeStyle='rgba(170,210,110,.35)';for(let k=1;k<9;k++){const y=h*(1-k/9.5);for(const s of[-1,1]){x.beginPath();x.moveTo(w/2,y+h*.05);x.quadraticCurveTo(w/2+s*w*.2,y,w/2+s*w*.48,y-h*.1);x.stroke()}}
   for(let i=0;i<1400;i++){x.fillStyle=`rgba(${Math.random()<.5?20:120},${Math.random()<.5?60:150},20,${Math.random()*.07})`;x.fillRect(Math.random()*w,Math.random()*h,2,2)}}),true)}
 
- /* a strip of curved, cupped, twisted floret blades (ray petals, bracts), all in one geometry */
+ /* a strip of curved, cupped, twisted floret blades (ray petals, bracts), all in one geometry. Each blade also carries its
+    hinge (where it joins the head, and the axis it folds about) so the petals can open from a closed bud. */
  function bladeGeo(list,shape){const[NU,NV]=PSEG,per=(NU+1)*(NV+1),n=list.length;
-  const P=new Float32Array(n*per*3),UV=new Float32Array(n*per*2),AP=new Float32Array(n*per*4),I=[];
+  const P=new Float32Array(n*per*3),UV=new Float32Array(n*per*2),AP=new Float32Array(n*per*4),HG=new Float32Array(n*per*4),HX=new Float32Array(n*per*3),I=[];
   list.forEach((b,k)=>{const ca=Math.cos(b.a),sa=Math.sin(b.a),ct=Math.cos(b.tilt),st=Math.sin(b.tilt);
    for(let iu=0;iu<=NU;iu++){const u=iu/NU,w=shape(u)*b.wid*.5;
     for(let iv=0;iv<=NV;iv++){const v=iv/NV*2-1,o=k*per+iu*(NV+1)+iv;
@@ -884,9 +1329,11 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c+=b*uBloom;
      const tw=b.twist*u,c=Math.cos(tw),s=Math.sin(tw),y2=ly*c-lz*s,z2=ly*s+lz*c;ly=y2;lz=z2;
      const x3=lx*ct-lz*st,z3=lx*st+lz*ct;lx=x3;lz=z3;
      const R0=b.r0+lx;P[o*3]=R0*ca-ly*sa;P[o*3+1]=R0*sa+ly*ca;P[o*3+2]=b.z0+lz;
-     UV[o*2]=v*.5+.5;UV[o*2+1]=u;AP[o*4]=b.seed;AP[o*4+1]=u;AP[o*4+2]=b.wh;AP[o*4+3]=v}}
+     UV[o*2]=v*.5+.5;UV[o*2+1]=u;AP[o*4]=b.seed;AP[o*4+1]=u;AP[o*4+2]=b.wh;AP[o*4+3]=v;
+     HG.set([b.r0*ca,b.r0*sa,b.z0,b.dl||0],o*4);HX.set([-sa,ca,0],o*3)}}
    for(let iu=0;iu<NU;iu++)for(let iv=0;iv<NV;iv++){const a=k*per+iu*(NV+1)+iv,b2=a+NV+1;I.push(a,b2,a+1,a+1,b2,b2+1)}});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(UV,2));g.setAttribute('aPet',new THREE.BufferAttribute(AP,4));
+  g.setAttribute('aHg',new THREE.BufferAttribute(HG,4));g.setAttribute('aHx',new THREE.BufferAttribute(HX,3));
   g.setIndex(I);g.computeVertexNormals();return g}
  const petalShape=u=>Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.86)*(1-.16*u)+.09*Math.pow(1-u,3);
  const bractShape=u=>Math.pow(Math.sin(Math.PI*Math.min(1,u*.9+.05)),.55)*Math.pow(1-u,.35);
@@ -903,7 +1350,7 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c+=b*uBloom;
     q.copy(base).addScaledVector(dir,a).addScaledVector(side,v*w).addScaledVector(nrm,fold+wav).addScaledVector(up,droop);P.push(q.x,q.y,q.z);UV.push(v*.5+.5,u)}}
   for(let iu=0;iu<NU;iu++)for(let iv=0;iv<NV;iv++){const a=iu*(NV+1)+iv,b=a+NV+1;I.push(a,b,a+1,a+1,b,b+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setIndex(I);g.computeVertexNormals();return g}
- /* random points on a geometry's surface, by area */
+ /* random points on a geometry's surface, by area (taken with the petals open) */
  function sampleGeo(g,n,out,off,jit){const p=g.attributes.position.array,ix=g.index?g.index.array:null,nt=(ix?ix.length:p.length/3)/3,cum=new Float32Array(nt);let tot=0;
   const A=new THREE.Vector3(),B=new THREE.Vector3(),Cc=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3(),nn=new THREE.Vector3();
   const vi=(t,k)=>ix?ix[t*3+k]:t*3+k;
@@ -912,77 +1359,123 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c+=b*uBloom;
    A.fromArray(p,vi(lo,0)*3);B.fromArray(p,vi(lo,1)*3);Cc.fromArray(p,vi(lo,2)*3);let a=Math.random(),b=Math.random();if(a+b>1){a=1-a;b=1-b}
    nn.subVectors(B,A).cross(e2.subVectors(Cc,A)).normalize();const s=(Math.random()<.5?-1:1)*jit;
    out[(off+i)*3]=A.x+(B.x-A.x)*a+(Cc.x-A.x)*b+nn.x*s;out[(off+i)*3+1]=A.y+(B.y-A.y)*a+(Cc.y-A.y)*b+nn.y*s;out[(off+i)*3+2]=A.z+(B.z-A.z)*a+(Cc.z-A.z)*b+nn.z*s}}
+ function mergeG(gs){let n=0;gs.forEach(g=>{n+=g.attributes.position.count});const P=new Float32Array(n*3),N=new Float32Array(n*3),UV=new Float32Array(n*2),I=[];let o=0;
+  gs.forEach(g=>{P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);UV.set(g.attributes.uv.array,o*2);g.index.array.forEach(i=>I.push(i+o));o+=g.attributes.position.count});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(UV,2));g.setIndex(I);return g}
 
- /* ---------- the flower's materials: PBR, materialising out of light (revq), light through the petals ---------- */
- const FU={uT:{value:0},uRev:{value:0},uGlow:{value:.04},uSway:{value:RM?.3:1},uKeyV:{value:V3()},uRimV:{value:V3()},uKeyC:{value:new THREE.Color(1,.82,.55)},uRimC:{value:new THREE.Color(1,.62,.26)},uEdgeC:{value:new THREE.Color(1,.66,.25)}};
- const VPRE=`uniform float uT,uSway;varying vec3 vFL;\n`,FPRE=`uniform float uRev,uGlow;uniform vec3 uKeyV,uRimV,uKeyC,uRimC,uEdgeC;varying vec3 vFL;\n`+G_N;
+ /* ---------- the flower's materials: PBR, materialising out of light (revq), light through the petals, petals that open ---------- */
+ const FU={uT:{value:0},uRev:{value:0},uGlow:{value:.04},uSway:{value:RM?.3:1},uOpen:{value:1},uKeyV:{value:V3()},uRimV:{value:V3()},uKeyC:{value:new THREE.Color(1,.82,.55)},uRimC:{value:new THREE.Color(1,.62,.26)},uEdgeC:{value:new THREE.Color(1,.66,.25)}};
+ const VPRE=`uniform float uT,uSway,uOpen;varying vec3 vFL;\n`,FPRE=`uniform float uRev,uGlow;uniform vec3 uKeyV,uRimV,uKeyC,uRimC,uEdgeC;varying vec3 vFL;\n`+G_N;
  const VFL=`vFL=position;
 #ifdef USE_INSTANCING
  vFL=(instanceMatrix*vec4(position,1.)).xyz;
 #endif
 `;
+ /* a closed bud: every petal folded forward about its hinge; each opens in its own time (inner whorl last) */
+ const UNF=`float uo=clamp((uOpen-aHg.w)/.55,0.,1.);uo=uo*uo*(3.-2.*uo);float uth=-(1.-uo)*(1.28+.25*aHg.w);float ucs=cos(uth),usn=sin(uth);`;
+ const ROT=v=>`${v}=${v}*ucs+cross(aHx,${v})*usn+aHx*dot(aHx,${v})*(1.-ucs);`;
  function fmat(p,o){const m=new THREE.MeshStandardMaterial(p);o=o||{};
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,FU);
-   sh.vertexShader=VPRE+(o.sway?'attribute vec4 aPet;varying vec4 vPet;\n':'')+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+VFL+(o.sway?' vPet=aPet;\n':'')+
+   let vs=VPRE+(o.sway?'attribute vec4 aPet;varying vec4 vPet;\n':'')+(o.unf?'attribute vec4 aHg;attribute vec3 aHx;\n':'')+sh.vertexShader;
+   if(o.unf)vs=vs.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n{'+UNF+ROT('objectNormal')+'}');
+   vs=vs.replace('#include <begin_vertex>','#include <begin_vertex>\n'+VFL+(o.sway?' vPet=aPet;\n':'')+
+    (o.unf?' {'+UNF+'vec3 uv3=transformed-aHg.xyz;'+ROT('uv3')+'transformed=aHg.xyz+uv3;}\n':'')+
     (o.sway?' {float u2=aPet.y*aPet.y;transformed.z+=sin(uT*.85+aPet.x*6.283)*.045*u2*uSway;transformed.xy+=normalize(transformed.xy+1e-4)*sin(uT*.6+aPet.x*9.)*.02*u2*uSway;}\n':''));
+   sh.vertexShader=vs;
    sh.fragmentShader=FPRE+(o.sway?'varying vec4 vPet;\n':'')+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n float rd=uRev-revq(vFL);if(rd<0.)discard;')
     .replace('#include <map_fragment>','#include <map_fragment>\n'+(o.sway?' diffuseColor.rgb*=mix(vec3(1.),vec3(1.04,.84,.62),vPet.x*vPet.x*.7)*mix(.78,1.,smoothstep(0.,.22,vPet.y))*(.9+.1*vPet.z);\n':''))
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  totalEmissiveRadiance+=uEdgeC*(1.-smoothstep(0.,.14,rd))*(1.-smoothstep(0.,.14,rd))*1.7+diffuseColor.rgb*uGlow;
  ${o.trans?`{vec3 vd=normalize(vViewPosition);float bk=max(-dot(normal,uKeyV),0.)*.55+pow(max(dot(vd,-uKeyV),0.),5.)*.45,br=max(-dot(normal,uRimV),0.)*.6+pow(max(dot(vd,-uRimV),0.),4.)*.6;
   totalEmissiveRadiance+=diffuseColor.rgb*(uKeyC*bk*${o.trans.toFixed(2)}+uRimC*br*${(o.trans*1.2).toFixed(2)});}`:''}`)};
-  m.customProgramCacheKey=()=>'endF'+(o.sway?1:0)+(o.trans||0);return m}
- /* the shadow of a part that has not appeared yet must not fall on anything either */
- function dmat(){const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
-  m.onBeforeCompile=sh=>{sh.uniforms.uRev=FU.uRev;sh.vertexShader='varying vec3 vFL;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+VFL);
+  m.customProgramCacheKey=()=>'uniF'+(o.sway?1:0)+(o.unf?1:0)+(o.trans||0);return m}
+ /* the shadow of a part that has not appeared yet must not fall on anything either (and a closed petal casts a closed petal's shadow) */
+ function dmat(unf){const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
+  m.onBeforeCompile=sh=>{sh.uniforms.uRev=FU.uRev;sh.uniforms.uOpen=FU.uOpen;
+   sh.vertexShader='uniform float uOpen;varying vec3 vFL;\n'+(unf?'attribute vec4 aHg;attribute vec3 aHx;\n':'')+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+VFL+(unf?' {'+UNF+'vec3 uv3=transformed-aHg.xyz;'+ROT('uv3')+'transformed=aHg.xyz+uv3;}\n':''));
    sh.fragmentShader='uniform float uRev;varying vec3 vFL;\n'+G_N+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if(uRev-revq(vFL)<0.)discard;')};
-  m.customProgramCacheKey=()=>'endD';return m}
+  m.customProgramCacheKey=()=>'uniD'+(unf?1:0);return m}
+ /* a rock: an icosphere pushed in and out by a few octaves of noise, with a crater or two */
+ function rockGeo(seed){const ico=new THREE.IcosahedronGeometry(1,QD===2?4:3),pa=ico.attributes.position,map=new Map(),P=[],I=[];
+  /* the icosphere comes unindexed (flat faces): weld it, so the relief is smooth */
+  for(let i=0;i<pa.count;i++){const k=pa.getX(i).toFixed(4)+','+pa.getY(i).toFixed(4)+','+pa.getZ(i).toFixed(4);let j=map.get(k);if(j===undefined){j=P.length/3;map.set(k,j);P.push(pa.getX(i),pa.getY(i),pa.getZ(i))}I.push(j)}
+  ico.dispose();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);const p=g.attributes.position,v=V3();
+  const nz=(x,y,z)=>{let f=0,a=.5,q=1;for(let o=0;o<6;o++){f+=a*Math.sin(x*q*1.7+seed*3.1+Math.sin(y*q*2.3+seed))*Math.cos(z*q*1.9-seed*1.3+Math.sin(x*q*1.1));a*=.5;q*=2.1}return f};
+  const cr=[];for(let i=0;i<3;i++)cr.push(V3(gauss(),gauss(),gauss()).normalize());
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();let r=1+nz(v.x,v.y,v.z)*.28;cr.forEach((c,j)=>{const d=v.distanceTo(c),w=.32+j*.08;if(d<w){const t=d/w;r-=.12*(1-t*t)*(1-t*t)}else if(d<w*1.25)r+=.03});
+   p.setXYZ(i,v.x*r*(1+.25*hash(seed*7.1)),v.y*r*(.75+.3*hash(seed*3.3)),v.z*r)}
+  g.computeVertexNormals();return g}
 
- function build(){if(built)return;const t0=performance.now();
-  const w=W={keep:[],sc:new THREE.Scene()},K=o=>{w.keep.push(o);return o},sc=w.sc;
+ function build(){if(built)return;
+  const w=W={keep:[],sc:new THREE.Scene(),blocks:[]},K=o=>{w.keep.push(o);return o},sc=w.sc;
   const HT=(()=>{const X=n=>R.extensions.has(n);return(R.capabilities.isWebGL2?(X('EXT_color_buffer_float')||X('EXT_color_buffer_half_float')):(X('OES_texture_half_float')&&X('EXT_color_buffer_half_float')))?THREE.HalfFloatType:null})();
-  w.cam=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,3000);w.cam.position.set(0,0,40);
+  w.cam=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,4000);w.cam.position.set(0,0,40);
+  const SUNV=V3(...SUN).normalize();
 
-  /* ---- the sky: the Milky Way and two nebulae baked once into a cube; stars per pixel on top ---- */
+  /* ---- the sky: the Milky Way and nebulae baked once into a cube; stars per pixel on top ---- */
   {const cs=QD===2?512:256,crt=K(new THREE.WebGLCubeRenderTarget(cs,{format:THREE.RGBAFormat,type:HT||THREE.UnsignedByteType,generateMipmaps:false,minFilter:THREE.LinearFilter}));
    const bs=new THREE.Scene(),bm=K(new THREE.ShaderMaterial({vertexShader:NEB_V,fragmentShader:NEB_F,side:THREE.BackSide,depthWrite:false,depthTest:false})),bg=K(new THREE.BoxGeometry(10,10,10));
    bs.add(new THREE.Mesh(bg,bm));const cc=new THREE.CubeCamera(.1,100,crt);cc.update(R,bs);w.cube=crt;
    w.SKU={tNeb:{value:crt.texture},uT:FU.uT,uPx:{value:.001},uK:{value:1}};
-   const sky=new THREE.Mesh(K(new THREE.SphereGeometry(1500,32,16)),K(new THREE.ShaderMaterial({uniforms:w.SKU,vertexShader:SKY_V,fragmentShader:SKY_F,side:THREE.BackSide,depthWrite:false,depthTest:false})));
+   const sky=new THREE.Mesh(K(new THREE.SphereGeometry(2400,32,16)),K(new THREE.ShaderMaterial({uniforms:w.SKU,vertexShader:SKY_V,fragmentShader:SKY_F,side:THREE.BackSide,depthWrite:false,depthTest:false})));
    sky.renderOrder=-10;sky.frustumCulled=false;sky.rotation.set(.35,2.3,0);sc.add(sky);w.sky=sky}
 
-  /* ---- stars and dust at real depths ---- */
-  {const L=[[QD?2600:5200,160,800,[.22,.5],1],[QD?900:1700,30,150,[.1,.22],.75],[QD?260:420,7,32,[.035,.07],.5]],n=L.reduce((a,l)=>a+l[0],0);
+  /* ---- stars and dust at real depths, all along the way ---- */
+  {const L=[[QD?2600:5200,220,1100,[.22,.5],1],[QD?1100:2000,40,260,[.1,.22],.75],[QD?300:520,8,40,[.035,.07],.5]],n=L.reduce((a,l)=>a+l[0],0);
    const P=new Float32Array(n*3),S=new Float32Array(n),Ph=new Float32Array(n),Cl=new Float32Array(n*3);let k=0;
    for(const[c,r0,r1,sz,br]of L)for(let i=0;i<c;i++,k++){const u=Math.random()*2-1,a=Math.random()*TAU,s=Math.sqrt(1-u*u),r=r0+(r1-r0)*Math.pow(Math.random(),.7);
-    P[k*3]=s*Math.cos(a)*r;P[k*3+1]=u*r;P[k*3+2]=s*Math.sin(a)*r;S[k]=(sz[0]+(sz[1]-sz[0])*Math.pow(Math.random(),3))*r/(r0+r1)*2;Ph[k]=Math.random()*100;
-    const t=Math.random(),b=br*(.35+.65*Math.pow(Math.random(),2.2)),c3=r1<40?[1,.78,.5]:t<.15?[.7,.8,1.1]:t>.86?[1.1,.86,.62]:[1,.96,.9];Cl.set([c3[0]*b,c3[1]*b,c3[2]*b],k*3)}
+    /* the middle layer follows the light's path, so the journey is full of near stars rushing past */
+    let cx=0,cy=0,cz=0;if(r1===260){const h=HP[1+((Math.random()*NH)|0)];cx=h[0];cy=h[1];cz=h[2]}
+    P[k*3]=cx+s*Math.cos(a)*r;P[k*3+1]=cy+u*r;P[k*3+2]=cz+s*Math.sin(a)*r;S[k]=(sz[0]+(sz[1]-sz[0])*Math.pow(Math.random(),3))*r/(r0+r1)*2;Ph[k]=Math.random()*100;
+    const t=Math.random(),b=br*(.35+.65*Math.pow(Math.random(),2.2)),c3=r1<50?[1,.78,.5]:t<.15?[.7,.8,1.1]:t>.86?[1.1,.86,.62]:[1,.96,.9];Cl.set([c3[0]*b,c3[1]*b,c3[2]*b],k*3)}
    const g=K(new THREE.BufferGeometry());g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('aS',new THREE.BufferAttribute(S,1));g.setAttribute('aP',new THREE.BufferAttribute(Ph,1));g.setAttribute('aC',new THREE.BufferAttribute(Cl,3));
    w.PTU={uPx:{value:1000},uT:FU.uT,uOp:{value:1}};const pts=new THREE.Points(g,K(new THREE.ShaderMaterial({uniforms:w.PTU,vertexShader:PT_V,fragmentShader:PT_F,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
    pts.frustumCulled=false;pts.renderOrder=-5;sc.add(pts)}
 
-  /* ---- soft light: dust near the flower, the far violet and blue, all from one baked 2x2 atlas of puffs ---- */
+  /* ---- far galaxies: tilted discs scattered through the deep sky ---- */
+  {const n=NGAL,ig=K(new THREE.PlaneGeometry(1,1)),A=new Float32Array(n*4),gm=K(new THREE.ShaderMaterial({uniforms:{uK:{value:1},uT:FU.uT},vertexShader:GX_V,fragmentShader:GX_F,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+   ig.setAttribute('aG',new THREE.InstancedBufferAttribute(A,4));const im=new THREE.InstancedMesh(ig,gm,n),mt=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),pv=V3(),sv=V3();
+   for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*TAU,s=Math.sqrt(1-u*u),r=700+Math.random()*900;pv.set(s*Math.cos(a)*r,u*r*.8,s*Math.sin(a)*r);
+    if(i<4){/* a few placed where the story looks */const d=[[-.55,.28,-.79],[.62,.35,-.7],[-.2,.55,-.81],[.75,-.1,.65]][i];pv.set(d[0],d[1],d[2]).normalize().multiplyScalar(900+i*120)}
+    e.set(Math.random()*TAU,Math.random()*TAU,Math.random()*TAU);q.setFromEuler(e);const sz=(i<4?90:35)+Math.random()*(i<4?60:70);sv.set(sz,sz,sz);mt.compose(pv,q,sv);im.setMatrixAt(i,mt);
+    A.set([Math.random(),i<4?Math.random()*.6:Math.random(),Math.random(),(i<4?.55:.25)+Math.random()*.35],i*4)}
+   im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;im.renderOrder=-7;sc.add(im);w.gal=im}
+
+  /* ---- clouds of gas: some along the light's path (the camera flies through them), the far violet and blue, gold dust by the flower ---- */
   {const ps=QD===2?256:192,rt=K(new THREE.WebGLRenderTarget(ps*2,ps*2,{type:THREE.UnsignedByteType})),qs=new THREE.Scene(),qm=K(new THREE.ShaderMaterial({vertexShader:FSQ_V,fragmentShader:PUFF_F,depthTest:false,depthWrite:false}));
    const qg=K(new THREE.PlaneGeometry(2,2));const qq=new THREE.Mesh(qg,qm);qq.frustumCulled=false;qs.add(qq);const prev=R.getRenderTarget();R.setRenderTarget(rt);R.render(qs,w.cam);R.setRenderTarget(prev);
    const list=[];const add=(x,y,z,s,c,a)=>list.push([x,y,z,s,c,a]);
    for(let i=0;i<(QD?4:7);i++){const a=Math.random()*TAU,r=5+Math.random()*7;add(Math.cos(a)*r,(Math.random()-.5)*6,-4-Math.random()*9,6+Math.random()*7,[1,.7,.36],.018+Math.random()*.02)}
-   for(let i=0;i<(QD?6:10);i++){const a=Math.random()*TAU,r=90+Math.random()*260,v=(Math.random()-.5)*.9;add(Math.cos(a)*r,v*r*.6,-Math.abs(Math.sin(a))*r-60,70+Math.random()*120,i%3?[.42,.3,.85]:[.25,.42,.85],.05+Math.random()*.05)}
+   const npath=[8,12,18][QD];for(let i=0;i<npath;i++){const h=HP[1+((i/npath*NH)|0)],o=V3(gauss(),gauss()*.6,gauss()).multiplyScalar(26);const c=[[.55,.36,.95],[.3,.5,.95],[.95,.5,.55],[.9,.62,.4]][i%4];
+    add(h[0]+o.x,h[1]+o.y,h[2]+o.z,30+Math.random()*40,c,.03+Math.random()*.03)}
+   for(let i=0;i<(QD?7:12);i++){const a=Math.random()*TAU,r=260+Math.random()*420,v=(Math.random()-.5)*.9;add(Math.cos(a)*r,v*r*.6,Math.sin(a)*r-120,120+Math.random()*200,i%3?[.42,.3,.85]:[.25,.42,.85],.05+Math.random()*.05)}
    const n=list.length,ig=K(new THREE.InstancedBufferGeometry()),pg=K(new THREE.PlaneGeometry(1,1));ig.index=pg.index;ig.setAttribute('position',pg.attributes.position);
    const iP=new Float32Array(n*3),iC=new Float32Array(n*3),iS=new Float32Array(n*4);list.forEach((l,i)=>{iP.set([l[0],l[1],l[2]],i*3);iC.set(l[4],i*3);iS.set([l[3],Math.random()*TAU,i%4,l[5]],i*4)});
    ig.setAttribute('iP',new THREE.InstancedBufferAttribute(iP,3));ig.setAttribute('iC',new THREE.InstancedBufferAttribute(iC,3));ig.setAttribute('iS',new THREE.InstancedBufferAttribute(iS,4));ig.instanceCount=n;
    w.NPU={tP:{value:rt.texture},uOp:{value:1}};const np=new THREE.Mesh(ig,K(new THREE.ShaderMaterial({uniforms:w.NPU,vertexShader:NP_V,fragmentShader:NP_F,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
    np.frustumCulled=false;np.renderOrder=-4;sc.add(np)}
 
-  /* ---- the Moon: the opening night's own maps (already on the GPU) ---- */
-  {w.MU={tC:{value:null},tB:{value:null},uL:{value:V3(12,9,7).normalize()},uOk:{value:0},uK:{value:1},uBump:{value:.022}};
+  /* ---- the Moon: the opening night's own maps (already on the GPU), a real sphere we fly past ---- */
+  {w.MU={tC:{value:null},tB:{value:null},uL:{value:SUNV.clone()},uOk:{value:0},uK:{value:1},uBump:{value:.03}};
    const mm=K(new THREE.ShaderMaterial({uniforms:w.MU,vertexShader:MOON_V,fragmentShader:MOON_F}));mm.extensions.derivatives=true;
-   w.moon=new THREE.Mesh(K(new THREE.SphereGeometry(1,QD?64:96,QD?32:48)),mm);w.moon.rotation.y=-Math.PI/2;sc.add(w.moon);
+   w.moon=new THREE.Mesh(K(new THREE.SphereGeometry(1,QD?96:128,QD?48:64)),mm);w.moon.position.set(...MOON.p);w.moon.scale.setScalar(MOON.r);w.moon.rotation.y=-Math.PI/2;sc.add(w.moon);
    const use=(c,b)=>{w.MU.tC.value=c;w.MU.tB.value=b;w.MU.uOk.value=c&&b?1:0};
    if(typeof moonM!=='undefined'&&moonM&&moonM.material.map&&moonM.material.normalMap)use(moonM.material.map,moonM.material.normalMap);
    else loadMoon().then(({col,hgt})=>{if(W!==w){col.dispose();hgt.dispose();return}K(col);K(hgt);use(col,hgt)}).catch(()=>{})}
 
-  /* ---- light: a warm key (it casts the soft shadows), a gold rim from behind, a cool fill, the sky ---- */
-  {const key=w.key=new THREE.DirectionalLight(0xfff0d8,1.75);key.position.set(12,9,7);key.castShadow=true;const sm=QD===2?2048:1024;key.shadow.mapSize.set(sm,sm);
+  /* ---- the ringed planet, its atmosphere and its rings ---- */
+  {const P=PLANET,grp=new THREE.Group();grp.position.set(...P.p);grp.rotation.set(...P.tilt);sc.add(grp);grp.updateMatrixWorld(true);
+   const RN=V3(0,1,0).applyQuaternion(grp.quaternion).normalize(),C0=V3(...P.p);
+   w.PLU={uL:{value:SUNV.clone()},uRN:{value:RN},uC:{value:C0},uT:FU.uT,uK:{value:1},uRi:{value:1.32},uRo:{value:2.3},uPR:{value:P.r}};
+   const pl=new THREE.Mesh(K(new THREE.SphereGeometry(P.r,QD?64:96,QD?32:48)),K(new THREE.ShaderMaterial({uniforms:w.PLU,vertexShader:PL_V,fragmentShader:PL_F})));grp.add(pl);
+   const at=new THREE.Mesh(K(new THREE.SphereGeometry(P.r*1.04,QD?48:72,QD?24:36)),K(new THREE.ShaderMaterial({uniforms:w.PLU,vertexShader:PL_V,fragmentShader:AT_F,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));grp.add(at);
+   const rg=K(new THREE.RingGeometry(P.r*1.32,P.r*2.3,QD?128:192,1));rg.rotateX(-Math.PI/2);
+   const rgm=K(new THREE.ShaderMaterial({uniforms:w.PLU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+    vertexShader:'varying vec3 vW;varying float vR;void main(){vR=length(position.xz);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:RG_F}));
+   const ring=new THREE.Mesh(rg,rgm);ring.renderOrder=1;grp.add(ring);[pl,at,ring].forEach(m=>{m.frustumCulled=false});w.planet=grp}
+
+  /* ---- light: the sun (a warm key that casts the flower's soft shadows), a gold rim from behind, a cool fill, the sky ---- */
+  {const key=w.key=new THREE.DirectionalLight(0xfff0d8,1.75);key.position.copy(SUNV).multiplyScalar(16);key.castShadow=true;const smz=QD===2?2048:1024;key.shadow.mapSize.set(smz,smz);
    const c=key.shadow.camera;c.left=c.bottom=-3.6;c.right=c.top=3.6;c.near=1;c.far=40;key.shadow.bias=-.0004;key.shadow.normalBias=.015;key.shadow.radius=3;
    const rim=w.rim=new THREE.DirectionalLight(0xffb560,1.9);rim.position.set(-7,6,-9);const fill=new THREE.DirectionalLight(0x8aa2e8,.42);fill.position.set(-10,1.5,6);
    const hemi=new THREE.HemisphereLight(0x3a3458,0x0e0a06,.5);sc.add(key,key.target,rim,rim.target,fill,fill.target,hemi);w.lights=[key,rim,fill]}
@@ -991,27 +1484,56 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c+=b*uBloom;
     fragmentShader:'varying vec3 vD;void main(){vec3 d=normalize(vD);float k=max(dot(d,normalize(vec3(12.,9.,7.))),0.),r=max(dot(d,normalize(vec3(-.55,.45,-.7))),0.);vec3 c=mix(vec3(.012,.012,.03),vec3(.05,.045,.09),d.y*.5+.5)+vec3(1.,.8,.5)*pow(k,12.)*3.+vec3(1.,.6,.25)*pow(r,8.)*1.4;gl_FragColor=linearToOutputTexel(vec4(c,1.));}'}));
    es.add(new THREE.Mesh(eg,em));const pm=new THREE.PMREMGenerator(R);w.env=K(pm.fromScene(es,.02));pm.dispose()}
 
+  /* ---- tumbling rocks along the first stretch of the journey (foreground, so the travel has real depth) ---- */
+  {const n=NAST,g=K(rockGeo(1.7)),A=new Float32Array(n*4);g.setAttribute('aSpin',new THREE.InstancedBufferAttribute(A,4));
+   const m=K(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.93,metalness:0,envMap:w.env.texture,envMapIntensity:.25}));
+   m.onBeforeCompile=sh=>{sh.uniforms.uT=FU.uT;const RT=v=>`{float a=uT*aSpin.w;vec3 k=normalize(aSpin.xyz);float c=cos(a),s=sin(a);${v}=${v}*c+cross(k,${v})*s+k*dot(k,${v})*(1.-c);}`;
+    sh.vertexShader='uniform float uT;attribute vec4 aSpin;varying vec3 vRP;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+RT('objectNormal')).replace('#include <begin_vertex>','#include <begin_vertex>\nvRP=position;\n'+RT('transformed'));
+    /* grain, pits and colour variation, per pixel (bump from the noise's screen derivatives) */
+    if(R.capabilities.isWebGL2)sh.fragmentShader='varying vec3 vRP;\n'+G_N+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ {float rkH=vn(vRP*5.)*.5+vn(vRP*13.)*.28+vn(vRP*31.)*.14+vn(vRP*70.)*.08;rkH-=.5*smoothstep(.62,.7,vn(vRP*3.3+7.))*smoothstep(.8,.7,vn(vRP*3.3+7.));
+  vec3 rkPx=dFdx(-vViewPosition),rkPy=dFdy(-vViewPosition);float rkHx=dFdx(rkH),rkHy=dFdy(rkH);vec3 rkA=cross(rkPy,normal),rkB=cross(normal,rkPx);float rkD=dot(rkPx,rkA);
+  normal=normalize(abs(rkD)*normal-sign(rkD)*(rkHx*rkA+rkHy*rkB)*.9);diffuseColor.rgb*=.6+.8*rkH;}`)};
+   m.customProgramCacheKey=()=>'uniRock';
+   const im=new THREE.InstancedMesh(g,m,n),mt=new THREE.Matrix4(),q=new THREE.Quaternion(),pv=V3(),sv=V3(),col=new THREE.Color(),cp=V3(),vA=V3(),vB=V3();
+   for(let i=0;i<n;i++){const u=Math.random()*15,k=Math.min(CKN-1,Math.floor(u/CKU)),f=u/CKU-k;cp.fromArray(CK[k].p).lerp(V3(...CK[k+1].p),f);
+    /* never in the camera's line of sight to the light */
+    const seg=(p,a,b)=>{const ab=vB.subVectors(b,a),t=cl(vA.subVectors(p,a).dot(ab)/ab.lengthSq());return vA.copy(a).addScaledVector(ab,t).distanceTo(p)};
+    let o,ok,g=0;do{o=V3(gauss(),gauss()*.7,gauss()).multiplyScalar(30);pv.copy(cp).add(o);ok=o.length()>=15;for(let j=0;j<9&&ok;j++)if(seg(pv,V3(...CK[j].p),V3(...CK[j].t))<13)ok=false}while(!ok&&++g<60);
+    q.setFromEuler(new THREE.Euler(Math.random()*TAU,Math.random()*TAU,Math.random()*TAU));const s=.35+3.2*Math.pow(Math.random(),3);sv.set(s,s*(.7+.3*Math.random()),s*(.8+.2*Math.random()));
+    mt.compose(pv,q,sv);im.setMatrixAt(i,mt);const v=.035+Math.random()*.04;col.setRGB(v*1.1,v,v*.9);im.setColorAt(i,col);
+    A.set([gauss(),gauss(),gauss(),(Math.random()-.5)*.6/(.5+s*.4)],i*4)}
+   im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=false;sc.add(im);w.rocks=im}
+
+  /* ---- comets: they cross the far sky slowly, tails away from the sun ---- */
+  {w.comets=[];const defs=[{p:[-620,210,-520],v:[7.5,-1.2,1.6],ph:0},{p:[520,-60,-760],v:[-5.5,2.2,2.6],ph:55}];
+   defs.forEach(d=>{const n=NCM,A=new Float32Array(n*4);for(let i=0;i<n;i++)A.set([i===0?0:.004+Math.pow(Math.random(),1.5),Math.random(),Math.random(),i===0?0:Math.random()],i*4);
+    const g=K(new THREE.BufferGeometry());g.setAttribute('aR',new THREE.BufferAttribute(A,4));g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
+    const U={uP:{value:V3(...d.p)},uV:{value:V3(...d.v).normalize()},uL:{value:SUNV.clone()},uPx:{value:1000},uT:FU.uT,uK:{value:1}};
+    const pts=new THREE.Points(g,K(new THREE.ShaderMaterial({uniforms:U,vertexShader:CM_V,fragmentShader:CM_F,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
+    pts.frustumCulled=false;pts.renderOrder=-3;sc.add(pts);w.comets.push({U,d,p0:V3(...d.p),v:V3(...d.v)})})}
+
   /* ---- the sunflower (flower space: the face looks along +z, the stem hangs along -y) ---- */
   const FG=w.FG=new THREE.Group();sc.add(FG);const envT=w.env.texture,RD=.92,dome=r=>.17*Math.pow(Math.max(0,1-(r/RD)*(r/RD)),.8);
   const parts={};
-  {/* two whorls of ray petals */
+  {/* two whorls of ray petals; the inner whorl opens last */
    const list=[],n1=21,n2=21;
    const rr=(a,b)=>a+Math.random()*(b-a);
-   for(let i=0;i<n1;i++)list.push({a:i/n1*TAU+rr(-.06,.06),r0:.84,len:1.46*rr(.88,1.1),wid:.44*rr(.86,1.12),tilt:rr(-.24,-.06),bend:rr(.3,.62),cup:rr(.24,.4),twist:rr(-.4,.4),curl:rr(.5,1.2),lat:rr(-.07,.07),wav:rr(0,.05),z0:-.02,seed:Math.random(),wh:0});
-   for(let i=0;i<n2;i++)list.push({a:(i+.5)/n2*TAU+rr(-.07,.07),r0:.8,len:1.32*rr(.88,1.1),wid:.41*rr(.86,1.12),tilt:rr(-.02,.14),bend:rr(.16,.4),cup:rr(.3,.46),twist:rr(-.36,.36),curl:rr(.3,.9),lat:rr(-.06,.06),wav:rr(0,.04),z0:.035,seed:Math.random(),wh:1});
-   const g=parts.pet=K(bladeGeo(list,petalShape)),m=K(fmat({map:K(petalTex()),bumpMap:K(petalBump()),bumpScale:.024,roughness:.7,metalness:0,side:THREE.DoubleSide,envMap:envT,envMapIntensity:.22},{sway:true,trans:.42}));
-   const me=new THREE.Mesh(g,m);me.castShadow=me.receiveShadow=true;me.customDepthMaterial=K(dmat());FG.add(me);w.pet=me}
+   for(let i=0;i<n1;i++)list.push({a:i/n1*TAU+rr(-.06,.06),r0:.84,len:1.46*rr(.88,1.1),wid:.44*rr(.86,1.12),tilt:rr(-.24,-.06),bend:rr(.3,.62),cup:rr(.24,.4),twist:rr(-.4,.4),curl:rr(.5,1.2),lat:rr(-.07,.07),wav:rr(0,.05),z0:-.02,seed:Math.random(),wh:0,dl:rr(0,.22)});
+   for(let i=0;i<n2;i++)list.push({a:(i+.5)/n2*TAU+rr(-.07,.07),r0:.8,len:1.32*rr(.88,1.1),wid:.41*rr(.86,1.12),tilt:rr(-.02,.14),bend:rr(.16,.4),cup:rr(.3,.46),twist:rr(-.36,.36),curl:rr(.3,.9),lat:rr(-.06,.06),wav:rr(0,.04),z0:.035,seed:Math.random(),wh:1,dl:.2+rr(0,.25)});
+   const g=parts.pet=K(bladeGeo(list,petalShape)),m=K(fmat({map:K(petalTex()),bumpMap:K(petalBump()),bumpScale:.024,roughness:.7,metalness:0,side:THREE.DoubleSide,envMap:envT,envMapIntensity:.22},{sway:true,trans:.42,unf:true}));
+   const me=new THREE.Mesh(g,m);me.castShadow=me.receiveShadow=true;me.customDepthMaterial=K(dmat(true));FG.add(me);w.pet=me}
   {/* the disc: a dark dome, and the florets in their golden-angle spiral */
    const NR=26,NS=72,P=[],I=[];P.push(0,0,dome(0)-.012);for(let i=1;i<=NR;i++){const r=RD*1.03*i/NR;for(let j=0;j<NS;j++){const a=j/NS*TAU;P.push(r*Math.cos(a),r*Math.sin(a),dome(Math.min(r,RD))-.012-Math.max(0,r-RD)*.6)}}
    for(let j=0;j<NS;j++)I.push(0,1+j,1+(j+1)%NS);for(let i=1;i<NR;i++)for(let j=0;j<NS;j++){const a=1+(i-1)*NS+j,b=1+(i-1)*NS+(j+1)%NS,c=a+NS,d=b+NS;I.push(a,c,b,b,c,d)}
    const g=parts.disc=K(new THREE.BufferGeometry());g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
    const me=new THREE.Mesh(g,K(fmat({color:new THREE.Color(.028,.014,.006),roughness:.9,envMap:envT,envMapIntensity:.3})));me.receiveShadow=true;me.castShadow=true;me.customDepthMaterial=K(dmat());FG.add(me);
    const sg=K(new THREE.SphereGeometry(1,QD===2?7:6,4,0,TAU,0,Math.PI/2));sg.rotateX(Math.PI/2);
-   const sm=K(fmat({roughness:.88,metalness:0,envMap:envT,envMapIntensity:.2})),im=new THREE.InstancedMesh(sg,sm,NSEED),mt=new THREE.Matrix4(),q=new THREE.Quaternion(),sv=V3(),pv=V3(),nz=V3(),col=new THREE.Color();
+   const smt=K(fmat({roughness:.88,metalness:0,envMap:envT,envMapIntensity:.2})),im=new THREE.InstancedMesh(sg,smt,NSEED),mt=new THREE.Matrix4(),q=new THREE.Quaternion(),sv=V3(),pv=V3(),nz=V3(),col=new THREE.Color();
    const sp=RD*Math.sqrt(Math.PI/NSEED);w.seeds=[];
    for(let i=0;i<NSEED;i++){const r=RD*.985*Math.sqrt((i+.5)/NSEED),a=i*2.39996323,x=r*Math.cos(a),y=r*Math.sin(a),k=r/RD,sz=sp*.6*(.8+.45*k)*(.9+Math.random()*.2);
     const dz=-.17*.8*2*r/(RD*RD)*Math.pow(Math.max(.02,1-k*k),-.2);nz.set(-dz*x/Math.max(r,1e-3),-dz*y/Math.max(r,1e-3),1).normalize();q.setFromUnitVectors(V3(0,0,1),nz);
-    const kk=k+(Math.random()-.5)*.07+Math.sin(a*3+r*9)*.015,sc=sz*(.82+.12*Math.random());pv.set(x,y,dome(r)-.006+(Math.random()-.5)*.012);sv.set(sc,sc,sc*(kk>.86?.95:.55));mt.compose(pv,q,sv);im.setMatrixAt(i,mt);w.seeds.push(x,y,dome(r)+sz*.4);
+    const kk=k+(Math.random()-.5)*.07+Math.sin(a*3+r*9)*.015,sc2=sz*(.82+.12*Math.random());pv.set(x,y,dome(r)-.006+(Math.random()-.5)*.012);sv.set(sc2,sc2,sc2*(kk>.86?.95:.55));mt.compose(pv,q,sv);im.setMatrixAt(i,mt);w.seeds.push(x,y,dome(r)+sz*.4);
     const v=.75+Math.random()*.5,mx3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],Zg=[.05,.068,.012],Zd=[.028,.013,.005],Zm=[.06,.026,.007],Zo=[.16,.07,.012],Zp=[.4,.21,.03];
     let c3=mx3(Zg,Zd,ss(.12,.26,kk));c3=mx3(c3,Zm,ss(.56,.72,kk));c3=mx3(c3,Zo,ss(.76,.88,kk));if(kk>.86&&Math.random()<.55)c3=mx3(c3,Zp,ss(.86,.95,kk));col.setRGB(c3[0]*v,c3[1]*v,c3[2]*v);
     im.setColorAt(i,col)}
@@ -1025,14 +1547,14 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c+=b*uBloom;
   {/* the stem, curving away behind the head, and two leaves */
    const cv=new THREE.CatmullRomCurve3([V3(0,0,-.32),V3(0,-.32,-.62),V3(.05,-1.2,-.9),V3(.16,-2.8,-1),V3(.26,-5,-.92),V3(.32,-8,-.82),V3(.36,-12,-.72)]);
    const g=parts.stem=K(tubeGeo(cv,QD===2?120:80,QD===2?12:9,t=>.2-.08*Math.min(1,t*3)+.02*Math.max(0,t-.5)));
-   const sm=K(fmat({color:new THREE.Color(.035,.075,.013),roughness:.66,envMap:envT,envMapIntensity:.35}));const me=new THREE.Mesh(g,sm);me.castShadow=me.receiveShadow=true;me.customDepthMaterial=K(dmat());FG.add(me);
+   const stm=K(fmat({color:new THREE.Color(.035,.075,.013),roughness:.66,envMap:envT,envMapIntensity:.35}));const me=new THREE.Mesh(g,stm);me.castShadow=me.receiveShadow=true;me.customDepthMaterial=K(dmat());FG.add(me);
    const lt=K(leafTex()),lm=K(fmat({map:lt,roughness:.58,side:THREE.DoubleSide,envMap:envT,envMapIntensity:.28},{trans:.3}));
    const L1=leafGeo(cv.getPointAt(.33),V3(.92,-.12,.38).normalize(),V3(0,1,0),2.3,1.5),L2=leafGeo(cv.getPointAt(.5),V3(-.88,-.18,.42).normalize(),V3(0,1,0),2.05,1.35);
    const lg=parts.leaf=K(mergeG([L1,L2]));L1.dispose();L2.dispose();const le=new THREE.Mesh(lg,lm);le.castShadow=le.receiveShadow=true;le.customDepthMaterial=K(dmat());FG.add(le)}
   FG.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
 
-  /* ---- the swarm: a little galaxy of light that becomes the flower ---- */
-  {const n=NSW,F3=new Float32Array(n*3),T3=new Float32Array(n*3),C3=new Float32Array(n*3),S3=new Float32Array(n*3),R4=new Float32Array(n*4);
+  /* ---- the light: a seed, then a stream through the cosmos, then the flower ---- */
+  {const n=NSW,SD=new Float32Array(n*3),T3=new Float32Array(n*3),C3=new Float32Array(n*3),S3=new Float32Array(n*3),R4=new Float32Array(n*4),A4=new Float32Array(n*4);
    const share=[['pet',.47],['disc',.3],['bract',.045],['back',.025],['stem',.07],['leaf',.09]];let o=0;const order=[];
    for(const[k,f]of share){const c=k==='disc'?Math.round(n*f):Math.min(n-o,Math.round(n*f));if(k!=='disc')sampleGeo(parts[k],c,T3,o,k==='pet'||k==='leaf'?.012:.02);
     else{const sd=w.seeds,ns=sd.length/3;for(let i=0;i<c;i++){const j=(Math.random()*ns)|0;T3[(o+i)*3]=sd[j*3]+(Math.random()-.5)*.03;T3[(o+i)*3+1]=sd[j*3+1]+(Math.random()-.5)*.03;T3[(o+i)*3+2]=sd[j*3+2]+.01}}
@@ -1042,23 +1564,27 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c+=b*uBloom;
    for(let i=n-1;i>0;i--){const j=(Math.random()*(i+1))|0,t=order[i];order[i]=order[j];order[j]=t}
    const T2=T3.slice();let nrel=0;
    for(let i=0;i<n;i++){const[src,k]=order[i],x=T2[src*3],y=T2[src*3+1],z=T2[src*3+2];T3.set([x,y,z],i*3);
-    /* galaxy: a bright core and three loose arms */
-    const core=Math.random()<.1,arm=(i%3)*TAU/3;let r,a,h;
-    if(core){r=Math.abs(gauss())*.75;a=Math.random()*TAU;h=gauss()*.28}else{r=.5+5.4*Math.pow(Math.random(),1.25);a=arm+r*.95+gauss()*.42/(.5+r*.22);h=gauss()*(.14+.04*r)}
-    F3.set([Math.cos(a)*r,h,Math.sin(a)*r],i*3);
+    /* the seed: a small dense sphere of light, brightest at its heart */
+    /* a soft gaussian cloud, no edge */const sv=V3(gauss(),gauss(),gauss()).multiplyScalar(.34*(Math.random()<.8?1:2.2));SD.set([sv.x,sv.y,sv.z],i*3);
+    /* the stream: most of the light near its head, a long thinning tail */
+    A4.set([Math.pow(Math.random(),1.8),Math.random()*TAU,Math.random(),Math.random()],i*4);
     const v=Math.random(),rq=Math.min(1,Math.hypot(x,y>-1?y:-1+(y+1)*.17)*.36/1.1);
     let c;if(k==='pet')c=[1,.7+.14*v,.24+.12*v];else if(k==='disc')c=Math.hypot(x,y)<.3?[.8,.82,.36]:[1,.5+.12*v,.14+.06*v];else c=[.6+.15*v,.88,.38];C3.set(c,i*3);
     const rel=k==='pet'&&nrel<NREL&&Math.random()<.5;if(rel)nrel++;
     R4.set([cl(rq*.72+Math.random()*.28),(k==='disc'?.045:k==='pet'?.06:.05)*(.7+.6*Math.random()),Math.random(),rel?Math.random():-1],i*4)}
-   const g=K(new THREE.BufferGeometry());g.setAttribute('position',new THREE.BufferAttribute(T3,3));g.setAttribute('aFrom',new THREE.BufferAttribute(F3,3));g.setAttribute('aTo',new THREE.BufferAttribute(T3,3));
-   g.setAttribute('aCol',new THREE.BufferAttribute(C3,3));g.setAttribute('aStar',new THREE.BufferAttribute(S3,3));g.setAttribute('aR',new THREE.BufferAttribute(R4,4));
-   const gm=new THREE.Matrix4().makeRotationZ(-.26).multiply(new THREE.Matrix4().makeRotationX(.96));
-   w.SWU={uFM:{value:new THREE.Matrix4()},uGal:{value:new THREE.Matrix3().setFromMatrix4(gm)},uT:FU.uT,uForm:{value:0},uSpin:{value:0},uRev:FU.uRev,uRel:{value:0},uCon:{value:0},uPx:{value:1000},uA:{value:1},uTw:{value:RM?0:1},uRep:{value:1}};
+   const g=K(new THREE.BufferGeometry());g.setAttribute('position',new THREE.BufferAttribute(T3,3));g.setAttribute('aSeed',new THREE.BufferAttribute(SD,3));g.setAttribute('aTo',new THREE.BufferAttribute(T3,3));
+   g.setAttribute('aCol',new THREE.BufferAttribute(C3,3));g.setAttribute('aStar',new THREE.BufferAttribute(S3,3));g.setAttribute('aR',new THREE.BufferAttribute(R4,4));g.setAttribute('aS',new THREE.BufferAttribute(A4,4));
+   w.SWU={uH:{value:HP.map(h=>V3(...h))},uFM:{value:new THREE.Matrix4()},uT:FU.uT,uHT:{value:0},uLenT:{value:2.2},uSp:{value:0},uSeedK:{value:1},uForm:{value:0},uRev:FU.uRev,uRel:{value:0},uCon:{value:0},
+    uPx:{value:1000},uA:{value:1},uTw:{value:RM?0:1},uRep:{value:1},uFoc:{value:50},uAp:{value:QD===2?.014:.011},uSz:{value:1}};
    const pts=new THREE.Points(g,K(new THREE.ShaderMaterial({uniforms:w.SWU,vertexShader:SW_V,fragmentShader:SW_F,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
-   pts.frustumCulled=false;pts.renderOrder=2;sc.add(pts);w.sw=pts;w.swN=n;w.F3=F3;w.R4=R4;w.relIdx=[];for(let i=0;i<n;i++)if(R4[i*4+3]>=0)w.relIdx.push(i)}
+   pts.frustumCulled=false;pts.renderOrder=2;sc.add(pts);w.sw=pts;w.swN=n;w.R4=R4;w.relIdx=[];for(let i=0;i<n;i++)if(R4[i*4+3]>=0)w.relIdx.push(i)}
+  /* fine dust around the camera */
+  {const n=NDU,A=new Float32Array(n*4);for(let i=0;i<n*4;i++)A[i]=Math.random();const g=K(new THREE.BufferGeometry());g.setAttribute('aR',new THREE.BufferAttribute(A,4));g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
+   w.DUU={uT:FU.uT,uPx:{value:1000},uA:{value:.5},uFoc:w.SWU.uFoc,uAp:w.SWU.uAp,uBox:{value:46},uCam:{value:V3()}};const p=new THREE.Points(g,K(new THREE.ShaderMaterial({uniforms:w.DUU,vertexShader:DU_V,fragmentShader:DU_F,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
+   p.frustumCulled=false;p.renderOrder=4;sc.add(p);w.du=p}
   /* pollen */
   {const n=NPOL,A=new Float32Array(n*4);for(let i=0;i<n*4;i++)A[i]=Math.random();const g=K(new THREE.BufferGeometry());g.setAttribute('aR',new THREE.BufferAttribute(A,4));g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
-   w.POU={uT:FU.uT,uPx:{value:1000},uA:{value:0},uFM:w.SWU.uFM};const p=new THREE.Points(g,K(new THREE.ShaderMaterial({uniforms:w.POU,vertexShader:PO_V,fragmentShader:PO_F,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
+   w.POU={uT:FU.uT,uPx:{value:1000},uA:{value:0},uFM:w.SWU.uFM,uFoc:w.SWU.uFoc,uAp:w.SWU.uAp};const p=new THREE.Points(g,K(new THREE.ShaderMaterial({uniforms:w.POU,vertexShader:PO_V,fragmentShader:PO_F,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
    p.frustumCulled=false;p.renderOrder=3;sc.add(p);w.po=p}
   /* the constellation (placed by layout()) */
   {const ns=CST.s.length,g=K(new THREE.BufferGeometry());g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(ns*3),3));const B=new Float32Array(ns*2);CST.s.forEach((s,i)=>B.set([s[2],Math.random()*6],i*2));g.setAttribute('aB',new THREE.BufferAttribute(B,2));
@@ -1069,6 +1595,8 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c+=b*uBloom;
    lg.setAttribute('position',new THREE.BufferAttribute(LA,3));lg.setAttribute('aB2',new THREE.BufferAttribute(LB,3));lg.setAttribute('aQ',new THREE.BufferAttribute(LQ,4));lg.setIndex(LI);
    w.CLU={uK:{value:0},uP:{value:0},uW:{value:1},uGap:{value:8},uRes:{value:new THREE.Vector2(1,1)}};const lm=new THREE.Mesh(lg,K(new THREE.ShaderMaterial({uniforms:w.CLU,vertexShader:CL_V,fragmentShader:CL_F,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending})));
    lm.frustumCulled=false;lm.renderOrder=5;sc.add(lm);w.cl=lm}
+  /* the words live in their own small scene, drawn after the grade */
+  w.ts=new THREE.Scene();
 
   /* ---- post: HDR (MSAA where it can), bloom from a mip chain, light shafts, grade ---- */
   {const type=HT||THREE.UnsignedByteType,lin={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,type,depthBuffer:false};
@@ -1079,55 +1607,62 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c+=b*uBloom;
    const mk=(f,u,o)=>K(new THREE.ShaderMaterial(Object.assign({uniforms:u,vertexShader:FSQ_V,fragmentShader:f,depthTest:false,depthWrite:false},o||{})));
    w.downM=mk(DOWN_F,{tS:{value:null},uTx:{value:new THREE.Vector2()},uPre:{value:0}});
    w.upM=mk(UP_F,{tS:{value:null},uTx:{value:new THREE.Vector2()}},{transparent:true,blending:THREE.AdditiveBlending});
-   w.CU={tS:{value:w.rtM.texture},tB:{value:w.dn[0].texture},tR:{value:w.dn[1].texture},uBloom:{value:.5},uExpo:{value:1},uT:FU.uT,uAsp:{value:1},uRays:{value:0},uFade:{value:0},uWhite:{value:0},uOver:{value:1},uLp:{value:new THREE.Vector2(.5,.5)},uRN:{value:QD===2?20:14}};
+   w.CU={tS:{value:w.rtM.texture},tB:{value:w.dn[0].texture},tR:{value:w.dn[1].texture},uBloom:{value:.13},uExpo:{value:1},uT:FU.uT,uAsp:{value:1},uRays:{value:0},uFade:{value:0},uOver:{value:1},uCA:{value:QD===2?.012:0},uLp:{value:new THREE.Vector2(.5,.5)},uRN:{value:QD===2?20:14}};
    w.compM=mk(COMP_F,w.CU,{transparent:true});w.size=[0,0]}
-  built=true;TT('finale build',t0)}
- function mergeG(gs){let n=0,ni=0;gs.forEach(g=>{n+=g.attributes.position.count;ni+=g.index.count});const P=new Float32Array(n*3),N=new Float32Array(n*3),UV=new Float32Array(n*2),I=[];let o=0;
-  gs.forEach(g=>{P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);UV.set(g.attributes.uv.array,o*2);g.index.array.forEach(i=>I.push(i+o));o+=g.attributes.position.count});
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(UV,2));g.setIndex(I);return g}
+  built=true}
  /* the constellation she will see at the end: a sunflower drawn in stars (unit space, y up): the disc, the petals, the stem and a leaf */
  const CST=(()=>{const s=[],l=[];const ring=9;
   for(let i=0;i<ring;i++){const a=Math.PI/2+i/ring*TAU+(hash(i+1)-.5)*.12,r=.3+(hash(i+11)-.5)*.035;s.push([Math.cos(a)*r,Math.sin(a)*r,13+hash(i+3)*8])}
-  /* petal tips between the disc stars (none where the stem leaves) */
   const tips=[];for(let i=0;i<ring;i++){const a=Math.PI/2+(i+.5)/ring*TAU+(hash(i+21)-.5)*.16,r=.74+(hash(i+31)-.5)*.1;if(Math.abs(Math.sin(a)+1)<.06)continue;tips.push([i,s.length]);s.push([Math.cos(a)*r,Math.sin(a)*r,19+hash(i+5)*11])}
   for(let i=0;i<ring;i++)l.push([i,(i+1)%ring]);
   tips.forEach(([i,t])=>{l.push([i,t]);l.push([t,(i+1)%ring])});
-  /* the stem from the lowest disc star */
   let lo=0;for(let i=1;i<ring;i++)if(s[i][1]<s[lo][1])lo=i;
   const st=s.length;s.push([.03,-.72,13],[-.02,-1.14,16],[.02,-1.58,13],[.36,-.9,12]);l.push([lo,st],[st,st+1],[st+1,st+2],[st+1,st+3]);
   return{s,l}})();
 
- /* ---------- layout: screen shape, camera poses, where the words, the stars and the Moon go ---------- */
+ /* ---------- layout: the screen's shape, the camera's path and stops ---------- */
  const L={w:1,h:1,asp:1,por:false,th:.3057,sh:1,pt:0,pb:0};
  function geomL(){const w=innerWidth,h=innerHeight,a=w/h,cs=getComputedStyle(document.documentElement);L.w=w;L.h=h;L.asp=a;L.por=a<.95;
   L.th=a>=1?.3057:Math.min(.62,.3057*Math.pow(1/a,.85));L.sh=Math.min(w,h)/2;L.pt=parseFloat(cs.paddingTop)||0;L.pb=parseFloat(cs.paddingBottom)||0}
  const kv=k=>L.por?k.por:k.land,dOf=s=>RF/(s*L.th*(L.asp<1?L.asp:1));
- /* the pose at story position u: held stops (drifting a little), eased moves between them, and the arrival before the first */
- function poseAt(u,o){const ks=KEYS,k0=ks[0];
-  if(u<k0.u[0]){const x=cl(u/k0.u[0]),e=s5(x),ed=1-Math.pow(1-x,2.3),a=kv(k0);
-   o.yaw=lerp(ARR.yaw,k0.yaw,e);o.pitch=lerp(ARR.pitch,k0.pitch,e);o.ld=lerp(Math.log(ARR.d),Math.log(dOf(a.s)),ed);o.cx=lerp(ARR.cx,a.cx,e);o.cy=lerp(ARR.cy,a.cy,e);return o}
-  const at=(k,h,q)=>{const a=kv(k),last=k===ks[ks.length-1];h=last?0:h;q.yaw=k.yaw+1.6*h;q.pitch=k.pitch+.5*h;q.ld=Math.log(dOf(a.s*(1+.04*h)));q.cx=a.cx;q.cy=a.cy;return q};
+ /* Act 2: the camera's own spline (positions and where it looks), uniform in story units */
+ const SPL={p:new THREE.CatmullRomCurve3(CK.map(k=>V3(...k.p))),t:new THREE.CatmullRomCurve3(CK.map(k=>V3(...k.t)))};
+ /* where the spline hands over to the orbit around the flower */
+ const ARR=(()=>{const p=CK[CKN].p,d=Math.hypot(p[0],p[1],p[2]);return{yaw:Math.atan2(p[0],p[2])/D2R,pitch:Math.asin(p[1]/d)/D2R,d}})();
+ const CKD=Math.hypot(CK[0].p[0]-CK[0].t[0],CK[0].p[1]-CK[0].t[1],CK[0].p[2]-CK[0].t[2]);
+ const mkPose=()=>({p:V3(),t:V3(),cx:0,cy:0,d:1});
+ function orbit(o,yaw,pitch,ld,cx,cy){const y=yaw*D2R,p=pitch*D2R,d=Math.exp(ld);o.p.set(Math.sin(y)*Math.cos(p)*d,Math.sin(p)*d,Math.cos(y)*Math.cos(p)*d);o.t.set(0,0,0);o.cx=cx;o.cy=cy;o.d=d;return o}
+ const OA={},OB={};
+ function keyAt(k,h,q){const a=kv(k),last=k===KEYS[KEYS.length-1];h=last?0:h;q.yaw=(L.por&&k.pyaw!=null?k.pyaw:k.yaw)+1.6*h;q.pitch=k.pitch+.5*h;q.ld=Math.log(dOf(a.s*(1+.04*h)));q.cx=a.cx;q.cy=a.cy;return q}
+ /* the pose at story position u */
+ function poseAt(u,o){
+  if(u<U_ORB){const x=cl(u/U_ORB);SPL.p.getPoint(x,o.p);SPL.t.getPoint(x,o.t);o.cx=o.cy=0;o.d=o.p.distanceTo(o.t);return o}
+  const ks=KEYS,k0=ks[0];
+  if(u<k0.u[0]){/* the arrival: around behind the flower and in, keeping the spline's speed where it hands over */
+   const x=cl((u-U_ORB)/(k0.u[0]-U_ORB)),e=s5(x),g=1.25*x+.5*x*x-.75*x*x*x,a=kv(k0);
+   return orbit(o,lerp(ARR.yaw,k0.yaw,e),lerp(ARR.pitch,k0.pitch,e)+Math.sin(Math.PI*e)*7,lerp(Math.log(ARR.d),Math.log(dOf(a.s)),g),a.cx*e,a.cy*e)}
   for(let i=0;i<ks.length;i++){const k=ks[i],n=ks[i+1];
-   if(u<=k.u[1]||!n)return at(k,cl((u-k.u[0])/(k.u[1]-k.u[0])),o);
-   if(u<n.u[0]){const x=(u-k.u[1])/(n.u[0]-k.u[1]),e=s5(x);at(k,1,PA);at(n,0,PB);
-    o.yaw=lerp(PA.yaw,PB.yaw,e);o.pitch=lerp(PA.pitch,PB.pitch,e);o.ld=lerp(PA.ld,PB.ld,e);o.cx=lerp(PA.cx,PB.cx,e);o.cy=lerp(PA.cy,PB.cy,e);
-    /* a long move (the pull back at the end) arcs a little, so the camera floats away rather than sliding */
-    if(n.u[0]-k.u[1]>4)o.pitch+=Math.sin(Math.PI*e)*6;return o}}
+   if(u<=k.u[1]||!n){keyAt(k,cl((u-k.u[0])/(k.u[1]-k.u[0])),OA);return orbit(o,OA.yaw,OA.pitch,OA.ld,OA.cx,OA.cy)}
+   if(u<n.u[0]){const x=(u-k.u[1])/(n.u[0]-k.u[1]),e=s5(x);keyAt(k,1,OA);keyAt(n,0,OB);
+    /* a long move (the pull back at the end) rises in an arc and lets the distance go first, so the camera floats away */
+    const long=n.u[0]-k.u[1]>4,ed=long?1-Math.pow(1-s5(x),1.6):e;
+    return orbit(o,lerp(OA.yaw,OB.yaw,e),lerp(OA.pitch,OB.pitch,e)+(long?Math.sin(Math.PI*e)*9:0),lerp(OA.ld,OB.ld,ed),lerp(OA.cx,OB.cx,e),lerp(OA.cy,OB.cy,e))}}
   return o}
- const PA={},PB={},PO={yaw:0,pitch:0,ld:3,cx:0,cy:0};
- function applyCam(c,o){const y=o.yaw*D2R,p=o.pitch*D2R,d=Math.exp(o.ld);
-  c.position.set(Math.sin(y)*Math.cos(p)*d,Math.sin(p)*d,Math.cos(y)*Math.cos(p)*d);c.up.set(0,1,0);c.lookAt(0,0,0);
-  c.fov=2*Math.atan(L.th)/D2R;c.aspect=L.asp;c.near=Math.max(.08,d*.01);c.far=3000;c.updateProjectionMatrix();
+ function applyCam(c,o){c.position.copy(o.p);c.up.set(0,1,0);c.lookAt(o.t);
+  c.fov=2*Math.atan(L.th)/D2R;c.aspect=L.asp;c.near=Math.max(.06,o.d*.01);c.far=4000;c.updateProjectionMatrix();
   c.projectionMatrix.elements[8]=-o.cx;c.projectionMatrix.elements[9]=-o.cy;c.projectionMatrixInverse.copy(c.projectionMatrix).invert();c.updateMatrixWorld(true)}
+ /* the head of the light along its path (the same curve the shader uses) */
+ const HPV=HP.map(h=>V3(...h));
+ function headAt(t,out){t=cl(t,0,NH-.001);const i=Math.floor(t),f=t-i,f2=f*f,f3=f2*f,a=HPV[i],b=HPV[i+1],c=HPV[i+2],d=HPV[i+3];
+  const k=(A,B,C,D)=>.5*(2*B+(-A+C)*f+(2*A-5*B+4*C-D)*f2+(-A+3*B-3*C+D)*f3);return out.set(k(a.x,b.x,c.x,d.x),k(a.y,b.y,c.y,d.y),k(a.z,b.z,c.z,d.z))}
+ const headT=u=>{const x=cl((u-T.head0)/(T.head1-T.head0));return NH*(x*.62+x*x*(3-2*x)*.38)};
 
- /* the constellation and the Moon are placed for the last view (wherever the screen's shape puts the words and the flower) */
- const FCAM=new THREE.PerspectiveCamera(),vA=V3(),vB=V3(),DST=75;let stars=[];
- function placeSky(){const w=W;if(!w)return;poseAt(1e3,PA);applyCam(FCAM,PA);
-  const toW=(px,py,d,out)=>{out.set(px/L.w*2-1,1-py/L.h*2,.5).unproject(FCAM).sub(FCAM.position).normalize().multiplyScalar(d).add(FCAM.position);return out};
-  let unit,cx,cy;
-  if(!L.por){unit=.32*L.sh;cx=(.58+1)/2*L.w;cy=(1-.5)/2*L.h;if(cx+.85*unit>L.w*.95)cx=L.w*.95-.85*unit}
-  else{unit=Math.min(.26*L.h/2.2,.42*L.w/1.25);cx=L.w*.42;cy=L.pt+L.h*.05+.86*unit}
-  w.cst={unit,cx,cy,bottom:cy+1.4*unit};
+ /* ---------- the constellation, placed for the last view ---------- */
+ const FCAM=new THREE.PerspectiveCamera(),PS=mkPose(),vA=V3(),vB=V3(),DST=75;let stars=[];
+ function placeSky(){const w=W;if(!w)return;poseAt(1e3,PS);applyCam(FCAM,PS);
+  const toW=(px,py,d,out)=>out.set(px/L.w*2-1,1-py/L.h*2,.5).unproject(FCAM).sub(FCAM.position).normalize().multiplyScalar(d).add(FCAM.position);
+  const unit=L.por?Math.min(.2*L.h/2.32,.4*L.w/1.5):Math.min(.145*L.h,.3*L.w/1.5),cx=L.w*.5,cy=L.pt+L.h*(L.por?.055:.06)+.78*unit;
+  w.cst={unit,cx,cy,bottom:cy+1.62*unit};
   stars=CST.s.map(s=>toW(cx+s[0]*unit,cy-s[1]*unit,DST,V3()));
   const P=w.cs.geometry.attributes.position;stars.forEach((s,i)=>P.setXYZ(i,s.x,s.y,s.z));P.needsUpdate=true;
   const LA=w.cl.geometry.attributes.position,LB=w.cl.geometry.attributes.aB2;CST.l.forEach(([a,b],i)=>{for(let j=0;j<4;j++){LA.setXYZ(i*4+j,stars[a].x,stars[a].y,stars[a].z);LB.setXYZ(i*4+j,stars[b].x,stars[b].y,stars[b].z)}});LA.needsUpdate=LB.needsUpdate=true;
@@ -1137,138 +1672,201 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c+=b*uBloom;
    if(h1<.62){let r=h2*tot,j=0;while(j<CST.s.length-1&&r>CST.s[j][2]){r-=CST.s[j][2];j++}const s=stars[j],sp=(1.2+5*Math.pow(h3,2.2))*pxW;
     S.setXYZ(idx,s.x+gauss()*sp,s.y+gauss()*sp,s.z+gauss()*sp)}
    else{let r=h2*lt,j=0;while(j<ll.length-1&&r>ll[j]){r-=ll[j];j++}const[a,b]=CST.l[j],t=.12+.76*h3,sp=.9*pxW;vA.copy(stars[a]).lerp(stars[b],t);S.setXYZ(idx,vA.x+gauss()*sp,vA.y+gauss()*sp,vA.z+gauss()*sp)}});
-  S.needsUpdate=true;
-  /* the Moon: upper left on wide screens, upper right on tall ones */
-  const md=300,mp=L.por?[L.w*.8,L.pt+L.h*.1]:[L.w*.17,L.h*.27],mr=L.por?.11*L.sh:.105*L.sh;
-  toW(mp[0],mp[1],md,w.moon.position);w.moon.scale.setScalar(md*mr*2*L.th/L.h)}
+  S.needsUpdate=true}
 
- /* ---------- the words ---------- */
- const CSS=`#end{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden;-webkit-user-select:none;user-select:none}
-#end .usr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
-#end .eb{position:absolute;left:0;top:0;box-sizing:border-box;visibility:hidden;transform-origin:50% 50%;will-change:transform,opacity;font:400 21px/1.62 var(--serif);letter-spacing:.008em;text-wrap:pretty;font-kerning:normal;isolation:isolate;color:#f8f1e6;text-shadow:0 1px 2px rgba(3,3,10,.8),0 0 20px rgba(3,3,12,.72),0 0 34px rgba(255,190,110,.1)}
-#end .eb::before{content:'';position:absolute;inset:-2.2em -2.7em;border-radius:46%;z-index:-1;background:radial-gradient(closest-side,rgba(3,3,12,.6),rgba(3,3,14,.4) 58%,rgba(3,3,14,0));filter:blur(22px)}
-#end .ep{margin:0}#end .ep+.ep{margin-top:.75em}
-#end .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.1em .06em .2em;margin:-.1em -.06em -.2em}
-#end .w>i{display:inline-block;font-style:inherit;will-change:transform,opacity}
-#end .w>i>b{display:inline-block;font-weight:inherit}
-#end .hrt{overflow:visible}#end .hrt>i{font-style:normal;font-size:.8em}
-#end .intro{text-align:center}#end .intro .ep{font:italic 300 1.4em/1.45 var(--serif);color:#fff3e2;text-wrap:balance}
-#end .para .ep.p1{font-style:italic;color:#ffe6c4}
-#end .bday{text-align:center}#end .bday .ep{font:500 3em/1.15 Caveat,'Segoe Script',cursive;color:#ffe0b4;letter-spacing:.01em;text-wrap:balance;text-shadow:0 0 24px rgba(255,170,90,.32),0 2px 12px rgba(4,4,16,.6)}
-#end .bday .w{overflow:visible}#end .bday::before{inset:-1em -1.4em}
-#end .last{text-align:center}#end .last .ep{font:italic 300 1.42em/1.45 var(--serif);text-wrap:balance;color:#fff6ea}
-#end .last .ep.p1{font:500 1.75em/1.2 Caveat,'Segoe Script',cursive;color:#ffdcb0;margin-top:.85em;text-shadow:0 0 22px rgba(255,170,90,.28),0 2px 10px rgba(4,4,16,.6)}
-#end .last .p1 .w{overflow:visible}
-#end .w.beat>i{animation:endBeat 2.8s ease-in-out infinite}@keyframes endBeat{0%,100%{transform:scale(1)}14%{transform:scale(1.16)}28%{transform:scale(1)}42%{transform:scale(1.08)}}
-#end .hint{position:absolute;left:0;right:0;bottom:calc(3.6vh + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font:300 10px var(--sans);letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:rgba(255,228,190,.46);opacity:0;transition:opacity 2.6s ease}
-#end .hint.on{opacity:1}
-@media (prefers-reduced-motion:reduce){#end .w.beat>i{animation:none}}`;
- let root=null,styleEl=null,SR=null,HINT=null,B=[];
- let placedW=0,placedH=0;
- function buildText(){if(root)return;styleEl=document.createElement('style');styleEl.textContent=CSS;document.head.append(styleEl);
-  root=document.createElement('div');root.id='end';document.body.append(root);
+ /* ---------- the words, written into space by a point of light ---------- */
+ const SER='"Cormorant Garamond",Georgia,serif',HND='Caveat,"Segoe Script",cursive',HEART=/❤️?|♥/;
+ const CREAM=[.97,.93,.86],GOLD=[1,.84,.56];
+ /* how each block is set: [text, style, size] per paragraph; one colour per block */
+ function specOf(bl){const m=TX.msg,it='italic 300',up='300',hd='500';
+  if(bl.k==='title')return{col:CREAM,ps:[[TX.title,it,1.5,SER]]};
+  if(bl.k==='last')return{col:CREAM,ps:[[TX.last[0],it,1.75,SER],[TX.last[1],it,1.38,SER]]};
+  if(bl.k==='bday')return{col:GOLD,ps:[[TX.bday,hd,2.7,HND]]};
+  if(bl.k==='bday1')return{col:GOLD,ps:[[m[7],hd,2.35,HND]]};
+  const hand=bl.l.length===1&&bl.l[0]===5;
+  return{col:hand?GOLD:CREAM,ps:bl.l.map((i,j)=>hand?[m[i],hd,1.9,HND]:[m[i],i===0||i===6?it:up,1.34,SER])}}
+ const MC=document.createElement('canvas').getContext('2d');
+ /* break the paragraphs into lines that fit the width; the heart is drawn, not typed (one colour, no emoji font) */
+ function setLines(o,tw,f){const out=[];let y=0,wmax=0,first=true;
+  for(const[t,st,sz,fam]of o.spec.ps){const s=sz*f,font=`${st} ${s.toFixed(1)}px ${fam}`,lh=s*(fam===HND?1.12:1.3);MC.font=font;const sp=MC.measureText(' ').width;
+   if(!first)y+=s*.42;first=false;
+   const ws=String(t).split(' ');let line=[],lw=0;
+   const wd=tk=>HEART.test(tk)&&tk.replace(HEART,'')===''?s*.92:MC.measureText(tk).width;
+   const flush=()=>{if(!line.length)return;out.push({ws:line,w:lw,y,s,lh,font,sp});wmax=Math.max(wmax,lw);y+=lh;line=[];lw=0};
+   for(const tk of ws){const w=wd(tk),nw=line.length?lw+sp+w:w;if(nw>tw&&line.length){flush();line=[tk];lw=w}else{line.push(tk);lw=nw}}flush()}
+  return{lines:out,h:y,w:wmax}}
+ function fitLines(o,tw,mh,f){let s=f,r;for(let k=0;k<30;k++){r=setLines(o,tw,s);if(r.h<=mh||s<12)break;s*=.95}return r}
+ let B=[],root=null,SR=null,HINT=null,styleEl=null,fontsOk=false;
+ const CSS=`#uni{position:fixed;inset:0;z-index:21;pointer-events:none;overflow:hidden}
+#uni .usr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+#uni .hint{position:absolute;left:0;right:0;bottom:calc(3.6vh + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font:300 10px var(--sans);letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:rgba(255,228,190,.46);opacity:0;transition:opacity 2.6s ease}
+#uni .hint.on{opacity:1}
+#fin.uni-away #lw,#fin.uni-away #cap,#fin.uni-away #tapb{opacity:0!important;transition:opacity 1.7s ease!important;pointer-events:none!important}
+#fin.uni-away #letter{pointer-events:none!important}`;
+ function buildDom(){if(root)return;styleEl=document.createElement('style');styleEl.textContent=CSS;document.head.append(styleEl);
+  root=document.createElement('div');root.id='uni';document.body.append(root);
   SR=document.createElement('p');SR.className='usr';SR.setAttribute('aria-live','polite');root.append(SR);
-  HINT=document.createElement('p');HINT.className='hint';HINT.setAttribute('aria-hidden','true');HINT.textContent=matchMedia('(pointer:coarse)').matches?TX.replay.touch:TX.replay.mouse;root.append(HINT);
-  B=BL.map(bl=>{const lines=bl.k==='intro'?[TX.intro]:bl.k==='para'?[].concat(TX.paras[bl.i]):bl.k==='bday'?[TX.birthday]:[].concat(TX.last);
-   const el=document.createElement('div');el.className='eb '+bl.k;el.setAttribute('aria-hidden','true');root.append(el);
-   const o={bl,el,lines,words:[],rev:0,vis:false,x:0,y:0};let t=0;
-   lines.forEach((txt,pi)=>{const p=document.createElement('p');p.className='ep'+(pi?' p'+pi:'');el.append(p);if(pi)t+=.5;
-    const ws=String(txt).split(' '),chars=bl.k==='bday'||(bl.k==='last'&&pi===1);
-    ws.forEach((tk,j)=>{if(j)p.append(' ');const e=document.createElement('span');e.className='w';const i=document.createElement('i');const hr=HEART.test(tk);
-     if(chars&&!hr)[...tk].forEach(ch=>{const c=document.createElement('b');c.textContent=ch;i.append(c)});else i.textContent=tk;
-     e.append(i);p.append(e);if(hr)e.classList.add('hrt');o.words.push({el:e,i,chars:i.querySelectorAll('b'),heart:hr,t0:t,dur:chars?1.15:.95,r:-1});
-     t+=chars?.16:.075;if(/[.!?,…]$/.test(tk))t+=/[,]$/.test(tk)?.08:.24})});
-   o.revT=t+1;return o});
-  place();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(root)place()})}
- /* each block goes where its camera stop leaves the screen free */
- function place(){if(!root)return;geomL();placedW=L.w;placedH=L.h;const f=L.por?cl(L.w*.046,16.5,20):cl(Math.min(L.w*.0158,L.h*.029),17,26);
-  const fit=(o,tw,fs,maxH,min=14)=>{const b=o.el;b.style.width=Math.round(tw)+'px';let s=fs;for(let k=0;k<24;k++){b.style.fontSize=s.toFixed(2)+'px';if(b.offsetHeight<=maxH||s<=min)break;s*=.955}return b.offsetHeight};
-  const top=L.pt+L.h*(L.por?.075:.08),bot=L.h-L.pb-L.h*(L.por?.06:.08);
-  for(const o of B){const k=KEYS[o.bl.key],a=kv(k),fcx=(a.cx+1)/2*L.w,fcy=(1-a.cy)/2*L.h,r=a.s*L.sh*1.06+(o.bl.k==='intro'?L.sh*.5:0),gap=Math.max(L.w*.035,24);let x,y,tw,h;
-   if(o.bl.k==='para'&&!L.por){let x0,x1;if(k.side==='L'){x0=Math.max(L.w*.065,36);x1=fcx-r-gap}else{x0=fcx+r+gap;x1=L.w-Math.max(L.w*.065,36)}
-    tw=Math.min(x1-x0,f*25);h=fit(o,tw,f,bot-top);x=x0+(x1-x0-tw)*.5;y=L.h*.5-h/2}
-   else if(o.bl.k==='last'){const c=W&&W.cst,t0=L.por&&c?c.bottom+L.h*.035:L.h*.25,b0=fcy-r-L.h*.04;tw=Math.min(L.w-48,f*(L.por?22:26));h=fit(o,tw,f,b0-t0);x=(L.w-tw)/2;y=t0+(b0-t0-h)*(L.por?.5:.62)}
-   else{/* above the flower on tall screens, below it on wide ones (the intro and the birthday line) */
-    const below=o.bl.k==='intro';tw=Math.min(L.w-(L.por?44:96),f*(o.bl.k==='bday'?30:28));
-    const t0=below?Math.min(fcy+r+L.h*.03,L.h*.74):top,b0=below?bot:fcy-r-L.h*.03;h=fit(o,tw,f,b0-t0);x=(L.w-tw)/2;y=below?t0+(b0-t0-h)*.4:t0+(b0-t0-h)*.55}
-   o.x=Math.round(x);o.y=Math.round(Math.max(L.pt+8,y));o.el.style.left=o.x+'px';o.el.style.top=o.y+'px'}}
- function words(dt){for(const o of B){const st=o.el.style,[a0,a1,b0,b1]=o.bl.w,pin=ss(a0,a1,U),pout=1-ss(b0,b1,U),pres=Math.min(pin,pout);
-   if(pres<.003){if(o.vis){o.vis=false;st.visibility='hidden'}if(U<a0-.2)o.rev=0;continue}
-   if(!o.vis){o.vis=true;st.visibility='visible';const tx=o.lines.join(' ');if(SR.textContent!==tx)SR.textContent=tx}
-   if(U>=a0+.6*(a1-a0))o.rev+=dt;const forced=cl((U-a1)/Math.max(.25,(b0-a1)*.5))*o.revT;if(forced>o.rev)o.rev=forced;
-   const arr=1-pin,dep=1-pout,dy=(arr*26-dep*20)*(RM?0:1),sc=RM?1:1-.035*arr+.025*dep,par=RM||mobile?0:-smx*5;
-   st.transform=`translate3d(${par.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;st.opacity=pres.toFixed(3);
-   if(!mobile&&!RM&&!lowEnd)st.filter=pres<.98?`blur(${((1-pres)*5).toFixed(2)}px)`:'';
-   for(const w of o.words){const r=cl((o.rev-w.t0)/w.dur);if(r===w.r)continue;w.r=r;const ws=w.i.style;
-    if(r>=1){ws.transform=ws.opacity='';w.chars.forEach(c=>{c.style.transform=c.style.opacity=c.style.filter=''});if(w.heart&&(o.bl.k==='bday'||o.bl.k==='last'))w.el.classList.add('beat');continue}
-    if(w.heart)w.el.classList.remove('beat');const e=eo3(r);ws.opacity=ss(0,.7,r).toFixed(3);
-    if(RM){ws.transform='';continue}
-    if(w.chars.length){ws.transform='';ws.opacity=1;const n=w.chars.length;w.chars.forEach((c,j)=>{const q=eo3(cl(r*1.6-j/n*.6));c.style.opacity=q.toFixed(3);c.style.transform=`translate3d(0,${((1-q)*.45).toFixed(3)}em,0) rotate(${((1-q)*-7).toFixed(1)}deg)`;c.style.filter=q<.98?`blur(${((1-q)*3.5).toFixed(1)}px)`:''});continue}
-    ws.transform=`translate3d(0,${((1-e)*105).toFixed(1)}%,0)`}}}
+  HINT=document.createElement('p');HINT.className='hint';HINT.setAttribute('aria-hidden','true');HINT.textContent=matchMedia('(pointer:coarse)').matches?TX.replay.touch:TX.replay.mouse;root.append(HINT)}
+ function initBlocks(){if(B.length)return;
+  B=BL.map(bl=>{const spec=specOf(bl),n=spec.ps.reduce((a,p)=>a+String(p[0]).length,0);
+   return{bl,spec,text:spec.ps.map(p=>p[0]).join(' '),dur:cl(n*.04,1.7,5.4)*(RM?.45:1),p:0,q:0,wait:0,said:false,lay:null,mesh:null,pts:null,TU:null}})}
+ /* where each block goes on screen at its camera stop, and how far in front of the camera it hangs */
+ function place(){if(!W)return;geomL();const f=L.por?cl(L.w*.054,18,25):cl(Math.min(L.w*.0195,L.h*.035),19,34);
+  const top=L.pt+L.h*(L.por?.07:.08),bot=L.h-L.pb-L.h*(L.por?.06:.08),gap=Math.max(L.w*.035,24);
+  for(const o of B){const bl=o.bl;free(o);let x0,x1,y0,y1,by=.5,dep,pose;
+   if(bl.key<0){poseAt(0,PS);pose=PS;x0=L.w*.08;x1=L.w*.92;y0=L.h*(L.por?.62:.62);y1=L.h*(L.por?.84:.86);by=.32;dep=CKD*.62}
+   else{const k=KEYS[bl.key],a=kv(k),fcx=(a.cx+1)/2*L.w,fcy=(1-a.cy)/2*L.h,r=a.s*L.sh*1.06;
+    poseAt(k.u[0]+(k.u[1]>1e8?0:.35*(k.u[1]-k.u[0])),PS);pose=PS;dep=PS.d*.8;
+    if(bl.k==='msg'&&!L.por){if(k.side==='L'){x0=Math.max(L.w*.06,36);x1=fcx-r-gap}else{x0=fcx+r+gap;x1=L.w-Math.max(L.w*.06,36)}
+     const tw=Math.min(x1-x0,f*24),c=(x0+x1)/2;x0=c-tw/2;x1=c+tw/2;y0=top;y1=bot}
+    else if(bl.k==='last'||bl.k==='bday'){const c=W.cst,t0=c?c.bottom+L.h*.03:L.h*.4,b0=fcy-r-L.h*.035,sp=t0+(b0-t0)*.6;
+     if(bl.k==='last'){y0=t0;y1=sp;by=.6}else{y0=sp;y1=b0;by=.4}x0=L.por?22:L.w*.18;x1=L.w-x0;dep=PS.d*.5}
+    else{x0=L.por?22:L.w*.14;x1=L.w-x0;y0=top;y1=fcy-r-L.h*.035;by=.6}}
+   const tw=x1-x0,lay=fitLines(o,tw,Math.max(40,y1-y0),f),pad=Math.max(...lay.lines.map(l=>l.s))*.75;
+   const rw=lay.w+pad*2,rh=lay.h+pad*2,cx=(x0+x1)/2,cy=y0+(y1-y0-lay.h)*by+lay.h/2;
+   /* the plane: at depth dep along the view of its stop, facing that camera, one css pixel = this many world units */
+   applyCam(FCAM,pose);const ray=vA.set(cx/L.w*2-1,1-cy/L.h*2,.5).unproject(FCAM).sub(FCAM.position).normalize(),fw=vB.set(0,0,-1).applyQuaternion(FCAM.quaternion);
+   const pos=FCAM.position.clone().addScaledVector(ray,dep/ray.dot(fw)),upx=2*dep*L.th/L.h;
+   o.lay={...lay,rw,rh,pad,pos,quat:FCAM.quaternion.clone(),wW:rw*upx,hW:rh*upx,lineW:Math.max(...lay.lines.map(l=>l.lh))*upx}}}
+ const p2=n=>{let p=64;while(p<n)p*=2;return p};
+ function drawHeart(x,cx,cy,s){x.beginPath();const k=s*.46;x.moveTo(cx,cy+k*.85);x.bezierCurveTo(cx-k*1.25,cy+k*.05,cx-k*.95,cy-k*.95,cx,cy-k*.38);x.bezierCurveTo(cx+k*.95,cy-k*.95,cx+k*1.25,cy+k*.05,cx,cy+k*.85);x.fill()}
+ /* r = the letters, g = a soft dark halo, b = the order the pen passes each point */
+ function raster(o){const w=W,ly=o.lay,pr=Math.min(2,R.getPixelRatio()*1.15),cw=Math.min(2048,p2(ly.rw*pr)),ch=Math.min(1024,p2(ly.rh*pr));
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d'),sx=cw/ly.rw,sy=ch/ly.rh;
+  x.fillStyle='#000';x.fillRect(0,0,cw,ch);x.setTransform(sx,0,0,sy,0,0);x.textBaseline='alphabetic';x.globalCompositeOperation='lighter';
+  const tot=ly.lines.reduce((a,l)=>a+l.w,0)||1;let acc=0;
+  const each=f=>ly.lines.forEach(l=>{let px=(ly.rw-l.w)/2;const by=ly.pad+l.y+l.lh*.5+l.s*.32;x.font=l.font;
+   l.ws.forEach((tk,j)=>{if(j)px+=l.sp;const hz=HEART.test(tk)&&tk.replace(HEART,'')==='';const tw=hz?l.s*.92:x.measureText(tk).width;f(tk,px,by,l,hz,tw);px+=tw})});
+  /* the halo: each word's blurred shadow (drawn off the canvas, so only the shadow lands) */
+  const BIG=4*ly.rw;x.shadowColor='rgba(0,255,0,1)';x.shadowBlur=.55*ly.lines[0].s*(sx+sy)/2;x.shadowOffsetX=BIG*sx;x.fillStyle='rgba(0,255,0,1)';
+  each((tk,px,by,l,hz)=>{if(hz)drawHeart(x,px-BIG+l.s*.46,by-l.s*.33,l.s);else x.fillText(tk,px-BIG,by)});
+  x.shadowColor='rgba(0,0,0,0)';x.shadowBlur=0;x.shadowOffsetX=0;x.fillStyle='#f00';
+  each((tk,px,by,l,hz)=>{if(hz)drawHeart(x,px+l.s*.46,by-l.s*.33,l.s);else x.fillText(tk,px,by)});
+  /* the pen's path: along each line, line after line */
+  /* (each line's band stops where the next begins: the bands add up, so they must not overlap) */
+  let prevB=-1e9;ly.lines.forEach((l,i)=>{const nx=ly.lines[i+1],x0=(ly.rw-l.w)/2-l.s*.2,x1=x0+l.w+l.s*.4,o0=acc/tot,o1=(acc+l.w)/tot;acc+=l.w;const g=x.createLinearGradient(x0,0,x1,0);
+   const t0=Math.max(prevB,l.y-l.s*.25),b0=nx?Math.min(l.y+l.lh+l.s*.3,nx.y):l.y+l.lh+l.s*.35;prevB=b0;
+   g.addColorStop(0,`rgb(0,0,${Math.round(o0*250)})`);g.addColorStop(1,`rgb(0,0,${Math.round(o1*250)})`);x.fillStyle=g;x.fillRect(x0,ly.pad+t0,x1-x0,b0-t0)});
+  const tex=new THREE.CanvasTexture(c);tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+  /* the plane */
+  const TU=o.TU={tT:{value:tex},uP:{value:0},uQ:{value:0},uK:{value:1},uT:FU.uT,uGl:{value:1},uCol:{value:new THREE.Vector3(...o.spec.col)},uTs:{value:new THREE.Vector2(ly.rw,ly.rh)}};
+  const bm={transparent:true,depthTest:false,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendEquation:THREE.AddEquation};
+  const me=new THREE.Mesh(w.txG,new THREE.ShaderMaterial(Object.assign({uniforms:TU,vertexShader:TX_V,fragmentShader:TX_F},bm)));
+  me.position.copy(ly.pos);me.quaternion.copy(ly.quat);me.scale.set(ly.wW,ly.hW,1);me.frustumCulled=false;me.renderOrder=1;
+  /* the sparks: points of the letters, in the order the pen reaches them */
+  const ds=document.createElement('canvas'),dw=Math.max(8,Math.round(ly.rw/3)),dh=Math.max(8,Math.round(ly.rh/3));ds.width=dw;ds.height=dh;const dx=ds.getContext('2d');dx.drawImage(c,0,0,dw,dh);
+  const id=dx.getImageData(0,0,dw,dh).data,cand=[];for(let i=0;i<dw*dh;i++)if(id[i*4]>110)cand.push(i);
+  const n=Math.min(NSPK,cand.length),A=new Float32Array(Math.max(1,n)*4);
+  for(let i=0;i<n;i++){const j=cand[(Math.random()*cand.length)|0],px=(j%dw+.5)/dw,py=(Math.floor(j/dw)+.5)/dh;A.set([(px-.5)*ly.wW/ly.wW,(.5-py)*ly.hW/ly.hW,id[j*4+2]/250,Math.random()],i*4)}
+  const g=new THREE.BufferGeometry();g.setAttribute('aR',new THREE.BufferAttribute(A,4));g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(Math.max(1,n)*3),3));g.setDrawRange(0,n);
+  const SU={uP:TU.uP,uQ:TU.uQ,uT:FU.uT,uPx:{value:1000},uSc:{value:ly.lineW/ly.hW},uLw:{value:ly.lineW},uK:TU.uK};
+  const pts=new THREE.Points(g,new THREE.ShaderMaterial(Object.assign({uniforms:SU,vertexShader:SP_V,fragmentShader:SP_F},bm)));pts.frustumCulled=false;pts.renderOrder=2;
+  me.add(pts);o.SU=SU;w.ts.add(me);o.mesh=me;o.pts=pts}
+ function free(o){if(!o.mesh)return;W.ts.remove(o.mesh);o.TU.tT.value.dispose();o.mesh.material.dispose();o.pts.geometry.dispose();o.pts.material.dispose();o.mesh=o.pts=o.TU=o.SU=null}
+ /* each frame: write, hold, dissolve; scrolling back brings the dust back into words */
+ function words(dt){const w=W,px=w.SWU.uPx.value;
+  for(const o of B){const bl=o.bl,[a0,a1,b0,b1]=bl.w,ti=bl.k==='title';
+   const near=ti?(U<3.5):(U>a0-6&&U<b1+3),far=ti?U>6:(U<a0-12||U>b1+8);
+   if(near&&!o.mesh&&o.lay){try{raster(o)}catch(e){console.error(e);o.lay=null}}else if(far&&o.mesh)free(o);
+   /* how far it is written */
+   if(ti){if(A1?A1.t>=A1.txt:true)o.p=Math.min(1,o.p+dt/o.dur)}
+   else{if(U<a0-.25){o.p=0;o.wait=0}
+    let go=U>=a0;if(bl.after){const pr=B.find(b=>b.bl.k===bl.after);if(!pr||pr.p<1){go=false;o.wait=0}else{o.wait+=dt;go=go&&o.wait>.8}}
+    if(go)o.p=Math.min(1,o.p+dt/o.dur);if(U>a1&&!bl.after)o.p=Math.max(o.p,cl((U-a1)/Math.max(.3,(b0-a1)*.4)))}
+   o.q=ss(b0,b1,U);const vis=o.p>0&&o.q<.999;
+   if(vis&&!o.said){o.said=true;if(SR)SR.textContent=o.text}if(o.p<=0)o.said=false;
+   if(o.mesh){o.mesh.visible=vis;if(vis){o.TU.uP.value=o.p*1.04;o.TU.uQ.value=o.q;o.SU.uPx.value=px;o.TU.uGl.value=RM?.5:1}}}}
 
  /* ---------- one frame ---------- */
- const DBG={};let forceSz=null,U=0,tm=0,smx=0,smy=0,mx=0,my=0,running=false,ovOn=false,raf=0,last=0,ac=null,dts=null,qStep=0,rp=-1,endT=0,dark=true;
- const v2=new THREE.Vector2(),tv=V3();
+ const DBG={};let forceSz=null,U=0,tm=0,smx=0,smy=0,mx=0,my=0,running=false,raf=0,last=0,ac=null,dts=null,qStep=0,rp=-1,endT=0,A1=null,started=false,trig=false;
+ const v2=new THREE.Vector2(),tv=V3(),hv=V3(),PO=mkPose(),FR=new THREE.Frustum(),M4=new THREE.Matrix4(),SPH=new THREE.Sphere();
  function sizes(){const w=W;if(forceSz)v2.set(forceSz[0],forceSz[1]);else R.getDrawingBufferSize(v2);const fw=Math.max(1,v2.x|0),fh=Math.max(1,v2.y|0),pr=R.getPixelRatio();
   if(w.size[0]!==fw||w.size[1]!==fh){w.size=[fw,fh];w.rtM.setSize(fw,fh);w.dn.forEach((d,i)=>d.setSize(Math.max(1,fw>>(i+1)),Math.max(1,fh>>(i+1))));w.CU.uAsp.value=fw/fh}
-  const px=pr*L.h/(2*L.th);w.PTU.uPx.value=w.SWU.uPx.value=w.POU.uPx.value=px;w.SKU.uPx.value=2*L.th/(L.h*pr);w.CSU.uPR.value=pr;
+  const px=pr*L.h/(2*L.th);w.PTU.uPx.value=w.SWU.uPx.value=w.POU.uPx.value=w.DUU.uPx.value=px;w.comets.forEach(c=>{c.U.uPx.value=px});w.SKU.uPx.value=2*L.th/(L.h*pr);w.CSU.uPR.value=pr;
   w.CLU.uRes.value.set(fw,fh);w.CLU.uW.value=Math.max(.75,.62*pr);w.CLU.uGap.value=9*pr}
+ /* Act 1: the original ending's camera pulls back from the bouquet; the bouquet's light becomes the seed, exactly where it was */
+ const BQ=V3();
+ function a1Pose(o){const a=A1,t=a.t,tg=V3(...CK[0].t),dir=V3(...CK[0].p).sub(tg).normalize();let bx=0,by=0,dm=CKD;
+  if(a.f){const c=F.cam;c.position.z=a.z0+a.dz*s5((t-.5)/4.6);c.updateMatrixWorld(true);BQ.set(0,.5,0);F.grp.localToWorld(BQ);const dF=Math.max(1,c.position.z-BQ.z);
+   BQ.project(c);bx=BQ.x;by=BQ.y;dm=Math.max(2,a.k*dF)}
+  const wb=ss(3.1,a.end,t),d=Math.exp(lerp(Math.log(dm),Math.log(CKD),wb));
+  o.p.copy(tg).addScaledVector(dir,d);o.t.copy(tg);o.cx=bx*(1-wb);o.cy=by*(1-wb);o.d=d;return o}
  function state(dt){const w=W;FU.uT.value=tm;
   smx+=(mx-smx)*Math.min(1,dt*2);smy+=(my-smy)*Math.min(1,dt*2);
-  poseAt(U,PO);const pk=RM||mobile?0:1;PO.yaw+=smx*1.4*pk;PO.pitch-=smy*.9*pk;applyCam(w.cam,PO);
+  if(A1&&!A1.done)a1Pose(PO);else poseAt(U,PO);
+  const pk=RM||mobile?0:1;
+  if(!(A1&&!A1.done)){if(U<U_ORB){/* drifting a little, and leaning with the mouse */const bk=RM?0:1;PO.p.x+=(Math.sin(tm*.31)*.9+smx*2.4*pk)*bk;PO.p.y+=(Math.sin(tm*.23)*.6-smy*1.6*pk)*bk}
+   else{const r=PO.p.length(),y=Math.atan2(PO.p.x,PO.p.z)+smx*.024*pk,p=Math.asin(cl(PO.p.y/r,-1,1))-smy*.016*pk;PO.p.set(Math.sin(y)*Math.cos(p)*r,Math.sin(p)*r,Math.cos(y)*Math.cos(p)*r)}}
+  applyCam(w.cam,PO);
+  /* the flower turns a little toward the light, and breathes */
   const sw=RM?.25:1;w.FG.rotation.set(Math.sin(tm*.13)*.035*sw,Math.sin(tm*.071)*.17*sw,Math.sin(tm*.097)*.025*sw);w.FG.updateMatrixWorld(true);w.SWU.uFM.value.copy(w.FG.matrixWorld);
-  w.SWU.uForm.value=ss(T.form0,T.form1,U);w.SWU.uSpin.value=U*.12;FU.uRev.value=1.4*ss(T.rev0,T.rev1,U);
+  /* the light */
+  const S=w.SWU,ht=headT(U);S.uHT.value=ht;S.uSp.value=ss(T.spr0,T.spr1,U);S.uForm.value=ss(T.form0,T.form1,U);FU.uRev.value=1.4*ss(T.rev0,T.rev1,U);FU.uOpen.value=ss(T.open0,T.open1,U);
   let rel=ss(T.rel0,T.rel1,U),con=ss(T.con0,T.con1,U),lnP=ss(T.ln0,T.ln1,U),rep=1,pulse=0;
   if(rp>=0){if(rp<.14){rep=1-ss(0,.14,rp)}else{const x=(rp-.14)/.86;rel=ss(0,.5,x);con=ss(.32,.8,x);lnP=ss(.66,1,x);pulse=Math.sin(Math.PI*cl(x/.35))}}
-  w.SWU.uRel.value=rel;w.SWU.uCon.value=con;w.SWU.uRep.value=rep;
+  S.uRel.value=rel;S.uCon.value=con;S.uRep.value=rep;
+  headAt(ht,hv);const fb=ss(T.form0-2,T.form0+3,U);S.uFoc.value=lerp(w.cam.position.distanceTo(hv),w.cam.position.length(),fb);
+  S.uAp.value=(QD===2?.014:.011)*(1-.85*ss(T.con0,T.con1,U));S.uSz.value=cl(PO.d/16,.3,1);
+  /* close up, the seed must not burn out into a white disc: its light thins with its size on screen */
+  S.uA.value=.62*Math.pow(60000/w.swN,.4)*lerp(.2*Math.min(1,Math.pow(PO.d/42,2)),1,S.uSp.value);
   w.sw.visible=!(FU.uRev.value>=1.399&&rel<=0);
   w.POU.uA.value=.85*ss(T.rev0,T.rev1+2,U);w.po.visible=w.POU.uA.value>0;w.FG.visible=FU.uRev.value>0;
   const sk=ss(.5,1,con)*rep;w.CSU.uK.value=sk;w.CLU.uK.value=sk;w.CLU.uP.value=lnP;w.cs.visible=w.cl.visible=sk>0;
   FU.uGlow.value=.035+.12*ss(T.rev0,T.rev0+2,U)*(1-ss(T.rev1-1,T.rev1+3,U))+.1*ss(T.rel0-1,T.rel0+1.5,U)*(1-ss(T.rel0+2,T.rel1,U))+.12*pulse;
   w.lights.forEach((l,i)=>{if(i<2)(i?FU.uRimV:FU.uKeyV).value.copy(l.position).normalize().transformDirection(w.cam.matrixWorldInverse)});
-  tv.setFromMatrixPosition(w.FG.matrixWorld).project(w.cam);w.CU.uLp.value.set(tv.x*.5+.5,tv.y*.5+.5);
-  w.CU.uRays.value=(.07*ss(T.rev0-2,T.rev0,U)+.16*ss(T.rev0,T.rev1,U)*(1-ss(T.rev1+1,T.rev1+6,U))+.06*ss(T.rel0,T.rel1,U))*(qStep>2?0:1);
-  w.CU.uBloom.value=.13;w.CU.uExpo.value=.96;w.SWU.uA.value=.62*Math.pow(60000/w.swN,.4);w.moon.rotation.y=-Math.PI/2+tm*.004;if(DBG.f)DBG.f(w)}
+  w.DUU.uCam.value.copy(w.cam.position);w.DUU.uA.value=lerp(.55,.32,fb);
+  /* what is on screen at all (the planet and the Moon are expensive when large, free when not drawn) */
+  M4.multiplyMatrices(w.cam.projectionMatrix,w.cam.matrixWorldInverse);FR.setFromProjectionMatrix(M4);
+  w.planet.visible=FR.intersectsSphere(SPH.set(w.planet.position,PLANET.r*2.4));w.moon.visible=FR.intersectsSphere(SPH.set(w.moon.position,MOON.r*1.2));
+  w.rocks.visible=U<17;
+  /* comets cross the far sky, slowly, and come round again */
+  w.comets.forEach(c=>{const per=150,ph=((tm+c.d.ph)%per)/per;c.U.uP.value.copy(c.p0).addScaledVector(c.v,(ph-.5)*per);c.U.uK.value=Math.pow(Math.sin(Math.PI*ph),.6)});
+  /* light shafts: from the head of the light while it travels, from the flower once it is there */
+  if(U<T.form0)tv.copy(hv);else tv.setFromMatrixPosition(w.FG.matrixWorld);tv.project(w.cam);
+  const off=Math.max(Math.abs(tv.x),Math.abs(tv.y)),onS=tv.z<1?ss(1.5,1,off):0;w.CU.uLp.value.set(tv.x*.5+.5,tv.y*.5+.5);
+  w.CU.uRays.value=(.05*S.uSp.value*(1-ss(T.form0,T.rev0,U))+.07*ss(T.rev0-2,T.rev0,U)+.16*ss(T.rev0,T.rev1,U)*(1-ss(T.rev1+1,T.rev1+6,U))+.06*ss(T.rel0,T.rel1,U))*onS*(qStep>2?0:1);
+  w.CU.uBloom.value=.13;w.CU.uExpo.value=.96;w.moon.rotation.y=-Math.PI/2+tm*.004;if(DBG.f)DBG.f(w)}
  function pass(m,rt,clear){W.q.material=m;R.setRenderTarget(rt);if(clear)R.clear();R.render(W.qs,W.qc)}
- function render(over){const w=W,ac0=R.autoClear;sizes();R.autoClear=false;R.setClearColor(0x000000,1);
-  const su=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=w.FG.visible;R.setRenderTarget(w.rtM);R.clear();R.render(w.sc,w.cam);R.shadowMap.autoUpdate=su;
-  let src=w.rtM;const ss2=w.size.slice();
-  for(let i=0;i<w.NL;i++){const d=w.dn[i],U2=w.downM.uniforms;U2.tS.value=src.texture;U2.uTx.value.set(1/ss2[0],1/ss2[1]);U2.uPre.value=i?0:1;pass(w.downM,d,true);ss2[0]=Math.max(1,w.size[0]>>(i+1));ss2[1]=Math.max(1,w.size[1]>>(i+1));src=d}
-  for(let i=w.NL-2;i>=0;i--){const U2=w.upM.uniforms;U2.tS.value=w.dn[i+1].texture;U2.uTx.value.set(1/Math.max(1,w.size[0]>>(i+2)),1/Math.max(1,w.size[1]>>(i+2)));pass(w.upM,w.dn[i],false)}
-  w.CU.uOver.value=over;pass(w.compM,null,over>=1);R.autoClear=ac0}
+ function render(over){const w=W,sm=R.shadowMap,keep=[R.autoClear,sm.enabled,sm.type,sm.autoUpdate,R.toneMapping];sizes();
+  R.autoClear=false;R.toneMapping=THREE.NoToneMapping;sm.enabled=true;sm.type=w.stype;sm.autoUpdate=w.FG.visible;R.setClearColor(0x000000,1);
+  try{R.setRenderTarget(w.rtM);R.clear();R.render(w.sc,w.cam);
+   let src=w.rtM;const s2=w.size.slice();
+   for(let i=0;i<w.NL;i++){const d=w.dn[i],U2=w.downM.uniforms;U2.tS.value=src.texture;U2.uTx.value.set(1/s2[0],1/s2[1]);U2.uPre.value=i?0:1;pass(w.downM,d,true);s2[0]=Math.max(1,w.size[0]>>(i+1));s2[1]=Math.max(1,w.size[1]>>(i+1));src=d}
+   for(let i=w.NL-2;i>=0;i--){const U2=w.upM.uniforms;U2.tS.value=w.dn[i+1].texture;U2.uTx.value.set(1/Math.max(1,w.size[0]>>(i+2)),1/Math.max(1,w.size[1]>>(i+2)));pass(w.upM,w.dn[i],false)}
+   w.CU.uOver.value=over;pass(w.compM,null,over>=1);
+   /* the words, over the graded image */
+   R.setRenderTarget(null);R.render(w.ts,w.cam)}
+  finally{[R.autoClear,sm.enabled,sm.type,sm.autoUpdate,R.toneMapping]=keep}}
 
- /* ---------- the hand-over from the race (driven by the race's own frames) ---------- */
- function prepOv(){if(ovOn)return;ovOn=true;geomL();placeSky();U=0;rp=-1;state(0)}
- /* the race's dissolving lights fly to these: n of the swarm's particles, where they are on screen right now, and how big */
- let pick=null;const m4=new THREE.Matrix4(),tg=V3();
- function targets(n,out){if(!built)return false;prepOv();const w=W;if(!pick||pick.length!==n){pick=new Uint32Array(n);for(let i=0;i<n;i++)pick[i]=(Math.random()*w.swN)|0}
-  w.cam.updateMatrixWorld();m4.multiplyMatrices(w.cam.projectionMatrix,w.cam.matrixWorldInverse);const e=m4.elements,G=w.SWU.uGal.value.elements,F=w.F3,Rr=w.R4,t=tm,tw=RM?0:1,sp=w.SWU.uSpin.value,px=w.SWU.uPx.value;
-  for(let i=0;i<n;i++){const j=pick[i];let x=F[j*3],y=F[j*3+1],z=F[j*3+2];const r=Math.hypot(x,z),an=sp*2.4/(.6+r*.22)+t*tw*.05/(.6+r*.25),c=Math.cos(an),s=Math.sin(an),xx=c*x-s*z,zz=s*x+c*z;
-   y+=Math.sin(t*.6+Rr[j*4+2]*40)*.12*tw;x=G[0]*xx+G[3]*y+G[6]*zz;const y2=G[1]*xx+G[4]*y+G[7]*zz;z=G[2]*xx+G[5]*y+G[8]*zz;y=y2;
-   const cx=e[0]*x+e[4]*y+e[8]*z+e[12],cy=e[1]*x+e[5]*y+e[9]*z+e[13],cw=e[3]*x+e[7]*y+e[11]*z+e[15];
-   out[i*3]=cx/cw;out[i*3+1]=cy/cw;out[i*3+2]=Math.min(22,Rr[j*4+1]*1.7*px/Math.max(.1,cw))}
-  return true}
- /* drawn over the race's last frames, faded in by k */
- function overlay(k,dt){if(!built)return;prepOv();tm+=dt;state(dt);render(cl(k))}
- /* compiled and drawn once, small and invisible, while the race is being prepared: nothing compiles on screen later */
- function warm(){if(!built)build();const w=W;w.stype=R.shadowMap.type;const t0=performance.now();geomL();placeSky();U=0;state(0);
-  try{buildText()}catch(e){console.error(e)}
-  forceSz=[64,40];try{FU.uRev.value=.5;w.FG.visible=w.po.visible=w.cs.visible=w.cl.visible=w.sw.visible=true;render(0)}finally{forceSz=null;FU.uRev.value=0;state(0)}
-  TT('finale warm',t0)}
+ /* ---------- getting ready while she reads the letter, so nothing has to be built or compiled on screen ---------- */
+ function prep(){if(!built){const t0=performance.now();build();W.stype=QD===2?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;W.txG=new THREE.PlaneGeometry(1,1);W.keep.push(W.txG);TT('universe build',t0)}
+  buildDom();initBlocks()}
+ function loadFonts(){if(fontsOk||!document.fonts||!document.fonts.load)return Promise.resolve();
+  return Promise.all(['300 40px "Cormorant Garamond"','italic 300 40px "Cormorant Garamond"','500 40px Caveat'].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>{fontsOk=true;if(W&&B.length){place()}})}
+ function warm(){prep();const w=W,t0=performance.now();geomL();placeSky();place();U=25;state(0);
+  forceSz=[64,40];const vis=[w.FG.visible,w.po.visible,w.cs.visible,w.cl.visible,w.sw.visible,w.planet.visible,w.moon.visible,w.rocks.visible];
+  try{w.FG.visible=w.po.visible=w.cs.visible=w.cl.visible=w.sw.visible=w.planet.visible=w.moon.visible=w.rocks.visible=true;
+   const o=B[0];if(o&&o.lay&&!o.mesh)raster(o);if(o&&o.mesh){o.mesh.visible=true;o.TU.uK.value=0}render(0);if(o&&o.mesh){o.mesh.visible=false;o.TU.uK.value=1}}
+  catch(e){console.error(e)}finally{forceSz=null;U=0;[w.FG.visible,w.po.visible,w.cs.visible,w.cl.visible,w.sw.visible,w.planet.visible,w.moon.visible,w.rocks.visible]=vis}
+  TT('universe warm',t0)}
  function layout(){if(!W)return;geomL();placeSky();place()}
 
- /* ---------- on its own: the scroll is hers until the last words, and then it simply stays ---------- */
- function frame(n){raf=requestAnimationFrame(frame);SCR.sync(n);if(!running)return;const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;tm+=dt;if(dts)dts.push(dt);
-  /* any resize happens before this frame draws: a resized canvas is blank until something is drawn into it */
-  if(upDpr&&n-playT>1500){if(qStep===0){R.setPixelRatio(upDpr);R.setSize(innerWidth,innerHeight);layout();if(dts)dts=[]}upDpr=0}
-  if(dts&&dts.length>140)adapt();
+ /* ---------- the chapter's own loop ---------- */
+ let upDpr=0;
+ function frame(n){raf=requestAnimationFrame(frame);SCR.sync(n);if(!running)return;const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;tm+=dt;
+  let over=1;
+  if(A1&&!A1.done){A1.t+=dt*(RM?1.6:1);const t=A1.t;over=A1.f?ss(1.5,3.5,t):ss(0,1,t);
+   if(A1.f&&t>=3.6&&!A1.hid){A1.hid=true;F.scene.visible=false;F.on=false;
+    /* the pixel budget of this chapter (the post chain is fill-bound; above 1.5 it cannot be seen): set while nothing else is drawn */
+    if(upDpr){R.setPixelRatio(upDpr);R.setSize(innerWidth,innerHeight);layout();upDpr=0}}
+   if(t>=A1.end){A1.done=true;beginScroll()}}
+  else if(dts){dts.push(dt);if(dts.length>140)adapt()}
   if(rp>=0){rp+=dt/(RM?4:7.5);if(rp>=1||U<LEN-2)rp=-1}
-  state(dt);render(1);words(dt);
+  state(dt);words(dt);if(over>.002)render(over);
   /* at the very end: a quiet invitation to watch the stars form again */
-  const atEnd=U>=LEN-1.2&&B.length&&B[B.length-1].rev>=B[B.length-1].revT;endT=atEnd&&rp<0?endT+dt:0;
-  if(HINT){const on=endT>8;if(on!==HINT.classList.contains('on'))HINT.classList.toggle('on',on)}
-}
- let upDpr=0,playT=0;
+  const lb=B[B.length-1],atEnd=U>=LEN-1.4&&lb&&lb.p>=1;endT=atEnd&&rp<0?endT+dt:0;
+  if(HINT){const on=endT>9;if(on!==HINT.classList.contains('on'))HINT.classList.toggle('on',on)}}
+ function beginScroll(){dts=[];SCR.begin({len:LEN/SPD,update:v=>{U=v*SPD},hintAt:1.6,rail:[0,1],lead:0,dark:false})}
  function adapt(){const s=dts.slice(40).sort((a,b)=>a-b),med=s[s.length>>1],p80=s[Math.floor(s.length*.8)];dts=[];
   if((med>1/52||p80>1/42)&&qStep<4){qStep++;const w=W;
    if(qStep===1)R.setPixelRatio(Math.max(1,R.getPixelRatio()*.85));
@@ -1276,7 +1874,7 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c+=b*uBloom;
    else if(qStep===3){w.CU.uRN.value=12;w.key.shadow.mapSize.set(1024,1024);if(w.key.shadow.map){w.key.shadow.map.dispose();w.key.shadow.map=null}}
    else{R.setPixelRatio(Math.max(.75,R.getPixelRatio()*.85))}
    R.setSize(innerWidth,innerHeight);layout()}}
- function replay(){if(rp>=0||U<LEN-1.2)return;rp=0;endT=0;if(HINT)HINT.classList.remove('on')}
+ function replay(){if(rp>=0||U<LEN-1.4)return;rp=0;endT=0;if(HINT)HINT.classList.remove('on')}
  function bind(){ac=new AbortController();const o={signal:ac.signal};
   addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);layout()},o);
   addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},o);
@@ -1285,25 +1883,29 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c+=b*uBloom;
   addEventListener('pointerup',e=>{const d=dn;dn=null;if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>14||performance.now()-d.t>600)return;replay()},o);
   addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.metaKey&&!e.ctrlKey)replay()},o);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0}else if(running&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}},o)}
- function play(dk){dark=dk!==false;if(!built)build();if(!W.stype)W.stype=QD===2?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
-  R.setRenderTarget(null);R.shadowMap.enabled=true;R.shadowMap.type=W.stype;R.shadowMap.autoUpdate=true;R.toneMapping=THREE.NoToneMapping;R.toneMappingExposure=1;R.setClearColor(0x000000,1);
-  /* the same pixel budget as the race (the post chain is fill-bound; above 1.5 it cannot be seen), so the hand-over resizes nothing */
-  const cap=lowEnd?1:Math.min(window.devicePixelRatio||1,1.5),pr0=R.getPixelRatio();if(dk?pr0>cap:pr0!==cap)R.setPixelRatio(cap);
-  /* handed a sharper budget than the race used: take it a moment later, while the galaxy drifts, not on the hand-over frame */
-  upDpr=dk&&pr0<cap?cap:0;playT=performance.now();R.getSize(v2);if(v2.x!==innerWidth||v2.y!==innerHeight)R.setSize(innerWidth,innerHeight);
-  geomL();if(L.w!==placedW||L.h!==placedH)placeSky();buildText();bind();document.body.style.background='#000';
-  const wh=$('#white');if(dark){wh.style.transition='';wh.style.opacity=0}else{wh.style.opacity=1;requestAnimationFrame(()=>{wh.style.transition='opacity 2.6s ease';wh.style.opacity=0});setTimeout(()=>{wh.style.transition=''},2800)}
-  if(!ovOn){U=0;rp=-1}ovOn=false;running=true;dts=[];
-  SCR.begin({len:LEN/SPD,update:v=>{U=v*SPD},hintAt:3,rail:[0,1],lead:dark?0:.5,leadT:3.2,dark:false});
-  /* the first frame now, in this same task: the race's last frame is never followed by an empty canvas */
-  last=performance.now();try{state(0);render(1);words(0)}catch(e){console.error(e)}raf=requestAnimationFrame(frame);
-  if(window.__dbg)window.__dbg.END={get U(){return U},W:()=>W,go:(u,d)=>SCR.to(u/SPD,d),LEN,SPD,replay,dbg:DBG,FU,get qStep(){return qStep},get rp(){return rp}};
-  return new Promise(()=>{})}
- function dispose(){running=false;cancelAnimationFrame(raf);raf=0;if(ac)ac.abort();ac=null;if(root){root.remove();root=null}if(styleEl){styleEl.remove();styleEl=null}B=[];
-  if(W){W.keep.forEach(o=>{try{o.dispose()}catch(e){}});if(W.key.shadow.map)W.key.shadow.map.dispose();W=null}built=false;ovOn=false}
- return{build,warm,targets,overlay,layout,play,abort:dispose,get built(){return built},get LEN(){return LEN}}})();
-/* ===================== FINALE END ===================== */
-
+ /* the chapter begins: o.instant (a test shortcut) skips the hand-over from the bouquet */
+ function start(o){if(started)return;started=true;o=o||{};
+  try{prep()}catch(e){console.error(e);return}
+  const w=W,hasF=!o.instant&&typeof F!=='undefined'&&F.built&&F.cam&&F.grp;
+  if(!w.stype)w.stype=QD===2?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
+  const cap=lowEnd?1:Math.min(window.devicePixelRatio||1,1.5);if(hasF)upDpr=R.getPixelRatio()!==cap?cap:0;else if(R.getPixelRatio()!==cap){R.setPixelRatio(cap);R.setSize(innerWidth,innerHeight)}
+  geomL();placeSky();place();loadFonts();bind();
+  if(hasF){$('#fin').classList.add('uni-away');const c=F.cam,rb=2.1*F.grp.scale.x;
+   /* the seed starts as big on screen as the bouquet was, so the light simply carries on */
+   A1={t:0,f:true,z0:c.position.z,dz:46,k:1.05*Math.tan(17.5*D2R)/(rb*L.th),txt:RM?3.6:5.3,end:RM?5:8,hid:false,done:false};c.far=Math.max(c.far,200);c.updateProjectionMatrix()}
+  else{A1={t:0,f:false,txt:.6,end:o.u?0:1.6,hid:true,done:false};const fin=$('#fin');if(fin)fin.classList.add('uni-away')}
+  if(o.u){U=o.u}
+  document.body.style.background='#000';running=true;tm=0;
+  last=performance.now();try{state(0);words(0)}catch(e){console.error(e)}raf=requestAnimationFrame(frame);
+  if(o.u){A1.done=true;beginScroll();SCR.to(o.u/SPD,.05)}}
+ /* it waits for the little sunflower at the end of the letter: tapped, it blooms (the original ending), and then this begins */
+ {let sched=0;const poll=setInterval(()=>{if(typeof F==='undefined'||!F.opened)return;clearInterval(poll);
+   sched=setTimeout(()=>{if(started)return;try{prep();loadFonts();setTimeout(()=>{if(!started)try{warm()}catch(e){console.error(e)}},900)}catch(e){console.error(e)}},6500)},700);
+  const sb=$('#sfb');if(sb)sb.addEventListener('click',()=>{if(trig||started)return;trig=true;setTimeout(()=>start(),RM?1600:4300)})}
+ /* test shortcut only (the page sets __dbg a moment later, on this computer only) */
+ setTimeout(()=>{if(window.__dbg)window.__dbg.UNI={start,go:(u,d)=>SCR.to(u/SPD,d==null?.05:d),get U(){return U},W:()=>W,LEN,SPD,replay,dbg:DBG,FU,B:()=>B,get A1(){return A1},get qStep(){return qStep},get rp(){return rp},warm,poseAt,PO}},0);
+ return{start,get built(){return built}}})();
+/* ===================== UNIVERSE END ===================== */
 /* ===================== MEMORIES: two photographs rebuilt from light =====================
    Runs only between the moon zoom (screen fully white) and the sunflower finale.
    - Shares the scene's single WebGLRenderer `R`. The moon loop is already stopped at that point
@@ -2374,7 +2976,7 @@ const GP=(()=>{
   function stop(){if(!C)return;const c=C;try{M.gain.setTargetAtTime(0,c.currentTime,.2)}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},1200);C=null;V=[]}
   return{init,resume,master,frame,idle,toggle,stop,boom,crackle,get want(){return want},get woke(){return woke},get running(){return!!C&&C.state==='running'}}})();
 
- /* ---------- particles: floor sparks, fireworks, and the lights that become the finale's light ---------- */
+ /* ---------- particles: floor sparks, fireworks, and the lights that become the bouquet ---------- */
  function makeSparks(sc){const n=420,g=new THREE.BufferGeometry(),p=new Float32Array(n*6),c=new Float32Array(n*6);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
   const m=addB(new THREE.LineBasicMaterial({vertexColors:true}));m.toneMapped=false;const ls=new THREE.LineSegments(g,m);ls.frustumCulled=false;ls.renderOrder=8;sc.add(ls);
   const o={},q={};
@@ -2400,15 +3002,12 @@ const GP=(()=>{
       const tw=.6+.4*Math.sin(b.t*30+q[3]);c[k*3]=b.col[0]*f*f*6*tw*fl;c[k*3+1]=b.col[1]*f*f*6*tw*fl;c[k*3+2]=b.col[2]*f*f*6*tw*fl;s[k]=1.6;k++}}
     g.setDrawRange(0,k);g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=g.attributes.aS.needsUpdate=true}}}
  /* the dissolve: every floodlight, as it goes out, lets go of a little cloud of light that drifts up and then flows
-    into the very places where the finale's swarm of light is waiting (read from the finale itself) */
+    into the very places where the bouquet's swarm is waiting (read from the bouquet itself) */
  const DU0=39.6,DU1=41.7,CV0=41.25,CV1=42.85,HK0=42.05,HK1=43.05;
- function makeDissolve(){const nL=W.lights.length,per=Math.max(6,Math.round((Q?4200:2400)/nL)),nT=Q?2800:1600,n=nL*per+nT,g=new THREE.BufferGeometry();
+ function makeDissolve(){const nL=W.lights.length,per=Math.max(6,Math.round((Q?4200:2400)/nL)),n=nL*per,g=new THREE.BufferGeometry();
   const aW=new Float32Array(n*3),aT=new Float32Array(n*3),aD=new Float32Array(n*4);
   W.lights.forEach((l,i)=>{for(let j=0;j<per;j++){const k=i*per+j,r=Math.pow(Math.random(),.8)*3.2;const a=Math.random()*TAU;aW.set([l.x+l.dx*.7+Math.cos(a)*r,26.1+(Math.random()-.5)*2.4,l.z+l.dz*.7+Math.sin(a)*r],k*3);
    aD.set([DU0+(DU1-DU0)*l.off+Math.random()*.35,Math.random(),.16+Math.random()*.3,Math.random()],k*4)}});
-  /* and the circuit itself: as each stretch goes dark, embers lift off the asphalt and the kerbs and join them */
-  {const T=RC.T,L=T.L,tp={};for(let j=0;j<nT;j++){const k=nL*per+j,s=Math.random()*L,p=T.pos(s,(Math.random()*2-1)*12,tp);aW.set([p.x,.3+Math.random()*1.4,p.z],k*3);
-   aD.set([DU0+(DU1-DU0)*cl(s/L*.9+Math.random()*.08)+Math.random()*.3,Math.random(),.1+Math.random()*.2,Math.random()],k*4)}}
   g.setAttribute('position',new THREE.BufferAttribute(aW,3));g.setAttribute('aT',new THREE.BufferAttribute(aT,3));g.setAttribute('aD',new THREE.BufferAttribute(aD,4));
   const m=new THREE.ShaderMaterial({uniforms:{uVP:{value:new THREE.Matrix4()},uU:{value:0},uPx:{value:800},uA:{value:1},uC0:{value:CV0},uC1:{value:CV1}},transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,
    vertexShader:`attribute vec3 aT;attribute vec4 aD;uniform mat4 uVP;uniform float uU,uPx,uA,uC0,uC1;varying vec3 vC;varying float vA;
@@ -2419,8 +3018,15 @@ const GP=(()=>{
      float tw=.65+.35*sin(uU*23.+aD.w*40.);vA=born*min(1.,age*3.)*uA*(c.w>0.||cv>.5?1.:0.)*mix(tw,1.,cv);vC=mix(mix(vec3(1.,.86,.6),vec3(1.,.72,.32),aD.w)*2.9,vec3(1.,.8,.45)*.55*.65,cv);}`,
    fragmentShader:'varying vec3 vC;varying float vA;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;gl_FragColor=vec4(vC*vA*(exp(-r*4.5)*.85+.15*(1.-r)),1.);}'});
   const pts=new THREE.Points(g,m);pts.frustumCulled=false;const sc=new THREE.Scene();sc.add(pts);
-  /* the finale's swarm of light, where its own shader places it on its first frame (a little galaxy, turning) */
-  function targets(){if(!END.targets(n,aT))return false;g.attributes.aT.needsUpdate=true;return true}
+  /* the bouquet's particles, as its own shader places them on the first frame (scattered, swirling) */
+  let src=null,pick=null;
+  function targets(){if(!F.built||!F.scene)return false;if(!src){F.scene.traverse(o=>{if(o.isPoints&&o.geometry.attributes.aFrom&&!src)src=o});if(!src)return false;const cnt=src.geometry.attributes.aFrom.count;pick=new Uint32Array(n);for(let i=0;i<n;i++)pick[i]=(Math.random()*cnt)|0}
+   const A=src.geometry.attributes.aFrom.array,I=src.geometry.attributes.aInfo.array,U=F.U,t=U.uT.value,sw=RM?0:1;F.grp.updateMatrixWorld(true);F.cam.updateMatrixWorld();
+   mat.multiplyMatrices(F.cam.projectionMatrix,F.cam.matrixWorldInverse).multiply(F.grp.matrixWorld);const e=mat.elements,uS=F.grp.scale.x,px=U.uPx.value;
+   for(let i=0;i<n;i++){const j=pick[i],sd=I[j*4+2];let x=A[j*3],y=A[j*3+1],z=A[j*3+2];const an=sw*(2.4+sd*1.2),c=Math.cos(an),s=Math.sin(an),xx=c*x+s*z,zz=-s*x+c*z;
+    x=xx+.45*Math.sin(t*.7+sd*40);y=y+.45*Math.cos(t*.6+sd*31);z=zz+.45*Math.sin(t*.5+sd*17);
+    const cx=e[0]*x+e[4]*y+e[8]*z+e[12],cy=e[1]*x+e[5]*y+e[9]*z+e[13],cw=e[3]*x+e[7]*y+e[11]*z+e[15];aT[i*3]=cx/cw;aT[i*3+1]=cy/cw;aT[i*3+2]=Math.min(48,I[j*4+1]*px*uS*1.6/Math.max(.1,cw))}
+   g.attributes.aT.needsUpdate=true;return true}
   return{sc,m,targets,dispose(){g.dispose();m.dispose()}}}
  /* ===================== the frame ===================== */
  const S=[],Sp=[],CR={p:V3(),t:V3()},CRp={p:V3(),t:V3()};for(let i=0;i<6;i++){S.push({});Sp.push({})}
@@ -2509,20 +3115,25 @@ const GP=(()=>{
   if(AUD.running)AUD.frame(S,Sp,cam.position,cam.matrixWorldInverse,true);AUD.master(1-ss(40.5,42.6,u));
   /* render: world into the HDR buffer, then blur, bloom, grade */
   const pxk=R.getPixelRatio()*innerHeight/(2*Math.tan(cam.fov*Math.PI/360));W.GLOW.uniforms.uPx.value=pxk;W.AVL.uniforms.uPx.value=pxk;FW.m.uniforms.uPx.value=pxk;
-  const covered=ss(HK0,HK1,u)>=.999&&END.built;
-  if(!covered){R.setRenderTarget(P.rtM);R.clear();R.render(W.sc,cam)}
+  R.setRenderTarget(P.rtM);R.clear();R.render(W.sc,cam);
   const CU=P.CU,th=Math.tan(cam.fov*Math.PI/360);CU.uTF.value.set(th*cam.aspect,th);CU.uCW.value.copy(cam.matrixWorld);CU.uPV.value.multiplyMatrices(camP.projectionMatrix,camP.matrixWorldInverse);
-  CU.uMB.value=P.mbOK&&!RM&&u<HK0?CR.mb*ss(TL.go,TL.go+.25,u):0;carBlur();
-  fDist+=(CR.fd-fDist)*Math.min(1,dt*5);CU.uFocus.value=fDist;CU.uAp.value=CR.ap*.55;CU.uDof.value=P.dofOK&&qStep<3&&u<HK0?1:0;CU.uT.value=time;
+  CU.uMB.value=P.mbOK&&!RM?CR.mb*ss(TL.go,TL.go+.25,u):0;carBlur();
+  fDist+=(CR.fd-fDist)*Math.min(1,dt*5);CU.uFocus.value=fDist;CU.uAp.value=CR.ap*.55;CU.uDof.value=P.dofOK&&qStep<3?1:0;CU.uT.value=time;
   const kF=ss(HK0,HK1,u);CU.uFade.value=Math.max(ss(41.3,42.5,u),kF);CU.uExpo.value=1.05;CU.uBloom.value=.85;
-  if(!covered)P.run();
-  /* the lights turned to particles, then the finale itself fading in under them */
-  if(u>DU0-.05&&!covered){const tg=u>CV0-.5&&DS.targets();if(u>CV0-.5&&!tg){/* no finale to aim at: they just fade */}
+  P.run();
+  /* the lights turned to particles, then the bouquet itself fading in under them */
+  if(u>DU0-.05){const tg=u>CV0-.5&&DS.targets();if(u>CV0-.5&&!tg){/* no bouquet to aim at: they just fade */}
    const m=DS.m.uniforms;m.uVP.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);m.uU.value=tg||u<CV0-.5?u:Math.min(u,CV0-.01);m.uPx.value=pxk;m.uA.value=(1-kF)*(tg||u<CV0?1:1-ss(CV0,CV1,u));
    R.autoClear=false;R.setRenderTarget(null);R.render(DS.sc,cam)}
-  if(kF>0&&END.built){try{END.overlay(kF,dt)}catch(e){console.error(e)}handK=kF}else handK=0
+  if(kF>0&&F.built&&F.scene){if(!handK)prepFinale();F.U.uT.value+=dt;F.U.uBg.value=0;gains(kF);R.autoClear=false;R.setRenderTarget(null);bgq.visible=false;R.render(F.scene,F.cam);bgq.visible=true;handK=kF}
+  else if(handK){gains(1);handK=0}
   R.autoClear=true;
   if(dts&&dts.length>110)adapt()}
+ /* the bouquet scene is drawn by its own code from the next frame on; here it is only shown, faded in, on top */
+ let bgq=null,G0=null;
+ function prepFinale(){flay();F.grp.position.set(F.pos0.x,F.pos0.y,0);F.grp.scale.setScalar(F.base);F.grp.rotation.set(0,0,0);F.U.uS.value=F.base;F.U.uAsm.value=0;F.U.uAmb.value=0;F.U.uBloom.value=-1;
+  if(!G0){G0=[];F.scene.traverse(o=>{if(o.material&&o.material.uniforms){if(o.material.uniforms.uGain)G0.push([o.material,o.material.uniforms.uGain.value]);if(o.material.uniforms.uBg&&o.isMesh)bgq=o}})}if(!bgq)bgq={visible:true}}
+ function gains(k){if(G0)G0.forEach(([m,v])=>m.uniforms.uGain.value=v*k)}
  function adapt(){const s=dts.slice(30).sort((a,b)=>a-b),med=s[s.length>>1],p80=s[Math.floor(s.length*.8)];dts=[];
   if((med>1/56||p80>1/48)&&qStep<4){qStep++;
    if(qStep===1)R.setPixelRatio(Math.max(1,R.getPixelRatio()*.85));
@@ -2530,7 +3141,7 @@ const GP=(()=>{
    else if(qStep===3){R.setPixelRatio(Math.max(.75,R.getPixelRatio()*.88));P.dofOK=false}
    else{W.sun.castShadow=false}
    layout()}}
- function layout(){if(!P)return;const w=innerWidth,h=innerHeight;R.setSize(w,h);const pr=R.getPixelRatio();P.size(Math.round(w*pr),Math.round(h*pr));cam.aspect=camP.aspect=w/h;cam.updateProjectionMatrix();camP.updateProjectionMatrix();if(handK)END.layout()}
+ function layout(){if(!P)return;const w=innerWidth,h=innerHeight;R.setSize(w,h);const pr=R.getPixelRatio();P.size(Math.round(w*pr),Math.round(h*pr));cam.aspect=camP.aspect=w/h;cam.updateProjectionMatrix();camP.updateProjectionMatrix();if(handK)flay()}
 
  /* ---------- input ---------- */
  function bind(){ac=new AbortController();const o={signal:ac.signal};
@@ -2564,12 +3175,12 @@ const GP=(()=>{
 
  /* ---------- run ---------- */
  function stop(handover){if(!W&&!root)return;running=false;cancelAnimationFrame(raf);raf=0;SCR.end();if(ac)ac.abort();ac=null;AUD.stop();
-  handK=0;
+  if(G0){gains(1)}G0=null;bgq=null;handK=0;
   if(W){W.dispose();W=null}CARS.forEach(c=>{Object.values(c.M).forEach(m=>m.dispose())});CARS=[];
   if(CARG){Object.values(CARG).forEach(g=>g.dispose&&g.dispose());CARG=null}if(TY){TY.dispose();TY=null}
   if(P){P.dispose();P=null}if(ENV){ENV.dispose();ENV=null}if(DS){DS.dispose();DS=null}SP=FW=null;
   if(root){root.remove();root=null}if(ui&&ui.bx)ui.bx.remove();ui=null;
-  if(saved){R.setRenderTarget(null);R.shadowMap.enabled=saved.sh;R.shadowMap.type=saved.st;R.toneMapping=saved.tm;R.toneMappingExposure=saved.te;R.autoClear=true;R.setClearColor(0x000000,1);/* handing over to the finale: it keeps this canvas exactly as it is (a resize would blank it for a frame) */if(!handover){if(R.getPixelRatio()!==saved.dpr)R.setPixelRatio(saved.dpr);R.setSize(innerWidth,innerHeight)}saved=null}
+  if(saved){R.setRenderTarget(null);R.shadowMap.enabled=saved.sh;R.shadowMap.type=saved.st;R.toneMapping=saved.tm;R.toneMappingExposure=saved.te;R.autoClear=true;R.setClearColor(0x000000,1);if(R.getPixelRatio()!==saved.dpr)R.setPixelRatio(saved.dpr);R.setSize(innerWidth,innerHeight);saved=null}
   if(!handover){$('#white').style.opacity=1;document.body.style.background='#fff'}}
  /* everything the race needs, built and compiled (behind the white, or early in the voyage, so it never stalls on screen) */
  async function build(){
@@ -2586,8 +3197,7 @@ const GP=(()=>{
   SP=makeSparks(W.sc);FW=makeFireworks(W.sc,W.GLOW.uniforms.tG.value);
   cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.25,6000);camP=cam.clone();
   P=makePost();DS=makeDissolve();
-  /* the finale, compiled and drawn once now (with the race's own renderer settings), so its hand-over never stalls */
-  try{END.warm()}catch(e){console.error(e)}
+  if(!F.built)try{buildFinale()}catch(e){console.error(e)}
   /* the audio graph is made at the first gesture (or now, if the page has had one: she has been tapping through the letter) */if(!navigator.userActivation||navigator.userActivation.hasBeenActive)AUD.resume();buildUI();layout();
   u=0;time=0;tau=0;lastTau=0;act=0;camMode=0;camW=0;yawO=pitO=0;bsKey='';
   for(let i=0;i<6;i++){pose(i,0,S[i]);pose(i,0,Sp[i])}S.tau=Sp.tau=0;cars();rig(0,S,CR);rig(0,Sp,CRp);updCam(cam,CR,false);updCam(camP,CRp,true);
@@ -3344,11 +3954,11 @@ yes.addEventListener('click',()=>{if(busy||done||!SCR.active)return;mHint.classL
 /* the rest of the journey: each world opens on the white the one before it closed on, and the scroll carries straight through */
 async function journey(){if(busy)return;busy=true;askOn=false;ask.classList.remove('on');ask.classList.add('gone');story.hide();mHint.classList.remove('on');
  $('#white').style.opacity=1;document.body.style.background='#fff';cancelAnimationFrame(raf);done=true;
- try{END.build()}catch(e){console.error(e)}   /* the finale, built now behind the white, so it never stalls later */
+ {const t=performance.now();try{if(!F.built)buildFinale()}catch(e){console.error(e)}TT('finale build',t)}   /* built now, behind the white, so the bouquet never stalls later */
  await MEM.play().catch(e=>{console.error(e);MEM.abort()});   /* two photographs, then back to pure white */
- /* the voyage: her letter among the stars, Earth, India, down through the clouds and straight into the Grand Prix, whose lights become the finale's */
- const dk=await VOY.play().catch(e=>{console.error(e);VOY.abort();return GP.play().catch(e2=>{console.error(e2);GP.abort();return false})});
- END.play(dk).catch(e=>console.error(e))}
+ /* the voyage: her letter among the stars, Earth, India, down through the clouds and straight into the Grand Prix (white to the bouquet's own night) */
+ F.dark=await VOY.play().catch(e=>{console.error(e);VOY.abort();return GP.play().catch(e2=>{console.error(e2);GP.abort();return false})});
+ finale()}
 
 /* ===================== PIN GATE — opening scene (self-contained; talks to the scene only through `api`) ===================== */
 function createPinGate(api){
@@ -3526,7 +4136,7 @@ const setPush=k=>{if(RM)return;pushK=k;cam.fov=40-7*k;cam.updateProjectionMatrix
 /* testing only, and only on this computer (localhost): ?gallery=f1 opens straight into the Grand Prix, ?gallery opens straight into the gallery, ?gallery=mem plays the memory particles first, ?gallery=garden opens the sunflower field, ?gallery=full skips only the PIN */
 const DEVG=/^(localhost|127\.0\.0\.1|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|192\.0\.0\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[\w-]+\.local)$/.test(location.hostname)   /* test shortcut: this computer or the home network only */?new URLSearchParams(location.search).get('gallery'):null;
 if(DEVG!==null){const g=$('#pin');if(g)g.remove()}
-if(DEVG!==null)window.__dbg={SCR,END};   /* test shortcut only: lets an automated run read the scroll */
+if(DEVG!==null)window.__dbg={SCR,F};   /* test shortcut only: lets an automated run read the scroll */
 const gate=createPinGate({tween,sleep,E,RM,mobile,getStars:()=>U.uA.value,setStars:v=>{U.uA.value=v},setPush,onFrame:fn=>{frameHook=fn}});
 
 /* ---------- moon story: the words around the moon ---------- */
@@ -3627,11 +4237,11 @@ const COS=(()=>{
 /* ---------- timeline ---------- */
 (async()=>{
  await gate.unlocked;Promise.all(MEM.preload()).then(()=>VOY.preload());   /* her two memory photos first, then the letter's and the Earth's */
- if(DEVG!==null&&DEVG!=='full'){cancelAnimationFrame(raf);done=true;$('#white').style.opacity=1;document.body.style.background='#fff';setTimeout(()=>{try{END.build()}catch(e){console.error(e)}},700);let dk=false;
+ if(DEVG!==null&&DEVG!=='full'){cancelAnimationFrame(raf);done=true;$('#white').style.opacity=1;document.body.style.background='#fff';setTimeout(()=>{if(!F.built)try{buildFinale()}catch(e){console.error(e)}},700);
   if(DEVG==='mem')await MEM.play().catch(e=>{console.error(e);MEM.abort()});
-  if(DEVG==='f1')dk=await GP.play().catch(e=>{console.error(e);GP.abort();return false});
-  else if(DEVG!=='garden')dk=await VOY.play().catch(e=>{console.error(e);VOY.abort();return false});
-  END.play(dk).catch(e=>console.error(e));return}
+  if(DEVG==='f1')F.dark=await GP.play().catch(e=>{console.error(e);GP.abort();return false});
+  else if(DEVG!=='garden')F.dark=await VOY.play().catch(e=>{console.error(e);VOY.abort();return false});
+  finale();return}
  {const k0=pushK;if(k0>0)tween(5200,e=>setPush(k0*(1-e)))}
  const a0=U.uA.value;tween(3200,t=>U.uA.value=a0+(1-a0)*t);
  setTimeout(()=>MEM.prepare(),3500);   /* her photographs are read into particles on idle time, long before YES */
