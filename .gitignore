@@ -38,3 +38,6 @@ coverage
 *.sln
 *.sw?
 
+# Test screenshots (qa/CHECKLIST.md is kept)
+qa/*.jpg
+qa/*.png
