@@ -40,3 +40,7 @@ coverage
 
 # Local tool settings
 .claude
+
+# Test screenshots (qa/CHECKLIST.md is kept)
+qa/*.jpg
+qa/*.png
