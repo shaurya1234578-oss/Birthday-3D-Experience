@@ -2,7 +2,38 @@
 <html lang="en"><head><meta charset="utf-8"><title>Sakshi</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8C%BB%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Serif+Display&family=Inter:wght@300;400&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>/* every typeface is served from this site (public/fonts, latin + latin-ext from Google Fonts, SIL Open Font License): no outside server can hold the page back */
+@font-face{font-family:'Allura';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/allura-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Allura';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/allura-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Caveat';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/caveat-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Caveat';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/caveat-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:300;font-display:swap;src:url(fonts/cormorant-garamond-italic-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:300;font-display:swap;src:url(fonts/cormorant-garamond-italic-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/cormorant-garamond-italic-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/cormorant-garamond-italic-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-italic-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-italic-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/cormorant-garamond-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/cormorant-garamond-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/cormorant-garamond-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/cormorant-garamond-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dm-serif-display-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dm-serif-display-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Titillium Web';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/titillium-web-300-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Titillium Web';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/titillium-web-300-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Titillium Web';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/titillium-web-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Titillium Web';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/titillium-web-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Titillium Web';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/titillium-web-600-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Titillium Web';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/titillium-web-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Titillium Web';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/titillium-web-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Titillium Web';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/titillium-web-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+</style>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--ink:#f3efe8;--serif:'Cormorant Garamond',Georgia,serif;--sans:'Inter',system-ui,sans-serif}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -65,6 +96,16 @@ button.opt{font:300 12px var(--sans);letter-spacing:.4em;padding:1.2em 2.4em 1.2
 button.opt:hover,button.opt:focus-visible{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.08);outline:none}
 #no{will-change:translate}   /* its hop is the `translate` property, applied before the shy wobble's `rotate`, so the wobble turns it in place instead of swinging it round home */
 #white{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+/* a white pause that lasts (the next world is still being built) breathes: one soft warm light in the middle, never text or a spinner.
+   It only appears after 1.4 s, so a quick hand-over stays pure white */
+#white::before,#white::after{content:'';position:absolute;left:50%;top:50%;border-radius:50%;opacity:0;pointer-events:none}
+#white::before{width:56vmin;height:56vmin;margin:-28vmin;background:radial-gradient(circle,rgba(232,190,110,.20) 0,rgba(232,190,110,.08) 38%,rgba(232,190,110,0) 70%)}
+#white::after{width:5px;height:5px;margin:-2.5px;background:#e7c27a;box-shadow:0 0 14px 5px rgba(231,194,122,.45)}
+html.wup #mus{opacity:0!important;pointer-events:none;transition:opacity .6s ease}
+#white.hold::before{animation:wbreathe 3.6s ease-in-out 1.4s infinite}#white.hold::after{animation:wstar 3.6s ease-in-out 1.4s infinite}
+@keyframes wbreathe{0%,100%{opacity:0;transform:scale(.82)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes wstar{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:.85;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#white.hold::before{animation:none;opacity:.7;transition:opacity 1s ease 1.4s}#white.hold::after{animation:none;opacity:.6}}
 /* memory particles: caption layer above the shared WebGL canvas (the particles themselves are drawn on #gl) */
 #mem{position:fixed;inset:0;z-index:11;pointer-events:none;display:none}
 #mem.on{display:block}
@@ -124,6 +165,10 @@ button.opt.nudge{animation:optNudge 1.3s ease-in-out 2}
 @keyframes sfbNudge{0%,100%{box-shadow:0 0 0 0 rgba(255,205,70,0)}50%{box-shadow:0 0 26px 8px rgba(255,205,70,.36)}}
 #gl{touch-action:none}html{overscroll-behavior:none}
 #fail{display:none;position:fixed;inset:0;place-items:center;align-content:center;gap:28px;text-align:center;font:300 18px var(--serif);padding:24px}
+#fail{z-index:2147483000;background:#000}#fail .fmsg{margin:0;max-width:30em;line-height:1.5}
+/* while the page is still arriving: one soft breathing star, only if it takes more than a moment */
+html:not(.booted) body::after{content:'';position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#f3e6c4;box-shadow:0 0 18px 6px rgba(243,214,150,.35);opacity:0;animation:bootglow 2.4s ease-in-out .8s infinite;pointer-events:none}
+@keyframes bootglow{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.8;transform:scale(1.15)}}
 /* the card that covers a lost picture while the page reopens at her scene (RCV) */
 #rcv{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;align-content:center;text-align:center;padding:24px;background:radial-gradient(120% 90% at 50% 42%,#10131f 0%,#05060b 72%);color:var(--ink);opacity:0;transition:opacity .4s ease;pointer-events:none}
 #rcv.on{opacity:1;pointer-events:auto}
@@ -183,8 +228,11 @@ button.opt.nudge{animation:optNudge 1.3s ease-in-out 2}
 @keyframes mglow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 6px rgba(120,86,20,.12),0 0 0 0 rgba(214,168,62,0)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 6px rgba(120,86,20,.12),0 0 24px 3px rgba(214,168,62,.34)}}
 /* the reveal: the paper rises out of the dark, then the heading, the paragraphs one by one, the handwritten line written on, the flower opening, the arrow */
 #letter.open{visibility:visible;opacity:1;pointer-events:auto;animation:lrise 1.6s cubic-bezier(.16,1,.3,1) both}
-#letter.open.leaving{animation:lleave 2.6s cubic-bezier(.4,0,.2,1) 1.1s both;pointer-events:none}
-@keyframes lleave{0%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translateY(-18px) scale(.985);filter:blur(3px)}}
+#letter.open.leaving{animation:lleave 2.6s cubic-bezier(.4,0,.2,1) 1.1s both;pointer-events:none;-webkit-mask-image:linear-gradient(#000 0,#000 44%,transparent 56%,transparent 100%);mask-image:linear-gradient(#000 0,#000 44%,transparent 56%,transparent 100%);-webkit-mask-size:100% 250%;mask-size:100% 250%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+#letter.open.leaving>.lsc,#letter.open.leaving>.lpg{animation:linkout 1.1s ease 1.1s both}
+/* the exit: the words fade first, then the paper rises, brightens and melts into a soft blur as it goes, so it never lingers as a dim grey box */
+@keyframes lleave{0%{opacity:1;transform:none;filter:none;-webkit-mask-position:0 0;mask-position:0 0}25%{-webkit-mask-position:0 0;mask-position:0 0}100%{opacity:.85;transform:translateY(-26px) scale(1.01);filter:blur(2px) brightness(1.08);-webkit-mask-position:0 100%;mask-position:0 100%}}
+@keyframes linkout{to{opacity:0}}
 @keyframes lrise{0%{opacity:0;transform:translateY(36px) rotateX(9deg) scale(.965);filter:blur(6px)}55%{filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
 #letter .rv{opacity:0;transform:translateY(12px);transition:opacity 1.2s cubic-bezier(.22,.8,.3,1),transform 1.4s cubic-bezier(.22,.8,.3,1)}
 #letter .rv.in{opacity:1;transform:none}
@@ -219,6 +267,7 @@ button.opt.nudge{animation:optNudge 1.3s ease-in-out 2}
  background:rgba(12,12,20,.38);border:1px solid rgba(236,214,162,.26);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#ecd6a2;opacity:.62;transition:opacity .5s ease,border-color .5s ease}
 #mus:hover,#mus:focus-within,#mus.wait{opacity:1;border-color:rgba(236,214,162,.5)}
 #mus[hidden]{display:none}
+#mus .pp,#mus input{display:none!important}#mus{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,10,18,.2);border-color:rgba(236,214,162,.22);padding:0;height:44px;width:44px;justify-content:center;opacity:.42}#mus button{width:44px;height:44px}#mus:hover,#mus:focus-within{opacity:.9}#mus.wait{opacity:.42}
 #mus button{width:38px;height:38px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #mus button:focus-visible,#mus input:focus-visible{outline:1px dashed #ecd6a2;outline-offset:2px}
 #mus svg{width:18px;height:18px;overflow:visible}
@@ -291,8 +340,8 @@ html,body{overscroll-behavior:none;touch-action:none}#letter{touch-action:pan-y}
 .pin-sub span{white-space:nowrap;padding-left:.5em;background:linear-gradient(100deg,rgba(214,224,244,.5) 0 36%,#fff2d2 50%,rgba(214,224,244,.5) 64% 100%);background-size:280% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:pin-shimmer 7s ease-in-out infinite}
 @keyframes pin-shimmer{0%,30%{background-position:115% 0}75%,100%{background-position:-15% 0}}
 #pin .pin-prompt.alert .pin-sub{opacity:0;transition-duration:.35s}
-.pin-msg{font:italic 300 clamp(13px,calc(var(--H)*.02),16px)/1.4 var(--serif);letter-spacing:.03em;color:#e2b88f;opacity:0;transition:opacity .5s ease}
-.pin-msg.on{opacity:.95}
+.pin-msg{font:italic 400 clamp(15.5px,calc(var(--H)*.024),18px)/1.4 var(--serif);letter-spacing:.02em;color:#f1cda3;text-shadow:0 1px 10px rgba(0,0,0,.55);opacity:0;transition:opacity .5s ease;max-width:92vw;text-align:center}
+.pin-msg.on{opacity:1}
 .pin-msg.soft{color:rgb(var(--s));opacity:.7}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -406,7 +455,7 @@ html,body{overscroll-behavior:none;touch-action:none}#letter{touch-action:pan-y}
 <div id="story"></div>
 <div id="ask">
 <div class="btns"><button class="opt" id="yes">YES</button><button class="opt" id="no">NO</button></div></div>
-<div id="white"></div><div id="mem"><p id="memcap" aria-live="polite"></p></div><div id="fail">This experience needs a browser with WebGL enabled.<button class="opt" type="button">TRY AGAIN</button></div>
+<div id="white"></div><div id="mem"><p id="memcap" aria-live="polite"></p></div><div id="fail" role="alert"><p class="fmsg">This browser can’t show 3D graphics right now. Updating it, turning on hardware acceleration, or opening the link in Chrome or Safari usually fixes it.</p><button class="opt" type="button">TRY AGAIN</button></div>
 <div id="fin"><button id="tapb" hidden aria-label="Sunflower bouquet. Tap to see what is waiting for you"></button><div id="cap"><p>Something is waiting for you…</p><small>Tap the bouquet</small></div><div id="lw"><article id="letter" tabindex="-1" aria-label="A letter for you"><div class="lsc"><h2 class="lhd rv">Sakshu,</h2><svg class="lorn rv" viewBox="0 0 104 12" aria-hidden="true"><path d="M0 6H44M60 6H104" stroke="currentColor" stroke-width=".7"/><path d="M52 1.2L56.8 6L52 10.8L47.2 6Z" fill="none" stroke="currentColor" stroke-width=".8"/><circle cx="52" cy="6" r="1.3" fill="currentColor"/></svg><p class="rv">Sometimes, I genuinely wonder how I got lucky enough to cross paths with someone like you.</p><p class="rv">I’ve met people in life, but honestly, there’s something about you that feels different. I’m genuinely glad that, in this huge world, our paths happened to meet.</p><p class="rv">You’ve taught me more than you probably realise. Through little conversations, random moments, and even the times we haven’t agreed on things, I’ve learned so much from you.</p><p class="rv">And maybe that’s why I care so much about keeping this connection alive.</p><p class="rv">I know I sometimes try a little too hard to make sure we never stop talking. It’s not because I expect anything from you. It’s simply because I don’t want something that means this much to me to become just another forgotten chapter.</p><p class="rv">Sakshuuu, I never imagined our friendship as something temporary. I’ve always hoped it would be one of those rare connections that stays, grows, and becomes a beautiful part of the years ahead.</p><p class="rv">I know we might have our little disagreements, misunderstandings, and moments when we get upset with each other. But I hope we never let those little moments become bigger than the friendship itself.</p><p class="rv">I don’t expect us to be perfect. I just hope we keep understanding each other, keep laughing at the randomest things, keep sharing little moments, and never stop being a part of each other’s lives.</p><p class="rv">Because meeting you is something I’m genuinely grateful for, and I’d really like our story to have many more chapters.</p><p class="rv">And whenever you get a little upset with me, just remember that there’s someone here who probably still wants to talk to you, even after the silliest argument.</p><p class="lhb rv">Happy Birthday, Sakshu.</p><p class="lend rv">Here’s to more conversations, more memories, more laughter, and a friendship that doesn’t have an expiry date.<span class="usr"> 🌻</span></p><button id="sfb" class="rv" type="button" aria-label="Sunflower. Tap to make it bloom"></button><button id="more" class="rv" type="button" aria-label="A little more. Continue"><span>A little more…</span><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M0 6H31" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><path d="M26 1.5L32 6L26 10.5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="lpg" aria-hidden="true"><i></i></div></article></div></div>
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="pin-name" data-state="idle">
 <div class="pin-neb"></div><div class="pin-halo"></div><canvas id="pin-fx" aria-hidden="true"></canvas>
@@ -558,10 +607,14 @@ const LETTER_CONFIG = {
   }
 };
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>window.THREE||document.write('<script src="vendor/three-r128.min.js"><\/script>')</script>
+<script>/* the 3D engine is served from this site (no outside server). If it has not arrived after 15 s, or cannot be read, she gets a clear card instead of a black screen */
+window.__fail=(m)=>{const f=document.getElementById('fail');if(!f||f.dataset.on)return;f.dataset.on=1;const g=document.getElementById('pin');if(g)g.remove();const t=f.querySelector('.fmsg');if(t&&m)t.textContent=m;f.style.display='grid';document.documentElement.classList.add('booted');const b=f.querySelector('button');if(b)b.onclick=()=>location.reload()};
+window.__bootT=setTimeout(()=>{if(!window.THREE)__fail('This is taking longer than it should. Please check your connection and try again.')},15000);</script>
+<script src="vendor/three-r128.min.js" onerror="__fail('The page could not finish loading. Please check your connection and try again.')"></script>
 <script>
 (()=>{
+clearTimeout(window.__bootT);if(!window.THREE){__fail('The page could not finish loading. Please check your connection and try again.');return}
+document.documentElement.classList.add('booted');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,$=s=>document.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,RM?ms*.3:ms));
 const E={io1:t=>-(Math.cos(Math.PI*t)-1)/2,io3:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
@@ -569,6 +622,12 @@ const tween=(d,f,e=E.io1)=>new Promise(r=>{d=RM?d*.35:d;const s=performance.now(
 const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const TT=(l,t)=>{if(window.__dbg)console.log('[t] '+l+' '+Math.round(performance.now()-t)+'ms')};   /* build timings, test shortcut only */
 let R;try{R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){const g=$('#pin');g&&g.remove();const f=$('#fail'),b=f.querySelector('button');f.style.display='grid';if(b)b.onclick=()=>location.reload();return}
+/* pictures that are drawn once into the GPU (sky cubes, cloud maps, light maps) are wiped if the GPU lets go of the picture.
+   Each one registers how to draw itself again, so a restored picture can carry on in place, with no reload. A world that is
+   disposed takes its entries with it. pmInto redraws a light map into the very target the materials already point at. */
+const GLR=new Set(),rebake=(rt,f)=>{GLR.add(f);rt.addEventListener('dispose',()=>GLR.delete(f))};
+function pmInto(rt,sc,sigma,near,far){const pm=new THREE.PMREMGenerator(R),own=pm._allocateTargets;pm._allocateTargets=function(t){const n=own.call(this,t);n.dispose();return rt};
+ try{pm.fromScene(sc,sigma,near==null?.1:near,far==null?100:far)}finally{pm.dispose()}}
 /* ---------- when the GPU lets go of the picture ----------
    An old phone short of memory, or a browser taking the GPU back while the page sat in the background, can take the WebGL picture
    away (a phone may even reload the page). She never waits in front of a black or frozen screen: a quiet card covers it at once,
@@ -589,8 +648,21 @@ const RCV=(()=>{const K='sk-resume',FRESH=2*3600e3,ORDER=['cos','mem','voy','f',
   el.replaceChildren(...(btns?[]:[n('div','rc-dot')]),n('p','',msg),...(sub?[n('small','',sub)]:[]));
   if(btns){const b=n('div','btns');btns.forEach(([t,f])=>{const x=n('button','opt',t);x.type='button';x.addEventListener('click',f,{once:true});b.append(x)});el.append(b)}
   void el.offsetWidth;el.classList.add('on')}
+ /* the picture is lost: drawing stops by itself (three skips every frame while the context is gone), a quiet card covers it, and when the
+   browser hands the GPU back, everything is drawn again in place — the scene, the scroll and the song simply carry on. Only if it does not
+   come back within 4 s, if redrawing fails, or if it is lost again within 20 s of a recovery, does the page reopen at her scene (as before). */
+ let back=-1e9,quiet=false;
+ /* after a recovery, objects made before the loss still get disposed later; deleting them on the new picture is harmless but Safari logs it,
+    so from then on only objects that belong to the current picture are deleted (the old ones are already gone with the old picture) */
+ function quietOld(){if(quiet)return;quiet=true;const g=R.getContext();
+  [['deleteBuffer','isBuffer'],['deleteTexture','isTexture'],['deleteFramebuffer','isFramebuffer'],['deleteRenderbuffer','isRenderbuffer'],['deleteProgram','isProgram'],['deleteShader','isShader'],['deleteVertexArray','isVertexArray']]
+   .forEach(([d,is])=>{if(typeof g[d]!=='function'||typeof g[is]!=='function')return;const del=g[d].bind(g),ok=g[is].bind(g);g[d]=o=>{if(o&&ok(o))del(o)}})}
  R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(gone)return;save(0);gone=true;card('Just a moment…','picking up where you were');
-  let go=()=>{go=()=>{};location.reload()};R.domElement.addEventListener('webglcontextrestored',()=>setTimeout(()=>go(),250),{once:true});setTimeout(()=>go(),2500)},false);
+  let fin=false;const reload=()=>{if(fin)return;fin=true;save(0);location.reload()};
+  if(performance.now()-back<20000){setTimeout(reload,900);return}
+  R.domElement.addEventListener('webglcontextrestored',()=>setTimeout(()=>{if(fin)return;
+   try{quietOld();GLR.forEach(f=>f());R.setRenderTarget(null);fin=true;gone=false;back=performance.now();put(0);if(el)el.classList.remove('on')}catch(err){console.error(err);reload()}},120),{once:true});
+  setTimeout(reload,4000)},false);
  return{resume:boot,safe:a>=2,
   at(c){if(c!==ch){ch=c;p=0;a=0;put(0)}},   /* a scene begins: she has moved on, so its attempts start again */
   choose(){const nx=ORDER[ORDER.indexOf(ch)+1];
@@ -662,9 +734,11 @@ const FX=(()=>{const cv=document.createElement('canvas');cv.id='fx2';cv.setAttri
 /* ===== the soundtrack: one <audio> for the whole page, made here once and never again, so scenes can come and go under it =====
    Browsers let sound start only from a tap or a key, so it begins with her first one (on the PIN keypad); fades go through a Web Audio gain
    (an iPhone ignores <audio>.volume). Its place is kept in this tab, so if the page has to reopen it carries on from the same moment. */
-const MUSIC=(()=>{const K='sk-music',VOL=.8,a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.src='music/apocalypse.mp3';
- let C=null,G=null,want=true,started=false,muted=false,vol=VOL,ok=true,pz=0,saved=null;
+const MUSIC=(()=>{const K='sk-music',VOL=.8,a=new Audio();a.preload='metadata';   /* only the song's length and format at first: the music itself streams once it plays, so nothing heavy downloads before she is ready */
+ a.setAttribute('playsinline','');a.src='music/apocalypse.mp3';
+ let C=null,G=null,want=true,started=false,starting=false,muted=false,vol=VOL,ok=true,pz=0,saved=null;
  try{saved=JSON.parse(sessionStorage.getItem(K)||'null')}catch(e){}
+ if(saved&&saved.m===true){muted=true;a.muted=true}   /* she muted it: a reload keeps it quiet */
  a.addEventListener('loadedmetadata',()=>{if(saved&&saved.t>0&&!started)try{a.currentTime=Math.min(saved.t,a.duration-1)}catch(e){}},{once:true});
  const box=document.createElement('div');box.id='mus';box.hidden=true;box.setAttribute('role','group');box.setAttribute('aria-label','Music');
  box.innerHTML='<button class="pp" type="button"><svg viewBox="0 0 18 18" aria-hidden="true"><g class="bars" fill="currentColor"><rect x="2" y="3" width="2" height="12" rx="1"/><rect x="6.3" y="3" width="2" height="12" rx="1"/><rect x="10.6" y="3" width="2" height="12" rx="1"/><rect x="14.9" y="3" width="2" height="12" rx="1"/></g><path class="play" d="M5 3.2v11.6c0 .5.5.8.9.5l8.6-5.8c.4-.3.4-.8 0-1L5.9 2.7C5.5 2.4 5 2.7 5 3.2z" fill="currentColor"/></svg></button>'+
@@ -675,31 +749,37 @@ const MUSIC=(()=>{const K='sk-music',VOL=.8,a=new Audio();a.preload='auto';a.set
  function graph(){if(C||G===false)return;try{const A=window.AudioContext||window.webkitAudioContext;C=new A();G=C.createGain();G.gain.value=0;C.createMediaElementSource(a).connect(G);G.connect(C.destination)}catch(e){C=null;G=false}}
  function level(v,sec){if(G){const t=C.currentTime,g=G.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+Math.max(.02,sec))}
   else{const v0=a.volume,t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/(sec*1000||1));a.volume=v0+(v-v0)*k;if(k<1)requestAnimationFrame(f)})()}}
- function ui(){box.classList.toggle('on',started&&!a.paused&&want);box.classList.toggle('mut',muted);box.classList.toggle('wait',want&&(!started||a.paused));
-  pp.setAttribute('aria-label',want&&started&&!a.paused?'Pause music':'Play music');mu.setAttribute('aria-label',muted?'Unmute music':'Mute music')}
+ function ui(){box.hidden=!(ok&&started);box.classList.toggle('on',started&&!a.paused&&want);box.classList.toggle('mut',muted);box.classList.toggle('wait',want&&(!started||a.paused));
+  pp.setAttribute('aria-label',want&&started&&!a.paused?'Pause music':'Play music');mu.setAttribute('aria-label',muted?'Unmute music':'Mute music');mu.setAttribute('aria-pressed',String(muted))}
  function play(){if(!ok)return;clearTimeout(pz);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}   /* an iPhone's silent switch would otherwise mute Web Audio */
-  graph();if(C&&C.state!=='running')C.resume().catch(()=>{});const first=!started;if(first&&G)G.gain.value=0;else if(first)a.volume=0;
-  a.play().then(()=>{started=true;level(tg(),first?4.5:1.6);ui()}).catch(()=>ui())}
+  graph();if(C&&C.state!=='running')C.resume().catch(()=>{});if(starting)return;   /* one tap fires pointerup, touchend and click: only the first of them starts the song */
+  const first=!started;if(first&&G)G.gain.value=0;else if(first)a.volume=0;starting=true;
+  a.play().then(()=>{starting=false;started=true;level(tg(),first?4.5:1.6);ui()}).catch(()=>{starting=false;ui()})}
  function pause(){clearTimeout(pz);level(0,1.4);pz=setTimeout(()=>{if(!want)a.pause();ui()},1450)}
  /* the first tap or key anywhere (but on this control) starts it; any later one wakes it if the phone suspended it */
  const wake=e=>{if(e.target&&e.target.closest&&e.target.closest('#mus'))return;if(!want||!ok)return;if(!started||a.paused)play();else if(C&&C.state!=='running')C.resume().catch(()=>{})};
  ['pointerup','touchend','click','keydown'].forEach(n=>addEventListener(n,wake,{capture:true,passive:true}));
  pp.addEventListener('click',()=>{want=!(want&&started&&!a.paused);if(want)play();else pause();ui()});
- mu.addEventListener('click',()=>{muted=!muted;if(want&&!started)play();else level(tg(),.6);ui()});
+ mu.addEventListener('click',()=>{muted=!muted;if(muted){level(0,.5);setTimeout(()=>{if(muted)a.muted=true},520)}else{a.muted=false;if(want&&(!started||a.paused))play();else level(tg(),.8)}ui()});   /* a.muted as well: an iPhone ignores the volume of a plain audio element */
  vr.addEventListener('input',()=>{vol=+vr.value;if(vol>0&&muted)muted=false;level(tg(),.15);ui()});
  /* the song has its own ending; after a breath it begins again, faded in, for as long as the experience goes on */
  a.addEventListener('ended',()=>{if(!want)return;if(G)G.gain.value=0;else a.volume=0;setTimeout(()=>{if(!want)return;a.currentTime=0;a.play().then(()=>level(tg(),3)).catch(()=>ui())},1800)});
  a.addEventListener('pause',ui);a.addEventListener('play',ui);
- a.addEventListener('error',()=>{ok=false;box.hidden=true});   /* no file, no control: the experience goes on silently */
+ a.addEventListener('error',()=>{ok=false;box.hidden=true});document.body.append(box);   /* one small mute button, top left, quiet until touched */   /* no file, no control: the experience goes on silently */
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&want&&started){if(C&&C.state!=='running')C.resume().catch(()=>{});if(a.paused)a.play().catch(()=>ui())}});
  setInterval(()=>{try{sessionStorage.setItem(K,JSON.stringify({t:+a.currentTime.toFixed(1),on:want,m:muted,v:vol}))}catch(e){}},1000);
  ui();   /* no control on screen: the song simply plays */
  /* the moment the page opens: a browser that allows sound without a tap plays it now (faded in); one that doesn't waits for her first touch */
- try{a.volume=0;a.play().then(()=>{if(started)return;started=true;level(tg(),4.5);ui()}).catch(()=>{a.volume=1})}catch(e){}
+ try{starting=true;a.volume=0;a.play().then(()=>{starting=false;if(started)return;started=true;level(tg(),4.5);ui()}).catch(()=>{starting=false;a.volume=1})}catch(e){starting=false}
  return{get el(){return a},get playing(){return started&&!a.paused},get ctx(){return C},get gain(){return G?G.gain.value:a.volume}}})();
+{const wh=document.getElementById('white');let off=0;   /* #white.hold while the white is fully up; the light fades out with the white itself */
+ new MutationObserver(()=>{const v=parseFloat(wh.style.opacity)||0;document.documentElement.classList.toggle('wup',v>=.5);if(v>=.99){clearTimeout(off);wh.classList.add('hold')}else if(v<=.01){clearTimeout(off);off=setTimeout(()=>wh.classList.remove('hold'),2800)}})
+  .observe(wh,{attributes:true,attributeFilter:['style']})}
 const GUIDE=(()=>{const el=document.createElement('div'),gl=document.createElement('i'),tx=document.createElement('span');el.id='guide';el.setAttribute('aria-hidden','true');el.append(gl,tx);document.body.append(el);
- let cur=null,shown='',sw=0;
- function apply(w){el.className=[w.kind,w.dark?'dk':'',w.top?'top':''].join(' ');el.style.right=w.cx?Math.max(0,innerWidth-2*w.cx)+'px':'';tx.textContent=w.text;void el.offsetWidth;el.classList.add('on');shown=w.sig}
+ /* the same hint, told once to a screen reader (the drawn line itself stays hidden from it, being decoration) */
+ const sr=document.createElement('p');sr.className='sr';sr.setAttribute('aria-live','polite');document.body.append(sr);
+ let cur=null,shown='',sw=0,told='';
+ function apply(w){if(told!==w.text){told=w.text;sr.textContent=w.text}el.className=[w.kind,w.dark?'dk':'',w.top?'top':''].join(' ');el.style.right=w.cx?Math.max(0,innerWidth-2*w.cx)+'px':'';tx.textContent=w.text;void el.offsetWidth;el.classList.add('on');shown=w.sig}
  function say(key,text,kind,o){o=o||{};const w={key,text,kind:kind||'',dark:!!o.dark,top:!!o.top,cx:Math.round(o.cx||0)};w.sig=[key,text,w.kind,w.dark,w.top,w.cx].join('|');   /* cx: centre the line at this x (beside a panel), instead of mid-screen */cur=w;
   if(shown===w.sig&&el.classList.contains('on'))return;clearTimeout(sw);
   if(shown&&el.classList.contains('on')){el.classList.remove('on');shown='';sw=setTimeout(()=>{if(cur===w)apply(w)},450)}else apply(w)}
@@ -1675,7 +1755,7 @@ void main(){vec2 q=vU-.5;vec3 c;
   /* ---- the sky: the Milky Way and nebulae baked once into a cube; stars per pixel on top ---- */
   {const cs=QD===2?512:256,crt=K(new THREE.WebGLCubeRenderTarget(cs,{format:THREE.RGBAFormat,type:HT||THREE.UnsignedByteType,generateMipmaps:false,minFilter:THREE.LinearFilter}));
    const bs=new THREE.Scene(),bm=K(new THREE.ShaderMaterial({vertexShader:NEB_V,fragmentShader:NEB_F,side:THREE.BackSide,depthWrite:false,depthTest:false})),bg=K(new THREE.BoxGeometry(10,10,10));
-   bs.add(new THREE.Mesh(bg,bm));const cc=new THREE.CubeCamera(.1,100,crt);cc.update(R,bs);w.cube=crt;
+   bs.add(new THREE.Mesh(bg,bm));const cc=new THREE.CubeCamera(.1,100,crt);cc.update(R,bs);rebake(crt,()=>cc.update(R,bs));w.cube=crt;
    w.SKU={tNeb:{value:crt.texture},uT:FU.uT,uPx:{value:.001},uK:{value:1}};
    const sky=new THREE.Mesh(K(new THREE.SphereGeometry(2400,32,16)),K(new THREE.ShaderMaterial({uniforms:w.SKU,vertexShader:SKY_V,fragmentShader:SKY_F,side:THREE.BackSide,depthWrite:false,depthTest:false})));
    sky.renderOrder=-10;sky.frustumCulled=false;sky.rotation.set(.35,2.3,0);sc.add(sky);w.sky=sky}
@@ -1703,7 +1783,7 @@ void main(){vec2 q=vU-.5;vec3 c;
 
   /* ---- clouds of gas: some along the light's path (the camera flies through them), the far violet and blue, gold dust by the flower ---- */
   {const ps=QD===2?256:192,rt=K(new THREE.WebGLRenderTarget(ps*2,ps*2,{type:THREE.UnsignedByteType})),qs=new THREE.Scene(),qm=K(new THREE.ShaderMaterial({vertexShader:FSQ_V,fragmentShader:PUFF_F,depthTest:false,depthWrite:false}));
-   const qg=K(new THREE.PlaneGeometry(2,2));const qq=new THREE.Mesh(qg,qm);qq.frustumCulled=false;qs.add(qq);const prev=R.getRenderTarget();R.setRenderTarget(rt);R.render(qs,w.cam);R.setRenderTarget(prev);
+   const qg=K(new THREE.PlaneGeometry(2,2));const qq=new THREE.Mesh(qg,qm);qq.frustumCulled=false;qs.add(qq);const prev=R.getRenderTarget();R.setRenderTarget(rt);R.render(qs,w.cam);R.setRenderTarget(prev);rebake(rt,()=>{R.setRenderTarget(rt);R.render(qs,w.cam)});
    const list=[];const add=(x,y,z,s,c,a)=>list.push([x,y,z,s,c,a]);
    for(let i=0;i<4;i++){const a=Math.random()*TAU,r=5+Math.random()*7;add(Math.cos(a)*r,(Math.random()-.5)*6,-4-Math.random()*9,6+Math.random()*7,[1,.7,.36],.018+Math.random()*.02)}
    const npath=[8,12,18][QD];for(let i=0;i<npath;i++){const h=HP[1+((i/npath*NH)|0)],o=V3(gauss(),gauss()*.6,gauss()).multiplyScalar(26);const c=[[.55,.36,.95],[.3,.5,.95],[.95,.5,.55],[.9,.62,.4]][i%4];
@@ -1742,7 +1822,7 @@ void main(){vec2 q=vU-.5;vec3 c;
   /* reflections: a small sky of warm light and violet dark, prefiltered once */
   {const es=new THREE.Scene(),eg=K(new THREE.SphereGeometry(10,32,16)),em=K(new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:NEB_V,
     fragmentShader:'varying vec3 vD;void main(){vec3 d=normalize(vD);float k=max(dot(d,normalize(vec3(12.,9.,7.))),0.),r=max(dot(d,normalize(vec3(-.55,.45,-.7))),0.);vec3 c=mix(vec3(.012,.012,.03),vec3(.05,.045,.09),d.y*.5+.5)+vec3(1.,.8,.5)*pow(k,12.)*3.+vec3(1.,.6,.25)*pow(r,8.)*1.4;gl_FragColor=linearToOutputTexel(vec4(c,1.));}'}));
-   es.add(new THREE.Mesh(eg,em));const pm=new THREE.PMREMGenerator(R);w.env=K(pm.fromScene(es,.02));pm.dispose()}
+   es.add(new THREE.Mesh(eg,em));const pm=new THREE.PMREMGenerator(R);w.env=K(pm.fromScene(es,.02));pm.dispose();rebake(w.env,()=>pmInto(w.env,es,.02))}
 
   /* ---- tumbling rocks along the first stretch of the journey (foreground, so the travel has real depth) ---- */
   {const n=NAST,g=K(rockGeo(1.7)),A=new Float32Array(n*4);g.setAttribute('aSpin',new THREE.InstancedBufferAttribute(A,4));
@@ -2467,7 +2547,7 @@ const GP=(()=>{
      What is in the world (city, trees, tyre marks, fireworks) is the same everywhere, and adapt() steps the effects down while frames run long */
 
  /* typography and the few controls, injected once (Titillium Web: an open-source broadcast-style face) */
- {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&display=swap';document.head.append(l);
+ {   /* Titillium Web is declared with the other self-hosted faces at the top of the page */
   const st=document.createElement('style');st.textContent=`
 #gp{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden;-webkit-user-select:none;user-select:none;font-family:'Titillium Web',Inter,system-ui,sans-serif;color:#f6f2ea}
 #gp .gx{position:absolute;left:0;right:0;text-align:center;padding:0 7vw;visibility:hidden;will-change:opacity,transform}
@@ -3088,7 +3168,8 @@ const GP=(()=>{
   [[0,5,-36],[0,5,36]].forEach(p=>{const m=new THREE.Mesh(wg,wm);m.position.set(...p);s.add(m)});
   const warm=new THREE.MeshBasicMaterial({color:new THREE.Color(3,1.6,.7)}),wg2=new THREE.BoxGeometry(40,2.2,.5);dd.push(warm,wg2);const m2=new THREE.Mesh(wg2,warm);m2.position.set(30,3,0);m2.rotation.y=Math.PI/2;s.add(m2);
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshBasicMaterial({color:0x07070a}));fl.rotation.x=-Math.PI/2;fl.position.y=-1.5;s.add(fl);dd.push(fl.geometry,fl.material);
-  const tm=R.toneMapping;R.toneMapping=THREE.NoToneMapping;const pm=new THREE.PMREMGenerator(R),rt=pm.fromScene(s,.035,.1,200);pm.dispose();R.toneMapping=tm;dd.forEach(x=>x.dispose());return rt}
+  const tm=R.toneMapping;R.toneMapping=THREE.NoToneMapping;const pm=new THREE.PMREMGenerator(R),rt=pm.fromScene(s,.035,.1,200);pm.dispose();R.toneMapping=tm;dd.forEach(x=>x.dispose());
+  rebake(rt,()=>{const t=R.toneMapping;R.toneMapping=THREE.NoToneMapping;try{pmInto(rt,s,.035,.1,200)}finally{R.toneMapping=t}});return rt}
 
  /* ---------- post-processing ---------- */
  const FSQ='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -3463,7 +3544,7 @@ const GP=(()=>{
   if(kF>0&&F.built&&F.scene){if(!handK)prepFinale();F.U.uT.value+=dt;F.U.uBg.value=0;gains(kF);R.autoClear=false;R.setRenderTarget(null);bgq.visible=false;R.render(F.scene,F.cam);bgq.visible=true;handK=kF}
   else if(handK){gains(1);handK=0}
   R.autoClear=true;
-  if(dts&&dts.length>110)adapt()}
+  if(dts&&dts.length>(innerWidth*innerHeight*(window.devicePixelRatio||1)**2>4.2e6?64:110))adapt()}
  /* the bouquet scene is drawn by its own code from the next frame on; here it is only shown, faded in, on top */
  let bgq=null,G0=null;
  function prepFinale(){flay();F.grp.position.set(F.pos0.x,F.pos0.y,0);F.grp.scale.setScalar(F.base);F.grp.rotation.set(0,0,0);F.U.uS.value=F.base;F.U.uAsm.value=0;F.U.uAmb.value=0;F.U.uBloom.value=-1;
@@ -3471,13 +3552,20 @@ const GP=(()=>{
  function gains(k){if(G0)G0.forEach(([m,v])=>m.uniforms.uGain.value=v*k)}
  function adapt(){if(window.__dbg&&__dbg.noAdapt){dts=[];return}   /* test shortcut only: screenshots stall frames, so a screenshot run holds the quality steady */
  const s=dts.slice(30).sort((a,b)=>a-b),med=s[s.length>>1],p80=s[Math.floor(s.length*.8)];dts=[];
-  if((med>1/56||p80>1/48)&&qStep<4){qStep++;
-   if(qStep===1)R.setPixelRatio(Math.max(1,R.getPixelRatio()*.85));
-   else if(qStep===2){R.setPixelRatio(Math.max(.85,R.getPixelRatio()*.85));W.sun.shadow.mapSize.set(1024,1024);if(W.sun.shadow.map){W.sun.shadow.map.dispose();W.sun.shadow.map=null}}
-   else if(qStep===3){R.setPixelRatio(Math.max(.75,R.getPixelRatio()*.88));P.dofOK=false}
+  if(med>1/56||p80>1/48){
+   /* a very large screen (4K and up): resolution is the lever, first and only, while the effects all stay. The step is sized from the
+      frame time itself (cost grows with pixel count), down to a floor of about 2.4 million drawn pixels, so 60 fps is found in a step or two */
+   const px=innerWidth*innerHeight,pr=R.getPixelRatio();
+   if(px*(window.devicePixelRatio||1)**2>4.2e6){const fl=Math.max(.5,Math.sqrt(2.4e6/px)),x=Math.max(med,p80*.75);if(pr>fl+.01){R.setPixelRatio(Math.max(fl,pr*Math.min(.92,Math.max(.7,Math.sqrt((1/64)/Math.max(x,1/64))))));layout();return}}}
+  if((med>1/56||p80>1/48)&&qStep<4){qStep++;const pr=R.getPixelRatio();   /* never raises the resolution a large screen has already lowered */
+   if(qStep===1)R.setPixelRatio(Math.min(pr,Math.max(1,pr*.85)));
+   else if(qStep===2){R.setPixelRatio(Math.min(pr,Math.max(.85,pr*.85)));W.sun.shadow.mapSize.set(1024,1024);if(W.sun.shadow.map){W.sun.shadow.map.dispose();W.sun.shadow.map=null}}
+   else if(qStep===3){R.setPixelRatio(Math.min(pr,Math.max(.75,pr*.88)));P.dofOK=false}
    else{W.sun.castShadow=false}
    layout()}}
- function layout(){if(!P)return;const w=innerWidth,h=innerHeight;R.setSize(w,h);const pr=R.getPixelRatio();P.size(Math.round(w*pr),Math.round(h*pr));cam.aspect=camP.aspect=w/h;cam.updateProjectionMatrix();camP.updateProjectionMatrix();if(handK)flay()}
+ function layout(){if(!P)return;const w=innerWidth,h=innerHeight,pr=R.getPixelRatio(),c=R.domElement;
+  if(c.width!==Math.floor(w*pr)||c.height!==Math.floor(h*pr)||c.style.width!==w+'px')R.setSize(w,h);   /* the same size again would only wipe and reallocate the picture (a visible hitch at the hand-over from the voyage) */
+ P.size(Math.round(w*pr),Math.round(h*pr));cam.aspect=camP.aspect=w/h;cam.updateProjectionMatrix();camP.updateProjectionMatrix();if(handK)flay()}
 
  /* ---------- input ---------- */
  function bind(){ac=new AbortController();const o={signal:ac.signal};
@@ -3603,7 +3691,7 @@ const VOY=(()=>{
  const ids=()=>[...new Set([PH.portal,PH.hallMain].concat(PH.hall||[],PH.triptych||[],PH.night||[],PH.bridge||[],PH.wishes||[],PH.ring||[]).filter(Boolean))];
  let pre=null,earthPre=null;
  function preload(){if(!pre)pre=ids().map(id=>Promise.race([loadImg(SRC(id)),new Promise(r=>setTimeout(()=>r(null),20000))]));
-  if(!earthPre){const m=lowEnd?'_m':'';earthPre=['earth/earth_day'+m+'.jpg','earth/earth_night'+m+'.jpg','earth/india_day.jpg','earth/india_night.jpg',MOON_C,MOON_B].map(s=>Promise.race([loadImg(s),new Promise(r=>setTimeout(()=>r(null),30000))]))}
+  if(!earthPre){const m=lowEnd||RCV.safe?'_m':'';   /* the 2048-wide Earth for an old GPU, or for a device that already lost the picture here once (it frees ~60 MB of graphics memory) */earthPre=['earth/earth_day'+m+'.jpg','earth/earth_night'+m+'.jpg','earth/india_day.jpg','earth/india_night.jpg',MOON_C,MOON_B].map(s=>Promise.race([loadImg(s),new Promise(r=>setTimeout(()=>r(null),30000))]))}
   return pre.concat(earthPre)}
 
  /* ---------- GLSL ---------- */
@@ -3901,11 +3989,11 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c=(c+b*uBloom)*uE
   const sm=(fs,u,o={})=>keep(new THREE.ShaderMaterial(Object.assign({uniforms:u,vertexShader:FSQ_V,fragmentShader:fs,depthTest:false,depthWrite:false},o)));
   /* bakes: the planet's clouds, the Milky Way cube, the nebula puffs */
   {const cw=lowEnd?2048:4096;const rt=keep(new THREE.WebGLRenderTarget(cw,cw/2,{minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:true,wrapS:THREE.RepeatWrapping,depthBuffer:false}));
-   rt.texture.anisotropy=4;pass(sm(CLOUD_F,{uIn:{value:ecef(LATI,LONI)}}),rt);w.cloud=rt}
+   rt.texture.anisotropy=4;const m=sm(CLOUD_F,{uIn:{value:ecef(LATI,LONI)}});pass(m,rt);rebake(rt,()=>pass(m,rt));w.cloud=rt}
   {const n=lowEnd?512:1024;const rt=keep(new THREE.WebGLCubeRenderTarget(n,{format:THREE.RGBAFormat,type:HT,generateMipmaps:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}));
    const cc=new THREE.CubeCamera(1,100,rt),bs=new THREE.Scene();const sp=new THREE.Mesh(keep(new THREE.SphereGeometry(50,64,32)),keep(new THREE.ShaderMaterial({vertexShader:NEB_V,fragmentShader:NEB_F,side:THREE.BackSide,depthWrite:false})));
-   bs.add(sp);cc.update(R,bs);w.neb=rt}
-  {const n=lowEnd?512:1024;const rt=keep(new THREE.WebGLRenderTarget(n,n,{minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:true,depthBuffer:false}));pass(sm(PUFF_F,{}),rt);w.puff=rt}
+   bs.add(sp);cc.update(R,bs);rebake(rt,()=>cc.update(R,bs));w.neb=rt}
+  {const n=lowEnd?512:1024;const rt=keep(new THREE.WebGLRenderTarget(n,n,{minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:true,depthBuffer:false}));const m=sm(PUFF_F,{});pass(m,rt);rebake(rt,()=>pass(m,rt));w.puff=rt}
   R.setRenderTarget(null);
 
   /* ===== the far world (kilometres; Earth at the origin) ===== */
