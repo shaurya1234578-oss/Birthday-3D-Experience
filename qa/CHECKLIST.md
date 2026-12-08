@@ -191,6 +191,35 @@ An old phone short of memory, or a browser taking the GPU back while the page wa
 - Full journeys from the opening to the end of the closing chapter, with NO tapped four times first: WebKit at iPhone size, and Chromium at 1440×900. Both had 0 errors.
 - The closing chapter on the old-GPU spoof: median frame 16.7 ms, 95th percentile 17.2 ms.
 
+## Fourth pass: the Grand Prix on every screen
+
+The race was captured at the same 12 scroll moments on seven setups: desktop 1920×1080, 2560×1440 and 3840×2160; iPhone 16 Plus (430×932 at 3×); Android phones at 390 and 430 wide; and the old-GPU spoof (Adreno 506, 360×640). The comparison sheets were reviewed shot by shot. All setups use the same world, lighting, city and effects. What was wrong, and what changed:
+
+| Found | Where | Fix |
+|---|---|---|
+| The distant towers hovered over a flat band of mist: their bases took much less fog than the ground at the same distance | Aerial opening and wide finish, every device (clearest at 4K) | Bases now take the ground's own mist, which thins with height. The city floor gains about 40,000 lamps on a street grid with dark districts, 16 lit avenues and a ring road, with slow head- and tail-light traffic. All lamps are one draw call, sized by screen pixels the same way on every device |
+| Upright phones lost her car in the start-lights shot (it sits at the right edge of a wide frame) | u ≈ 12–15 | Upright phones see the shot from just behind her car, lights stacked above, focus on the car. The launch then joins the wide-screen path before the gantry |
+| Upright phones cut the leading or trailing car during the side-by-side pass | u ≈ 22–24.5 | Upright phones aim at the middle of the two cars, and move ahead of them while they are apart, so the angle shortens the gap. Both whole cars stay in frame. Desktop framing is unchanged |
+| The old-GPU path drew the race at 1× (360×640 on that phone) with lighter geometry and effects | Redmi Note 4 class | The race now gives it the same effects tier and geometry, starting at 1.5× (540×960). The frame-time governor steps down from there. The lighter tier now applies only after the scene has had to reopen twice (`RCV.safe`) |
+| "Happy B / Cham" looked clipped on phones | u ≈ 37.8 | Not a bug: the headline was mid-reveal. At u 38.4–40.4 it reads "Happy Birthday, Champion!" in full on every phone |
+
+The scene's text was not changed. No other scene was touched. The only change outside the race is a test-only `__dbg.noAdapt` switch, which exists only on this computer. It holds quality steady while screenshots are taken, because screenshots stall frames.
+
+**Race frame times with the governor live** (Chromium on this Mac's GPU, no screenshots, a 40-second scroll through the whole race):
+
+| Setup | Final canvas | Median | 95th percentile |
+|---|---|---|---|
+| Desktop 1920×1080 | 1920×1080 | 16.7 ms | 17.1 ms |
+| Desktop 2560×1440 | 2176×1224 (stepped to 0.85×) | 16.7 ms | 17.6 ms |
+| Desktop 3840×2160 | 2880×1620 (stepped to 0.75×) | 32.9 ms | 34.0 ms |
+| iPhone 16 Plus size | 1136×2463 (about 2.6×) | 16.7 ms | 17.2 ms |
+| Android 390 wide | 1137×2461 | 16.7 ms | 17.3 ms |
+| Old-GPU spoof 360×640 | 540×960 (1.5×) | 16.7 ms | 17.0 ms |
+
+- At 4K this Mac's GPU cannot hold 60 fps for the full effect chain. The governor brings it down to 0.75× (2880×1620) and about 30 fps. A 4K screen is therefore not rendered at native 4K on this machine.
+- The phone rows use this Mac's GPU with a phone's screen size. They do not measure a phone's GPU.
+- The old-GPU row only spoofs the GPU name. A real Adreno 506 is far slower, and there the governor will step down further.
+
 ## Layout: guide line versus text and buttons
 
 The guide line shows how to move on, for example "Scroll to explore" or "Tap each sunflower". The test probed where it stands (bottom or top) at every step of every scene, including where it would appear if she paused. It then checked that against every visible line of text and every visible button.
@@ -240,6 +269,8 @@ These frame times come from Chromium on this Mac's GPU. An iPhone's GPU will dif
    - The phone shouldn't get hot over the roughly two-minute run.
    - The SOUND button works.
    - The text never sits under the CAM and SOUND buttons.
+   - In the start-lights shot, her whole car sits below the lights; in the side-by-side pass, both cars are whole.
+   - The distant city stands in mist with lit streets below it, not hovering.
 6. **Bouquet.** Each sunflower wakes with one tap, and the letter scrolls with a finger.
 7. **Little sunflower.** Tapping it starts the closing chapter, which swipes smoothly to the constellation.
 8. **Rotation.** Turn the phone sideways once in the letter and once in the race: nothing should overlap.

@@ -1997,7 +1997,8 @@ void main(){vec2 q=vU-.5;vec3 c;
   const lb=B[B.length-1],atEnd=U>=LEN-1.4&&lb&&lb.p>=1;endT=atEnd&&rp<0?endT+dt:0;
   {const on=endT>9&&!!HINT;if(on!==rpHint){rpHint=on;if(on)GUIDE.say('replay',HINT.textContent,'tap');else GUIDE.hush('replay')}}}
  function beginScroll(){dts=[];SCR.begin({len:LEN/SPD,update:v=>{U=v*SPD},hintAt:1.6,rail:[0,1],lead:0,dark:false})}
- function adapt(){const s=dts.slice(40).sort((a,b)=>a-b),med=s[s.length>>1],p80=s[Math.floor(s.length*.8)];dts=[];
+ function adapt(){if(window.__dbg&&__dbg.noAdapt){dts=[];return}   /* test shortcut only: screenshots stall frames, so a screenshot run holds the quality steady */
+ const s=dts.slice(40).sort((a,b)=>a-b),med=s[s.length>>1],p80=s[Math.floor(s.length*.8)];dts=[];
   if((med>1/52||p80>1/42)&&qStep<4){qStep++;const w=W;
    if(qStep===1)R.setPixelRatio(Math.max(1,R.getPixelRatio()*.85));
    else if(qStep===2){w.sw.geometry.setDrawRange(0,Math.round(w.swN*.6));R.setPixelRatio(Math.max(.9,R.getPixelRatio()*.88))}
@@ -2332,8 +2333,8 @@ const GP=(()=>{
  const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
  let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
- const Q=lowEnd?0:1;   /* effects tier: 1 on every capable device, phones included; 0 only on an old GPU. What is in the world (city, trees,
-     tyre marks, fireworks) is the same everywhere: a phone sees the same circuit as a computer */
+ const Q=RCV.safe?0:1;   /* effects tier: 1 on every device, phones and old GPUs included; 0 only after this scene has had to reopen twice (RCV.safe).
+     What is in the world (city, trees, tyre marks, fireworks) is the same everywhere, and adapt() steps the effects down while frames run long */
 
  /* typography and the few controls, injected once (Titillium Web: an open-source broadcast-style face) */
  {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&display=swap';document.head.append(l);
@@ -2900,14 +2901,29 @@ const GP=(()=>{
    const m=keep(new THREE.ShaderMaterial({uniforms:{uFogC:U.uFogC,uFogD:U.uFogD,uOn:U.uOn},
     vertexShader:'varying vec3 vW,vN;varying float vVD;void main(){vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(instanceMatrix)*normal);vec4 mv=viewMatrix*w;vVD=-mv.z;gl_Position=projectionMatrix*mv;}',
     extensions:{derivatives:true},
-    fragmentShader:FOGGLSL+HZGLSL+'uniform float uOn;varying vec3 vW,vN;varying float vVD;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 q=(abs(vN.x)>.5?vW.zy:vW.xy)/vec2(3.,3.4);vec2 id=floor(q),f=fract(q);float b=floor(vW.x*.012)+floor(vW.z*.012)*17.,fl=h(vec2(id.y,b));float on=max(step(.88,h(id+b)),step(.93,fl)*step(.4,h(id*1.3+b)));float win=step(.14,f.x)*step(f.x,.86)*step(.28,f.y)*step(f.y,.82);vec3 wc=mix(vec3(1.,.72,.42),vec3(.7,.8,1.),step(.62,h(vec2(b,id.y*.37))));float sd=step(.5,1.-abs(vN.y));vec3 c=vec3(.009,.01,.013)+wc*(.18+.3*h(id+3.))*win*on*sd;float fw=max(fwidth(q.x),fwidth(q.y));c=mix(c,vec3(.009,.01,.013)+vec3(.9,.74,.55)*.02*sd,smoothstep(.35,.9,fw));c+=vec3(.05,.03,.017)*exp(-vW.y*.03)*sd;float hk=smoothstep(1300.,4300.,vVD);vec3 hc=mix(vec3(.03,.032,.05),hzCol(uOn),hk*exp(-vW.y*.018));gl_FragColor=vec4(mix(c,hc,(1.-exp(-vVD*.00055))*(.75+.25*exp(-vW.y*.03))),vVD);}'}));
+    fragmentShader:FOGGLSL+HZGLSL+'uniform float uOn;varying vec3 vW,vN;varying float vVD;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 q=(abs(vN.x)>.5?vW.zy:vW.xy)/vec2(3.,3.4);vec2 id=floor(q),f=fract(q);float b=floor(vW.x*.012)+floor(vW.z*.012)*17.,fl=h(vec2(id.y,b));float on=max(step(.88,h(id+b)),step(.93,fl)*step(.4,h(id*1.3+b)));float win=step(.14,f.x)*step(f.x,.86)*step(.28,f.y)*step(f.y,.82);vec3 wc=mix(vec3(1.,.72,.42),vec3(.7,.8,1.),step(.62,h(vec2(b,id.y*.37))));float sd=step(.5,1.-abs(vN.y));vec3 c=vec3(.009,.01,.013)+wc*(.18+.3*h(id+3.))*win*on*sd;float fw=max(fwidth(q.x),fwidth(q.y));c=mix(c,vec3(.009,.01,.013)+vec3(.9,.74,.55)*.02*sd,smoothstep(.35,.9,fw));c+=vec3(.05,.03,.017)*exp(-vW.y*.03)*sd;float hk=smoothstep(1300.,4300.,vVD);vec3 hc=mix(vec3(.03,.032,.05),hzCol(uOn),hk*exp(-vW.y*.018));vec3 o=mix(c,hc,(1.-exp(-vVD*.00055))*(.75+.25*exp(-vW.y*.03)));float hg=smoothstep(1300.,4300.,length(vW.xz-cameraPosition.xz));hg=hg*hg*(3.-2.*hg);o=mix(o,mix(uFogC,hzCol(uOn),hg),(1.-exp(-uFogD*uFogD*vVD*vVD))*exp(-vW.y*.035));gl_FragColor=vec4(o,vVD);}'}));
    const im=new THREE.InstancedMesh(g,m,n),d=new THREE.Object3D();const tops=[];
    for(let i=0;i<n;i++){const a=rnd()*TAU,r=1300+Math.pow(rnd(),.7)*1500,h=25+Math.pow(rnd(),2.2)*230;d.position.set(Math.cos(a)*r,0,110+Math.sin(a)*r);d.rotation.set(0,rnd()*3,0);d.scale.set(30+rnd()*60,h,30+rnd()*60);d.updateMatrix();im.setMatrixAt(i,d.matrix);if(h>150)tops.push([d.position.x,h+3,d.position.z])}
    im.frustumCulled=false;add(im);
    const tg=keep(new THREE.BufferGeometry());tg.setAttribute('position',new THREE.Float32BufferAttribute(tops.flat(),3));
    const tm=keep(addB(new THREE.ShaderMaterial({uniforms:{tG:{value:glowT},uT:U.uT,uPx:{value:800}},vertexShader:'uniform float uT,uPx;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vA=step(.55,fract(uT*.6+position.x*.013));gl_Position=projectionMatrix*mv;gl_PointSize=clamp(14.*uPx/-mv.z,2.,9.);}',
     fragmentShader:'uniform sampler2D tG;varying float vA;void main(){gl_FragColor=vec4(vec3(2.5,.12,.08)*texture2D(tG,gl_PointCoord).r*vA,0.);}'})));
-   const tp=new THREE.Points(tg,tm);tp.frustumCulled=false;add(tp);var AVL=tm}
+   const tp=new THREE.Points(tg,tm);tp.frustumCulled=false;add(tp);var AVL=tm;
+   /* the city floor: street lamps on a slightly turned grid with some dark districts, lit avenues with slow traffic, a ring road round the park the circuit sits in */
+   const P=[],K=[],R0=1050,R1=3900,cz=110,ca=Math.cos(.35),sa=Math.sin(.35),hs=(i,j)=>{const v=Math.sin(i*127.1+j*311.7)*43758.5453;return v-Math.floor(v)};
+   const put=(x,z,k,dx,dz,g)=>{const r=Math.hypot(x,z-cz);if(r<R0||r>R1||(g&&rnd()>Math.pow(Math.min(1,(r-R0)/520),.8)))return;P.push(x,.7,z);K.push(k,rnd(),dx||0,dz||0)};
+   for(let a=-3910;a<=3910;a+=85)for(let b=-3910;b<=3910;b+=28){if(hs(Math.floor(a/340),Math.floor(b/340))<.17)continue;const k=rnd()<.72?0:1;
+    put(a*ca-b*sa,cz+a*sa+b*ca,k,0,0,1);put(b*ca-a*sa,cz+b*sa+a*ca,k,0,0,1)}
+   for(let i=0;i<16;i++){const t=(i+.5+(rnd()-.5)*.5)/16*TAU,dx=Math.cos(t),dz=Math.sin(t);
+    for(let r=R0+20;r<R1;r+=16){const x=dx*r,z=cz+dz*r;put(x-dz*10,z+dx*10,0);put(x+dz*10,z-dx*10,0)}
+    for(let r=R0+40;r<R1-130;r+=22+rnd()*34){const x=dx*r,z=cz+dz*r;put(x+dz*3,z-dx*3,3,dx,dz);put(x-dz*3,z+dx*3+0,2,-dx,-dz)}}
+   {const rr=1150;for(let a=0;a<TAU;a+=14/rr){const x=Math.cos(a)*rr,z=cz+Math.sin(a)*rr,tx=-Math.sin(a),tz=Math.cos(a);put(x*1.009,cz+(z-cz)*1.009,0);put(x*.991,cz+(z-cz)*.991,0);
+     if(rnd()<.45)put(x*1.003,cz+(z-cz)*1.003,3,tx,tz);if(rnd()<.45)put(x*.997,cz+(z-cz)*.997,2,-tx,-tz)}}
+   const sg=keep(new THREE.BufferGeometry());sg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));sg.setAttribute('aK',new THREE.Float32BufferAttribute(K,4));
+   const sm=keep(addB(new THREE.ShaderMaterial({uniforms:{tG:{value:glowT},uT:U.uT,uPx:{value:800},uFD:U.uFogD},
+    vertexShader:'uniform float uT,uPx,uFD;attribute vec4 aK;varying vec3 vC;varying float vA;void main(){vec3 p=position;float a=1.,k=aK.x;if(k>1.5){float f=fract(uT*.11+aK.y);p.xz+=aK.zw*f*120.;a=sin(3.1416*f);}vec4 mv=modelViewMatrix*vec4(p,1.);float d=max(-mv.z,1.);vC=k<.5?vec3(1.,.52,.18)*1.5:k<1.5?vec3(.82,.9,1.)*1.25:k<2.5?vec3(1.,.93,.8)*2.:vec3(1.,.07,.03)*1.8;float e=uFD*.8*d;vA=a*exp(-e*e)*(.7+.3*fract(aK.y*7.31));gl_Position=projectionMatrix*mv;gl_PointSize=clamp((k>1.5?2.6:3.4)*uPx/d,uPx*.0011,uPx*.0042);}',
+    fragmentShader:'uniform sampler2D tG;varying vec3 vC;varying float vA;void main(){gl_FragColor=vec4(vC*texture2D(tG,gl_PointCoord).r*vA,0.);}'})));
+   const sp=new THREE.Points(sg,sm);sp.frustumCulled=false;add(sp);var STL=sm}
   {const n=520,det=Q?1:0,tr=new THREE.CylinderGeometry(.028,.045,.46,6);tr.translate(0,.23,0);
    /* broadleaf crowns: a few lumpy, overlapping masses, smooth-shaded */
    const blob=(r,cx,cy,cz,sx,sy,sz,sd)=>{const g=new THREE.IcosahedronGeometry(1,det),p=g.attributes.position,nr=g.attributes.normal;
@@ -2929,7 +2945,7 @@ const GP=(()=>{
   const rim=new THREE.DirectionalLight(0xffd7b0,0);rim.position.set(120,30,-80);add(rim);
   SHM=keep(mixB(new THREE.MeshBasicMaterial({map:keep(ctex(64,64,(x)=>{const g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(.32,'rgba(0,0,0,.8)');g.addColorStop(.62,'rgba(0,0,0,.32)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64)},{lin:true,clamp:true})),color:0x000000,transparent:true,polygonOffset:true,polygonOffsetFactor:-2})));
 
-  return{sc,U,GU,disp,lights,LEDM,GL,bsC:BSC,bsT,hemi,sun,fill,rim,ROOFL,roofLM,GLOW,AVL,SKY,TRK,wallOff,runW,
+  return{sc,U,GU,disp,lights,LEDM,GL,bsC:BSC,bsT,hemi,sun,fill,rim,ROOFL,roofLM,GLOW,AVL,STL,SKY,TRK,wallOff,runW,
    dispose(){disp.forEach(x=>x&&x.dispose&&x.dispose());sc.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose()})}}}
  /* ---------- reflections: a small night environment (sky, a ring of floodlights, grandstand strips), pre-filtered ---------- */
  function makeEnv(){const s=new THREE.Scene(),dd=[];
@@ -2991,7 +3007,7 @@ const GP=(()=>{
    gl_FragColor=vec4(col,1.);}`;
  function makePost(){const X=n=>R.extensions.has(n),HT=(R.capabilities.isWebGL2?(X('EXT_color_buffer_float')||X('EXT_color_buffer_half_float')):(X('OES_texture_half_float')&&X('EXT_color_buffer_half_float')))?THREE.HalfFloatType:null;
   const hdr=!!HT,type=HT||THREE.UnsignedByteType,lin={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,type,depthBuffer:false};
-  const msaa=hdr&&R.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget&&!lowEnd;
+  const msaa=hdr&&R.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget&&Q;
   const rtM=msaa?new THREE.WebGLMultisampleRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,type}):new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,type});
   if(msaa)rtM.samples=4;
   const NL=Q?5:4,dn=[],up=[];for(let i=0;i<NL;i++){dn.push(new THREE.WebGLRenderTarget(4,4,lin));if(i<NL-1)up.push(new THREE.WebGLRenderTarget(4,4,lin))}
@@ -3004,7 +3020,7 @@ const GP=(()=>{
    uCar:{value:carV},uCarB:{value:carB},uHzP:{value:hzP},uHz:{value:0},uMB:{value:0},uDof:{value:0},uFocus:{value:10},uAp:{value:.5},uBloom:{value:.9},uExpo:{value:1},uVig:{value:.32},uT:{value:0},uFade:{value:0},uGrain:{value:.022},uSat:{value:.95},uTint:{value:new THREE.Color(1,1,1)}};
   const compM=mk(COMP_F(Q?10:6,Q?14:8),CU);
   const pass=(m,dst)=>{q.material=m;R.setRenderTarget(dst);R.render(qs,qc)};
-  const P={rtM,hdr,CU,dofOK:hdr&&Q&&!lowEnd,mbOK:hdr,
+  const P={rtM,hdr,CU,dofOK:hdr&&!!Q,mbOK:hdr,
    size(w,h){rtM.setSize(w,h);let W=w,H=h;dn.forEach((r,i)=>{W=Math.max(1,W>>1);H=Math.max(1,H>>1);r.setSize(W,H);if(i<NL-1)up[i].setSize(W,H)});
     const hw=Math.max(1,w>>1),hh=Math.max(1,h>>1);rH.setSize(hw,hh);rD1.setSize(hw,hh);rD2.setSize(hw,hh);CU.uRes.value.set(w,h)},
    run(){/* bloom: bright pass while halving, then add back up */
@@ -3057,6 +3073,7 @@ const GP=(()=>{
  /* ---------- the shots: each writes position p, target t, lens, focus; neighbours cross-fade (one continuous camera) ---------- */
  const SH0=new THREE.CatmullRomCurve3([V3(-660,250,430),V3(-500,178,270),V3(-350,112,118),V3(-225,58,32),V3(-140,22,2),V3(-100,7.5,-4),V3(-86,3.1,-6.2)]);
  const SH9=new THREE.CatmullRomCurve3([V3(74,2.3,4.6),V3(68,14,2),V3(40,56,-30),V3(-10,122,-110),V3(-60,205,-205)]);
+ const ptK=()=>ss(.8,.62,innerWidth/innerHeight);   /* 0 on a wide screen, 1 on a phone held upright */
  function shot(k,u,S,o){const H=S[1],Ld=S[0];o.mb=1;o.sh=0;o.ap=.35;o.fd=0;o.near=.25;o.hk=[12,3,4,5,7,6,13,8,10,11].includes(k)?1:0;   /* hk: her car is the subject of this shot */
   switch(k){
    /* 1. wide aerial establishing, then the long approach down to the grid */
@@ -3066,13 +3083,15 @@ const GP=(()=>{
    /* 3. her car, close: front tyre, wing and suspension, very shallow focus */
    case 12:{const a=s5(cl((u-10.4)/1.9));loc(H,lerp(3.3,2.55,a),lerp(.34,.42,a),lerp(-1.9,-1.45,a),o.p);loc(H,1.55,.32,-.62,o.t);o.fov=lerp(34,30,a);o.near=.05;o.fd=o.p.distanceTo(o.t);o.ap=1.1;o.sh=0;break}
    /* 4. the start lights */
-   case 2:{const a=s5(cl((u-12.1)/3.0));o.p.set(lerp(-21.8,-20.6,a),lerp(.5,.46,a),lerp(-6.9,-6.45,a));o.t.set(8,lerp(5.2,5.95,a),-.2);o.fov=lerp(44,40,a);o.fd=29;o.ap=.9;break}
+   case 2:{const a=s5(cl((u-12.1)/3.0)),pt=ptK();o.p.set(lerp(-21.8,-20.6,a),lerp(.5,.46,a),lerp(-6.9,-6.45,a));o.t.set(8,lerp(5.2,5.95,a),-.2);o.fov=lerp(44,40,a);o.fd=29;o.ap=.9;
+    /* a tall screen cannot hold the lights and her car side by side, so it stacks them: from just behind her car, the lights above it */
+    if(pt>0){o.p.lerp(tmp.set(lerp(-25.3,-24.8,a),lerp(1.15,1.05,a),lerp(-3.3,-3.2,a)),pt);o.t.y=lerp(o.t.y,lerp(3.3,3.8,a),pt);o.hk=pt;o.fd=lerp(29,8.5,pt);o.ap=lerp(.9,.6,pt)}break}
    /* 5. tracking the launch, then the helicopter into the first hairpin */
-   case 3:{const a=s5(cl((u-15.25)/2.1));o.p.set(lerp(-21.8,34,a),lerp(.5,9.5,a),lerp(-6.45,-12,a));loc(H,6,.4,0,tmp);loc(Ld,6,.4,0,tmp2);o.t.copy(tmp).lerp(tmp2,.5);o.t.y=lerp(1.5,.6,a);o.fov=lerp(40,30,a);o.mb=.7;break}
+   case 3:{const a=s5(cl((u-15.25)/2.1)),ps=ptK()*(1-ss(0,.4,a));o.p.set(lerp(-21.8,34,a)-3*ps,lerp(.5,9.5,a)+.55*ps,lerp(-6.45,-12,a)+3.25*ps);   /* a tall screen starts behind her car (as the start-lights shot left it) and joins the wide screen's path before the gantry */loc(H,6,.4,0,tmp);loc(Ld,6,.4,0,tmp2);o.t.copy(tmp).lerp(tmp2,.5);o.t.y=lerp(1.5,.6,a);o.fov=lerp(40,30,a);o.mb=.7;break}
    case 4:{const a=s5(cl((u-17.55)/2.8));o.p.set(lerp(452,470,a),lerp(50,58,a),lerp(-44,-18,a));loc(H,4,.3,0,o.t);o.fov=lerp(24,30,a);o.mb=.6;break}
    /* 6. side by side down the back straight */
-   case 5:{const T=RC.T,pk=Math.pow(.8/Math.min(.8,innerWidth/innerHeight),.6),q=T.pos(H.s+4,H.lat+13.5*pk,{});   /* a tall screen stands further off, so her whole car stays in the frame */
-    o.p.set(q.x,2.7,q.z);loc(H,-1,.45,0,tmp);loc(Ld,1,.45,0,tmp2);o.t.copy(tmp).lerp(tmp2,innerWidth<innerHeight?.15:.5);o.fov=34;o.sh=.25;break}
+   case 5:{const T=RC.T,pt=ptK(),pk=Math.pow(.8/Math.min(.8,innerWidth/innerHeight),.6),gs=Math.abs(H.s-Ld.s),q=T.pos(lerp(H.s,(H.s+Ld.s)/2,pt)+4+pt*3.4*Math.max(0,gs-1),H.lat+13.5*pk,{});   /* a tall screen stands further off; while the cars are apart it also moves ahead of them, so the angle shortens the gap and both whole cars stay in the frame */   /* a tall screen stands further off, so her whole car stays in the frame */
+    o.p.set(q.x,2.7,q.z);loc(H,lerp(-1,.35,pt),.45,0,tmp);loc(Ld,lerp(1,.35,pt),.45,0,tmp2);o.t.copy(tmp).lerp(tmp2,.5);o.fov=34;o.sh=.25;break}
    /* 7. trackside at the end of the straight: the pass, at full speed */
    case 7:{const P0=EV.TP;o.p.set(P0.x,.95,P0.z);loc(H,2.2,.55,0,o.t);const far=RC.T.pos(1590,0,{});if(H.s>1505)o.t.lerp(tmp.set(far.x,.55,far.z),ss(1505,1560,H.s));o.fov=38;o.mb=1;o.sh=.15;break}
    /* 8. chasing her into the turns */
@@ -3253,10 +3272,10 @@ const GP=(()=>{
  /* every line arrives with the scroll: phrase after phrase (or word after word), and leaves the same way, lifting and softening */
  function texts(){ui.items.forEach(it=>{const[a,b,c,d]=it.u,live=u>a-.05&&u<d+.05;if(!live){if(it.k!==0){it.k=0;it.el.style.visibility='hidden'}return}
    const out=ss(c,d,u),key=Math.round(u*400);if(key===it.key)return;it.key=key;it.k=1;const el=it.el;el.style.visibility='visible';
-   el.style.opacity=(1-out).toFixed(3);el.style.transform=`translate3d(0,${(-out*18).toFixed(1)}px,0)`;if(!lowEnd)el.style.filter=out>.01?`blur(${(out*5).toFixed(2)}px)`:'none';
+   el.style.opacity=(1-out).toFixed(3);el.style.transform=`translate3d(0,${(-out*18).toFixed(1)}px,0)`;if(Q)el.style.filter=out>.01?`blur(${(out*5).toFixed(2)}px)`:'none';
    const n=it.ws.length,span=it.r-a;
    it.ws.forEach((w,i)=>{const d0=n>1?span/n*1.7:span,s0=a+(span-d0)*(n>1?i/(n-1):0),k=ss(s0,s0+d0,u);if(Math.abs(k-(w._k??-1))<.003)return;w._k=k;
-    w.style.opacity=k.toFixed(3);w.style.transform=`translate3d(0,${((1-k)*.45).toFixed(3)}em,0)`;if(!lowEnd)w.style.filter=k<.99?`blur(${((1-k)*6).toFixed(2)}px)`:'none'});
+    w.style.opacity=k.toFixed(3);w.style.transform=`translate3d(0,${((1-k)*.45).toFixed(3)}em,0)`;if(Q)w.style.filter=k<.99?`blur(${((1-k)*6).toFixed(2)}px)`:'none'});
    if(it.gr)it.gr.style.transform=`scaleX(${s5(ss(a,it.r,u)).toFixed(3)})`;
    if(it.hb){const k=ss(a,it.r-.35,u);it.hb.style.clipPath=`inset(-30% ${((1-k)*100).toFixed(1)}% -30% 0)`;it.hb.style.backgroundPosition=`${(100-k*100).toFixed(1)}% 50%`;
     const e=ss(it.r-.5,it.r,u);it.emo.style.opacity=e.toFixed(3);it.emo.style.transform=`translate3d(${((1-e)*-1.2).toFixed(2)}em,0,0) scale(${(.6+.4*e).toFixed(3)})`;
@@ -3300,7 +3319,7 @@ const GP=(()=>{
   texts();screen();
   if(AUD.running)AUD.frame(S,Sp,cam.position,cam.matrixWorldInverse,true);AUD.master(1-ss(40.5,42.6,u));
   /* render: world into the HDR buffer, then blur, bloom, grade */
-  const pxk=R.getPixelRatio()*innerHeight/(2*Math.tan(cam.fov*Math.PI/360));W.GLOW.uniforms.uPx.value=pxk;W.AVL.uniforms.uPx.value=pxk;FW.m.uniforms.uPx.value=pxk;
+  const pxk=R.getPixelRatio()*innerHeight/(2*Math.tan(cam.fov*Math.PI/360));W.GLOW.uniforms.uPx.value=pxk;W.AVL.uniforms.uPx.value=pxk;W.STL.uniforms.uPx.value=pxk;FW.m.uniforms.uPx.value=pxk;
   R.setRenderTarget(P.rtM);R.clear();R.render(W.sc,cam);
   const CU=P.CU,th=Math.tan(cam.fov*Math.PI/360);CU.uTF.value.set(th*cam.aspect,th);CU.uCW.value.copy(cam.matrixWorld);CU.uPV.value.multiplyMatrices(camP.projectionMatrix,camP.matrixWorldInverse);
   CU.uMB.value=P.mbOK&&!RM?CR.mb*ss(TL.go,TL.go+.25,u):0;CU.uHz.value=RM||!P.hdr?0:1-ss(TL.line+1,TL.line+4,u);carBlur();
@@ -3320,7 +3339,8 @@ const GP=(()=>{
  function prepFinale(){flay();F.grp.position.set(F.pos0.x,F.pos0.y,0);F.grp.scale.setScalar(F.base);F.grp.rotation.set(0,0,0);F.U.uS.value=F.base;F.U.uAsm.value=0;F.U.uAmb.value=0;F.U.uBloom.value=-1;
   if(!G0){G0=[];F.scene.traverse(o=>{if(o.material&&o.material.uniforms){if(o.material.uniforms.uGain)G0.push([o.material,o.material.uniforms.uGain.value]);if(o.material.uniforms.uBg&&o.isMesh)bgq=o}})}if(!bgq)bgq={visible:true}}
  function gains(k){if(G0)G0.forEach(([m,v])=>m.uniforms.uGain.value=v*k)}
- function adapt(){const s=dts.slice(30).sort((a,b)=>a-b),med=s[s.length>>1],p80=s[Math.floor(s.length*.8)];dts=[];
+ function adapt(){if(window.__dbg&&__dbg.noAdapt){dts=[];return}   /* test shortcut only: screenshots stall frames, so a screenshot run holds the quality steady */
+ const s=dts.slice(30).sort((a,b)=>a-b),med=s[s.length>>1],p80=s[Math.floor(s.length*.8)];dts=[];
   if((med>1/56||p80>1/48)&&qStep<4){qStep++;
    if(qStep===1)R.setPixelRatio(Math.max(1,R.getPixelRatio()*.85));
    else if(qStep===2){R.setPixelRatio(Math.max(.85,R.getPixelRatio()*.85));W.sun.shadow.mapSize.set(1024,1024);if(W.sun.shadow.map){W.sun.shadow.map.dispose();W.sun.shadow.map=null}}
@@ -3375,7 +3395,7 @@ const GP=(()=>{
   saved={sh:R.shadowMap.enabled,st:R.shadowMap.type,tm:R.toneMapping,te:R.toneMappingExposure,dpr:R.getPixelRatio()};
   qStep=0;{/* quality tiers: the post chain (MSAA HDR, motion blur, depth of field) is fill-bound: every device gets the same rule: as close to
      its native sharpness as a budget of rendered pixels allows (DPRD), low-end GPUs 1x, and adapt() steps down further while the frame time misses 60 fps */
-    const cap=DPRD();if(R.getPixelRatio()!==cap)R.setPixelRatio(cap)}
+    const cap=lowEnd&&Q?Math.min(window.devicePixelRatio||1,1.5):DPRD();if(R.getPixelRatio()!==cap)R.setPixelRatio(cap)}   /* an old GPU starts the race at 1.5x, not 1x, and adapt() steps down from there */
   R.shadowMap.enabled=true;R.shadowMap.type=Q?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;R.shadowMap.autoUpdate=true;R.toneMapping=THREE.NoToneMapping;R.setClearColor(0x000000,1);
   seed=7;RC=makeRace();EV=events();ENV=makeEnv();TT('gp env',t0);await nextFrame();W=buildWorld(RC);TT('gp world',t0);await nextFrame();
   W.sc.traverse(o=>{if(o.material&&o.material.isMeshStandardMaterial&&!o.material.envMap){o.material.envMap=ENV.texture;o.material.envMapIntensity=o.material.envMapIntensity===1?.35:o.material.envMapIntensity;o.material.needsUpdate=true}});
@@ -4101,7 +4121,8 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c=(c+b*uBloom)*uE
   if(gpOn){gpOn=false;GP.show(false);root.style.display='';if(R.getPixelRatio()!==lastPR)layout();else R.setSize(innerWidth,innerHeight)}
   if(dts)dts.push(dt);update(dt);render();if(dts&&dts.length>120)adapt()}
  /* quality steps while the frame time misses 60 fps: the resolution comes down a little at a time */
- function adapt(){const s=dts.slice(30).sort((a,b)=>a-b),med=s[s.length>>1],p80=s[Math.floor(s.length*.8)];dts=[];
+ function adapt(){if(window.__dbg&&__dbg.noAdapt){dts=[];return}   /* test shortcut only: screenshots stall frames, so a screenshot run holds the quality steady */
+ const s=dts.slice(30).sort((a,b)=>a-b),med=s[s.length>>1],p80=s[Math.floor(s.length*.8)];dts=[];
   if((med>1/56||p80>1/46)&&qStep<3){qStep++;R.setPixelRatio(Math.max(qStep<3?.85:.75,R.getPixelRatio()*(qStep<3?.85:.88)));layout()}else if(qStep>=3)dts=null}
 
  /* ---------- input ---------- */
