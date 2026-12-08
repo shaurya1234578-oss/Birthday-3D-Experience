@@ -214,6 +214,27 @@ button.opt.nudge{animation:optNudge 1.3s ease-in-out 2}
 @media (min-aspect-ratio:9/10) and (max-height:560px){#letter{max-height:90vh}#letter .lsc{padding-top:28px;padding-bottom:22px}}
 @media (prefers-reduced-motion:reduce){#letter.open{animation:fadein .6s ease both}#letter.open.leaving{animation:fadeout .8s ease .4s both}#letter .rv,#letter .lhd.rv,#letter .lorn.rv,#letter p.lhb.rv,#letter #sfb.rv,#letter #more.rv{transform:none;clip-path:none;transition:opacity .6s ease}#more,#more svg{animation:none}#sfb g.pet{transition-duration:.3s}}
 
+/* the soundtrack's control: a small gold glass pill in the top-left corner, above every scene */
+#mus{position:fixed;z-index:2147482000;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;align-items:center;height:44px;padding:0 4px;border-radius:22px;
+ background:rgba(12,12,20,.38);border:1px solid rgba(236,214,162,.26);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#ecd6a2;opacity:.62;transition:opacity .5s ease,border-color .5s ease}
+#mus:hover,#mus:focus-within,#mus.wait{opacity:1;border-color:rgba(236,214,162,.5)}
+#mus[hidden]{display:none}
+#mus button{width:38px;height:38px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#mus button:focus-visible,#mus input:focus-visible{outline:1px dashed #ecd6a2;outline-offset:2px}
+#mus svg{width:18px;height:18px;overflow:visible}
+#mus .bars rect{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.3);transition:transform .4s ease}
+#mus.on .bars rect{animation:mbar 1.2s ease-in-out infinite}
+#mus.on .bars rect:nth-child(2){animation-delay:-.4s}#mus.on .bars rect:nth-child(3){animation-delay:-.8s}#mus.on .bars rect:nth-child(4){animation-delay:-.2s}
+@keyframes mbar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+#mus .play,#mus.on .bars~.play{display:none}#mus:not(.on) .play{display:block}#mus:not(.on) .bars{display:none}
+#mus .mx{display:none}#mus.mut .mx{display:block}#mus.mut .wv{display:none}
+#mus.wait{animation:mwait 2.4s ease-in-out infinite}
+@keyframes mwait{0%,100%{box-shadow:0 0 0 0 rgba(236,214,162,0)}50%{box-shadow:0 0 18px 3px rgba(236,214,162,.32)}}
+#mus input{width:0;margin:0;opacity:0;accent-color:#d9b25a;transition:width .4s ease,opacity .4s ease,margin .4s ease;cursor:pointer}
+@media (hover:hover) and (pointer:fine){#mus:hover input,#mus:focus-within input{width:86px;opacity:1;margin:0 10px 0 4px}}
+@media (pointer:coarse){#mus input{display:none}}
+@media (prefers-reduced-motion:reduce){#mus.on .bars rect{animation:none;transform:scaleY(.7)}#mus.wait{animation:none}}
+
 /* ===================== PIN GATE (opening scene) ===================== */
 html,body{overscroll-behavior:none;touch-action:none}#letter{touch-action:pan-y}
 #fx2{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:150}
@@ -638,6 +659,43 @@ const FX=(()=>{const cv=document.createElement('canvas');cv.id='fx2';cv.setAttri
 /* ---------- the guide: one quiet line for every scene, with a glyph for the gesture it asks for ----------
    swipe / wheel: scroll on · tap · drag. A scene asks for it by key (say) and lets go of its own key only (hush), so two scenes never
    fight over it; a new line fades the old one out first. It appears only when it helps: when she waits, or when a scene needs a touch. */
+/* ===== the soundtrack: one <audio> for the whole page, made here once and never again, so scenes can come and go under it =====
+   Browsers let sound start only from a tap or a key, so it begins with her first one (on the PIN keypad); fades go through a Web Audio gain
+   (an iPhone ignores <audio>.volume). Its place is kept in this tab, so if the page has to reopen it carries on from the same moment. */
+const MUSIC=(()=>{const K='sk-music',VOL=.8,a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.src='music/apocalypse.mp3';
+ let C=null,G=null,want=true,started=false,muted=false,vol=VOL,ok=true,pz=0,saved=null;
+ try{saved=JSON.parse(sessionStorage.getItem(K)||'null');if(saved){want=saved.on!==false;muted=!!saved.m;if(saved.v>=0)vol=+saved.v}}catch(e){}
+ a.addEventListener('loadedmetadata',()=>{if(saved&&saved.t>0&&!started)try{a.currentTime=Math.min(saved.t,a.duration-1)}catch(e){}},{once:true});
+ const box=document.createElement('div');box.id='mus';box.hidden=true;box.setAttribute('role','group');box.setAttribute('aria-label','Music');
+ box.innerHTML='<button class="pp" type="button"><svg viewBox="0 0 18 18" aria-hidden="true"><g class="bars" fill="currentColor"><rect x="2" y="3" width="2" height="12" rx="1"/><rect x="6.3" y="3" width="2" height="12" rx="1"/><rect x="10.6" y="3" width="2" height="12" rx="1"/><rect x="14.9" y="3" width="2" height="12" rx="1"/></g><path class="play" d="M5 3.2v11.6c0 .5.5.8.9.5l8.6-5.8c.4-.3.4-.8 0-1L5.9 2.7C5.5 2.4 5 2.7 5 3.2z" fill="currentColor"/></svg></button>'+
+  '<button class="mu" type="button"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7v4h3l4 3.5v-11L5.5 7z" fill="currentColor" stroke="none"/><path class="wv" d="M12.2 6.3a3.8 3.8 0 0 1 0 5.4M14.4 4.2a6.8 6.8 0 0 1 0 9.6"/><path class="mx" d="M12.5 6.8l4 4.4M16.5 6.8l-4 4.4"/></svg></button>'+
+  '<input type="range" min="0" max="1" step="0.01" aria-label="Music volume">';
+ const pp=box.querySelector('.pp'),mu=box.querySelector('.mu'),vr=box.querySelector('input');vr.value=vol;
+ const tg=()=>muted?0:vol;
+ function graph(){if(C||G===false)return;try{const A=window.AudioContext||window.webkitAudioContext;C=new A();G=C.createGain();G.gain.value=0;C.createMediaElementSource(a).connect(G);G.connect(C.destination)}catch(e){C=null;G=false}}
+ function level(v,sec){if(G){const t=C.currentTime,g=G.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+Math.max(.02,sec))}
+  else{const v0=a.volume,t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/(sec*1000||1));a.volume=v0+(v-v0)*k;if(k<1)requestAnimationFrame(f)})()}}
+ function ui(){box.classList.toggle('on',started&&!a.paused&&want);box.classList.toggle('mut',muted);box.classList.toggle('wait',want&&(!started||a.paused));
+  pp.setAttribute('aria-label',want&&started&&!a.paused?'Pause music':'Play music');mu.setAttribute('aria-label',muted?'Unmute music':'Mute music')}
+ function play(){if(!ok)return;clearTimeout(pz);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}   /* an iPhone's silent switch would otherwise mute Web Audio */
+  graph();if(C&&C.state!=='running')C.resume().catch(()=>{});const first=!started;if(first&&G)G.gain.value=0;else if(first)a.volume=0;
+  a.play().then(()=>{started=true;level(tg(),first?4.5:1.6);ui()}).catch(()=>ui())}
+ function pause(){clearTimeout(pz);level(0,1.4);pz=setTimeout(()=>{if(!want)a.pause();ui()},1450)}
+ /* the first tap or key anywhere (but on this control) starts it; any later one wakes it if the phone suspended it */
+ const wake=e=>{if(e.target&&e.target.closest&&e.target.closest('#mus'))return;if(!want||!ok)return;if(!started||a.paused)play();else if(C&&C.state!=='running')C.resume().catch(()=>{})};
+ ['pointerup','touchend','click','keydown'].forEach(n=>addEventListener(n,wake,{capture:true,passive:true}));
+ pp.addEventListener('click',()=>{want=!(want&&started&&!a.paused);if(want)play();else pause();ui()});
+ mu.addEventListener('click',()=>{muted=!muted;if(want&&!started)play();else level(tg(),.6);ui()});
+ vr.addEventListener('input',()=>{vol=+vr.value;if(vol>0&&muted)muted=false;level(tg(),.15);ui()});
+ /* the song has its own ending; after a breath it begins again, faded in, for as long as the experience goes on */
+ a.addEventListener('ended',()=>{if(!want)return;if(G)G.gain.value=0;else a.volume=0;setTimeout(()=>{if(!want)return;a.currentTime=0;a.play().then(()=>level(tg(),3)).catch(()=>ui())},1800)});
+ a.addEventListener('pause',ui);a.addEventListener('play',ui);
+ a.addEventListener('error',()=>{ok=false;box.hidden=true});   /* no file, no control: the experience goes on silently */
+ a.addEventListener('canplay',()=>{if(ok)box.hidden=false},{once:true});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&want&&started){if(C&&C.state!=='running')C.resume().catch(()=>{});if(a.paused)a.play().catch(()=>ui())}});
+ setInterval(()=>{try{sessionStorage.setItem(K,JSON.stringify({t:+a.currentTime.toFixed(1),on:want,m:muted,v:vol}))}catch(e){}},1000);
+ document.body.append(box);ui();
+ return{get el(){return a},get playing(){return started&&!a.paused},get ctx(){return C},get gain(){return G?G.gain.value:a.volume}}})();
 const GUIDE=(()=>{const el=document.createElement('div'),gl=document.createElement('i'),tx=document.createElement('span');el.id='guide';el.setAttribute('aria-hidden','true');el.append(gl,tx);document.body.append(el);
  let cur=null,shown='',sw=0;
  function apply(w){el.className=[w.kind,w.dark?'dk':'',w.top?'top':''].join(' ');el.style.right=w.cx?Math.max(0,innerWidth-2*w.cx)+'px':'';tx.textContent=w.text;void el.offsetWidth;el.classList.add('on');shown=w.sig}
@@ -4420,7 +4478,7 @@ const setPush=k=>{if(RM)return;pushK=k;cam.fov=40-7*k;cam.updateProjectionMatrix
 /* testing only, and only on this computer (localhost): ?gallery=f1 opens straight into the Grand Prix, ?gallery opens straight into the gallery, ?gallery=mem plays the memory particles first, ?gallery=garden opens the sunflower field, ?gallery=full skips only the PIN */
 const DEVG=/^(localhost|127\.0\.0\.1|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|192\.0\.0\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[\w-]+\.local)$/.test(location.hostname)   /* test shortcut: this computer or the home network only */?new URLSearchParams(location.search).get('gallery'):null;
 if(DEVG!==null||RCV.resume){const g=$('#pin');if(g)g.remove()}   /* reopening at her scene (RCV): the code was already given in this tab */
-if(DEVG!==null)window.__dbg={SCR,F,GUIDE};   /* test shortcut only: lets an automated run read the scroll */
+if(DEVG!==null)window.__dbg={SCR,F,GUIDE,MUSIC};   /* test shortcut only: lets an automated run read the scroll */
 const gate=createPinGate({tween,sleep,E,RM,mobile,getStars:()=>U.uA.value,setStars:v=>{U.uA.value=v},setPush,onFrame:fn=>{frameHook=fn}});
 
 /* ---------- moon story: the words around the moon ---------- */

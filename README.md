@@ -18,6 +18,8 @@ An interactive Three.js birthday experience with these scenes in order:
 
 Golden sparkles follow the finger or cursor throughout.
 
+**Soundtrack.** "Apocalypse" by Cigarettes After Sex (`public/music/apocalypse.mp3`, supplied by the site's owner) plays as one continuous track from her first tap on the PIN keypad to the end. It is a single audio element created once for the whole page, so no scene can restart it. It fades in, keeps its place if the page has to reopen, and begins again after a short breath when the song ends. A small gold control in the top-left corner pauses, mutes and (on a computer) sets the volume.
+
 ## Moving through it
 
 The whole experience uses one interaction language:
