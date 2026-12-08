@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><title>Sakshi</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8C%BB%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Inter:wght@300;400&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Serif+Display&family=Inter:wght@300;400&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--ink:#f3efe8;--serif:'Cormorant Garamond',Georgia,serif;--sans:'Inter',system-ui,sans-serif}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -143,28 +143,76 @@ button.opt.nudge{animation:optNudge 1.3s ease-in-out 2}
 #tapb{position:absolute;left:50%;top:5vh;width:min(72vw,560px);height:64vh;transform:translateX(-50%);background:none;border:0;padding:0;pointer-events:auto;cursor:pointer;border-radius:28px;-webkit-tap-highlight-color:transparent}
 #tapb[hidden]{display:none}
 #tapb:focus-visible{outline:1px dashed #d9a21f;outline-offset:6px}
-#lw{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 6vw}
-#letter{pointer-events:none;visibility:hidden;opacity:0;width:min(540px,100%);max-height:84vh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:clamp(26px,4vw,52px);transform-origin:50% 0;outline:none;scrollbar-width:thin;scrollbar-color:#dccaa0 transparent;
- color:#4a3a22;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.3),0 24px 70px rgba(0,0,0,.6),0 0 70px rgba(255,196,100,.14);
- background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),#fbf3e0}
-#letter.open{visibility:visible;opacity:1;pointer-events:auto;animation:unfold 1.5s cubic-bezier(.2,.8,.2,1) both}
-#letter>*{opacity:0}
-#letter.open>*{animation:pin 1.2s ease forwards;animation-delay:calc(1.1s + var(--i)*.55s)}
-#letter p{margin:0 0 var(--lmg,1.05em);font:400 var(--lfs,clamp(17px,1.5vw + 11px,22px))/var(--llh,1.75) var(--serif)}
-#letter p.sign{font:500 var(--sfs,clamp(25px,3vw,32px))/1.35 'Caveat','Segoe Script',cursive;color:#8a6a1c;margin:1.3em 0 0}
-#sfb{display:block;margin:1.2em auto 0;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;transition:box-shadow 1.4s ease,filter 1.4s ease;-webkit-tap-highlight-color:transparent}
+/* the final letter: ivory paper with a double gold hairline, lit from the upper left, lying in front of the bouquet */
+#lw{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 clamp(24px,6.5vw,120px);perspective:1400px}
+#letter{--gold:#a8822e;--ink:#36291a;position:relative;pointer-events:none;visibility:hidden;opacity:0;width:min(620px,46vw);max-height:min(86vh,980px);display:flex;flex-direction:column;box-sizing:border-box;outline:none;color:var(--ink);border-radius:5px;transform-origin:50% 70%;
+ background:radial-gradient(120% 70% at 16% 0%,rgba(255,253,244,.95),rgba(255,253,244,0) 58%),radial-gradient(130% 110% at 100% 100%,rgba(150,110,50,.15),rgba(150,110,50,0) 62%),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .18 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),linear-gradient(172deg,#fbf6ea,#f3e9d4);
+ box-shadow:0 1px 1px rgba(40,24,6,.35),0 6px 14px rgba(0,0,0,.26),0 26px 56px rgba(0,0,0,.4),0 60px 120px rgba(0,0,0,.34),0 0 90px rgba(255,190,90,.1)}
+#letter::before,#letter::after{content:'';position:absolute;pointer-events:none;border-radius:2px}
+#letter::before{inset:12px;border:1px solid rgba(168,130,46,.34)}
+#letter::after{inset:16px;border:1px solid rgba(168,130,46,.13)}
+#letter .lsc{position:relative;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;padding:clamp(40px,6vh,66px) clamp(36px,4.2vw,66px) clamp(34px,5vh,56px);
+ -webkit-mask-image:linear-gradient(transparent,#000 var(--mt,0px),#000 calc(100% - var(--mb,0px)),transparent);mask-image:linear-gradient(transparent,#000 var(--mt,0px),#000 calc(100% - var(--mb,0px)),transparent)}
+#letter .lsc::-webkit-scrollbar{display:none}
+#letter .lpg{position:absolute;right:7px;top:30px;bottom:30px;width:1px;background:rgba(168,130,46,.14);opacity:0;transition:opacity .8s ease;pointer-events:none}
+#letter .lpg i{position:absolute;left:-.5px;right:-.5px;top:0;height:var(--ph,20%);transform:translateY(var(--py,0px));background:linear-gradient(rgba(190,146,52,.25),rgba(176,132,44,.75));border-radius:2px}
+#letter.scr .lpg{opacity:1}
+#letter .lhd{margin:0;font:400 clamp(31px,1.5vw + 17px,44px)/1.1 'DM Serif Display',Georgia,serif;letter-spacing:.005em;color:#2a1f12}
+#letter .lorn{display:block;width:104px;height:12px;margin:.9em 0 1.7em;color:var(--gold);opacity:.85;overflow:visible}
+#letter p{margin:0 0 .95em;font:500 clamp(17.5px,.42vw + 12.6px,20.5px)/1.64 'Cormorant Garamond',Georgia,serif;color:var(--ink);text-wrap:pretty;font-kerning:normal;hyphens:none}
+#letter p.lhb{margin:1.45em -.3em .3em;padding:0 .3em;text-align:center;font:400 clamp(42px,2.2vw + 26px,60px)/1.2 'Allura','Segoe Script',cursive;letter-spacing:.01em;color:#9b7424;background:linear-gradient(100deg,#7f5a12,#c89a38 46%,#94701f 70%,#7f5a12);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#letter p.lend{max-width:27em;margin:0 auto;text-align:center;font-style:italic;color:#4b381d}
+#letter .usr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#sfb{display:block;margin:1.05em auto 0;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;transition:box-shadow 1.4s ease,filter 1.4s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #sfb:focus-visible{outline:1px dashed #d9a21f;outline-offset:6px}
 #sfb g.pet{transform-box:fill-box;transform-origin:center;transition:transform 1.8s cubic-bezier(.3,.8,.3,1)}
 #sfb.bloom{box-shadow:0 0 38px 14px rgba(255,205,70,.5);filter:drop-shadow(0 0 8px rgba(255,190,40,.8))}
 #sfb.bloom g.pet{transform:rotate(26deg) scale(1.16)}
-.dp{position:fixed;z-index:30;width:10px;height:18px;margin:-9px 0 0 -5px;pointer-events:none;background:linear-gradient(#ffd54a,#e29b0c);border-radius:60% 40% 60% 40%/80% 80% 30% 30%;opacity:0;animation:drift var(--d) ease-out forwards}
+/* "A little more…": the way on, a small gold arrow that drifts forward and glows */
+#more{position:relative;display:flex;align-items:center;gap:14px;margin:1.35em auto .15em;min-height:50px;padding:10px 22px 10px 26px;box-sizing:border-box;border:1px solid rgba(168,130,46,.4);border-radius:999px;cursor:pointer;color:#7a5713;
+ background:linear-gradient(180deg,rgba(255,249,231,.9),rgba(246,231,193,.6));font:italic 500 clamp(18px,.3vw + 15px,20px)/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.03em;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 6px rgba(120,86,20,.12),0 0 0 0 rgba(214,168,62,0);animation:mglow 3.4s ease-in-out infinite;
+ transition:transform .35s cubic-bezier(.2,.8,.3,1),border-color .35s ease,background .35s ease,opacity .9s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#more svg{width:34px;height:12px;overflow:visible;color:#a77d22;animation:mfloat 2.6s ease-in-out infinite}
+#more:hover{border-color:rgba(168,130,46,.7);background:linear-gradient(180deg,rgba(255,251,238,.98),rgba(250,236,200,.8));transform:translateY(-1px)}
+#more:active{transform:scale(.97)}
+#more:focus-visible{outline:1px dashed #b88a2a;outline-offset:5px}
+#more.go{animation:none;opacity:.55;cursor:default}
+#more.go svg{animation:none;transform:translateX(22px);opacity:0;transition:transform .8s cubic-bezier(.5,0,.2,1),opacity .8s ease}
+@keyframes mfloat{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+@keyframes mglow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 6px rgba(120,86,20,.12),0 0 0 0 rgba(214,168,62,0)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 6px rgba(120,86,20,.12),0 0 24px 3px rgba(214,168,62,.34)}}
+/* the reveal: the paper rises out of the dark, then the heading, the paragraphs one by one, the handwritten line written on, the flower opening, the arrow */
+#letter.open{visibility:visible;opacity:1;pointer-events:auto;animation:lrise 1.6s cubic-bezier(.16,1,.3,1) both}
+#letter.open.leaving{animation:lleave 2.6s cubic-bezier(.4,0,.2,1) 1.1s both;pointer-events:none}
+@keyframes lleave{0%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translateY(-18px) scale(.985);filter:blur(3px)}}
+@keyframes lrise{0%{opacity:0;transform:translateY(36px) rotateX(9deg) scale(.965);filter:blur(6px)}55%{filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+#letter .rv{opacity:0;transform:translateY(12px);transition:opacity 1.2s cubic-bezier(.22,.8,.3,1),transform 1.4s cubic-bezier(.22,.8,.3,1)}
+#letter .rv.in{opacity:1;transform:none}
+#letter .lhd.rv{transform:none;letter-spacing:.07em;transition:opacity 1.8s ease,letter-spacing 2.4s cubic-bezier(.2,.8,.2,1)}
+#letter .lhd.rv.in{letter-spacing:.005em}
+#letter .lorn.rv{transform:scaleX(.2);transform-origin:0 50%}
+#letter .lorn.rv.in{transform:none}
+#letter p.lhb.rv{opacity:1;transform:none;clip-path:inset(-.4em 100% -.4em -.4em);transition:clip-path 2.4s cubic-bezier(.5,.08,.35,1)}
+#letter p.lhb.rv.in{clip-path:inset(-.4em -.4em -.4em -.4em)}
+#letter #sfb.rv{transform:scale(.4) rotate(-50deg);transition:opacity 1.2s ease,transform 1.8s cubic-bezier(.2,1.3,.4,1),box-shadow 1.4s ease,filter 1.4s ease}
+#letter #sfb.rv.in{transform:none}
+#letter #more.rv{transform:translateY(10px)}
+#letter #more.rv.in{transform:none}
+#letter.open .rv{animation:rvsafe 0s linear 14s forwards}   /* if anything stops the sequence, every line is still there to read */
+@keyframes rvsafe{to{opacity:1;transform:none;clip-path:none}}
 @keyframes unfold{0%{opacity:0;transform:perspective(1200px) rotateX(-88deg) scaleY(.5)}25%{opacity:1}100%{opacity:1;transform:perspective(1200px) rotateX(0) scaleY(1)}}
+.dp{position:fixed;z-index:30;width:10px;height:18px;margin:-9px 0 0 -5px;pointer-events:none;background:linear-gradient(#ffd54a,#e29b0c);border-radius:60% 40% 60% 40%/80% 80% 30% 30%;opacity:0;animation:drift var(--d) ease-out forwards}
 @keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes drift{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.6)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1)}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
-@media (max-aspect-ratio:9/10){#lw{align-items:flex-end;justify-content:center;padding:0 5vw calc(3vh + env(safe-area-inset-bottom,0px))}#letter{max-height:68vh}#tapb{height:58vh}}
-@media (max-aspect-ratio:9/10) and (max-height:720px){#letter{max-height:72vh;padding:20px 22px}}
-@media (prefers-reduced-motion:reduce){#letter.open{animation:fadein .6s ease both}#letter.open>*{animation-duration:.5s;animation-delay:calc(.3s + var(--i)*.15s)}#sfb g.pet{transition-duration:.3s}}
+@keyframes fadeout{from{opacity:1}to{opacity:0}}
+/* an upright phone: the bouquet stays above, the paper fills the lower part of the screen at a size made for a phone, not a shrunk desktop page */
+@media (max-aspect-ratio:9/10){#lw{align-items:flex-end;justify-content:center;padding:0 max(12px,3.4vw) calc(12px + env(safe-area-inset-bottom,0px))}#tapb{height:58vh}
+ #letter{width:100%;max-width:580px;max-height:min(71vh,calc(100vh - 210px))}#letter::before{inset:9px}#letter::after{inset:12px}
+ #letter .lsc{padding:clamp(30px,4.6vh,44px) clamp(24px,6.4vw,40px) 26px}#letter p{font-size:clamp(17px,4.2vw,19.5px);line-height:1.6}#letter .lorn{margin:.8em 0 1.4em}#letter .lpg{right:5px}}
+@media (max-aspect-ratio:9/10) and (max-height:700px){#letter{max-height:min(74vh,calc(100vh - 170px))}}
+@media (min-aspect-ratio:9/10) and (max-height:560px){#letter{max-height:90vh}#letter .lsc{padding-top:28px;padding-bottom:22px}}
+@media (prefers-reduced-motion:reduce){#letter.open{animation:fadein .6s ease both}#letter.open.leaving{animation:fadeout .8s ease .4s both}#letter .rv,#letter .lhd.rv,#letter .lorn.rv,#letter p.lhb.rv,#letter #sfb.rv,#letter #more.rv{transform:none;clip-path:none;transition:opacity .6s ease}#more,#more svg{animation:none}#sfb g.pet{transition-duration:.3s}}
 
 /* ===================== PIN GATE (opening scene) ===================== */
 html,body{overscroll-behavior:none;touch-action:none}#letter{touch-action:pan-y}
@@ -338,7 +386,7 @@ html,body{overscroll-behavior:none;touch-action:none}#letter{touch-action:pan-y}
 <div id="ask">
 <div class="btns"><button class="opt" id="yes">YES</button><button class="opt" id="no">NO</button></div></div>
 <div id="white"></div><div id="mem"><p id="memcap" aria-live="polite"></p></div><div id="fail">This experience needs a browser with WebGL enabled.<button class="opt" type="button">TRY AGAIN</button></div>
-<div id="fin"><button id="tapb" hidden aria-label="Sunflower bouquet. Tap to see what is waiting for you"></button><div id="cap"><p>Something is waiting for you…</p><small>Tap the bouquet</small></div><div id="lw"><article id="letter" tabindex="-1" aria-label="A letter for you"><p style="--i:0">There’s a little something I’ve been wanting to tell you.</p><p style="--i:1">I’ve heard of the sunflower theory — how sunflowers turn towards the light, how they find warmth even on the cloudiest days.</p><p style="--i:2">And if I could wish for one little thing…</p><p style="--i:3">I wouldn’t want to be your sunshine.</p><p style="--i:4">I’d just want to be another sunflower beside you.</p><p style="--i:5">To stand next to you through the sunny days and the darker ones, to grow alongside you, and to make the little moments a little more beautiful.</p><p style="--i:6">No grand promises. No perfect words.</p><p style="--i:7">Just me, choosing to be there, one day at a time.</p><p class="sign" style="--i:8">A little sunflower, always wishing to bloom beside you.</p><button id="sfb" style="--i:9" aria-label="Sunflower. Tap to make it bloom"></button></article></div></div>
+<div id="fin"><button id="tapb" hidden aria-label="Sunflower bouquet. Tap to see what is waiting for you"></button><div id="cap"><p>Something is waiting for you…</p><small>Tap the bouquet</small></div><div id="lw"><article id="letter" tabindex="-1" aria-label="A letter for you"><div class="lsc"><h2 class="lhd rv">Sakshu,</h2><svg class="lorn rv" viewBox="0 0 104 12" aria-hidden="true"><path d="M0 6H44M60 6H104" stroke="currentColor" stroke-width=".7"/><path d="M52 1.2L56.8 6L52 10.8L47.2 6Z" fill="none" stroke="currentColor" stroke-width=".8"/><circle cx="52" cy="6" r="1.3" fill="currentColor"/></svg><p class="rv">Sometimes, I genuinely wonder how I got lucky enough to cross paths with someone like you.</p><p class="rv">I’ve met people in life, but honestly, there’s something about you that feels different. I’m genuinely glad that, in this huge world, our paths happened to meet.</p><p class="rv">You’ve taught me more than you probably realise. Through little conversations, random moments, and even the times we haven’t agreed on things, I’ve learned so much from you.</p><p class="rv">And maybe that’s why I care so much about keeping this connection alive.</p><p class="rv">I know I sometimes try a little too hard to make sure we never stop talking. It’s not because I expect anything from you. It’s simply because I don’t want something that means this much to me to become just another forgotten chapter.</p><p class="rv">Sakshuuu, I never imagined our friendship as something temporary. I’ve always hoped it would be one of those rare connections that stays, grows, and becomes a beautiful part of the years ahead.</p><p class="rv">I know we might have our little disagreements, misunderstandings, and moments when we get upset with each other. But I hope we never let those little moments become bigger than the friendship itself.</p><p class="rv">I don’t expect us to be perfect. I just hope we keep understanding each other, keep laughing at the randomest things, keep sharing little moments, and never stop being a part of each other’s lives.</p><p class="rv">Because meeting you is something I’m genuinely grateful for, and I’d really like our story to have many more chapters.</p><p class="rv">And whenever you get a little upset with me, just remember that there’s someone here who probably still wants to talk to you, even after the silliest argument.</p><p class="lhb rv">Happy Birthday, Sakshu.</p><p class="lend rv">Here’s to more conversations, more memories, more laughter, and a friendship that doesn’t have an expiry date.<span class="usr"> 🌻</span></p><button id="sfb" class="rv" type="button" aria-label="Sunflower. Tap to make it bloom"></button><button id="more" class="rv" type="button" aria-label="A little more. Continue"><span>A little more…</span><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M0 6H31" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><path d="M26 1.5L32 6L26 10.5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="lpg" aria-hidden="true"><i></i></div></article></div></div>
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="pin-name" data-state="idle">
 <div class="pin-neb"></div><div class="pin-halo"></div><canvas id="pin-fx" aria-hidden="true"></canvas>
 <main class="pin-panel" id="pin-panel" tabindex="-1">
@@ -1021,6 +1069,8 @@ function buildFinale(){
 function flay(){if(!F.cam)return;const a=innerWidth/innerHeight,c=F.cam,tn=Math.tan(17.5*Math.PI/180);c.aspect=a;c.updateProjectionMatrix();const vh=2*9.5*tn,vw=vh*a,pt=a<.9;
  F.base=Math.min(1,vw*.94/4.2,vh*.76/4.9);F.pos0={x:0,y:.3+vh*(pt?.05:.03)+.08*F.base};
  F.pos1=pt?{x:0,y:vh*.33,s:F.base*.52}:{x:-vw*.24,y:.3,s:F.base*.9};
+ if(pt){const L=$('#letter'),lt=L&&L.offsetHeight?L.getBoundingClientRect().top:0;   /* an upright screen: the bouquet sits whole in the space above the letter's paper */
+  if(lt>0){const f=Math.min(.5,Math.max(.14,lt/innerHeight)),s=Math.min(F.base*.6,.78*f*vh/4.9);F.pos1={x:0,y:vh*(.5-f/2)+.3*s,s}}}
  F.U.uPx.value=innerHeight*R.getPixelRatio()/(2*tn)*(mobile?1.15:1);F.U.uAsp.value=a;
  if(F.opened){F.grp.position.set(F.pos1.x,F.pos1.y,0);F.grp.scale.setScalar(F.pos1.s)}
  else{F.grp.position.set(F.pos0.x,F.pos0.y,0);F.grp.scale.setScalar(F.base)}}
@@ -1039,24 +1089,45 @@ function fupd(dt){const U=F.U,T=F.T+=dt*(RM?2.5:1),k=RM?0:1,g=F.grp;U.uT.value+=
  const os=sm(.74,.9,U.uAsm.value);
  F.occ.forEach(o=>{const d=o.userData,ph=d.ph;o.position.set(d.c.x+sw*(Math.sin(t*.7+ph)*.05+Math.sin(t*1.9+ph*2)*.01),d.c.y+sw*Math.sin(t*.9+ph)*.012,d.c.z+sw*Math.sin(t*.55+ph+1)*.04);o.scale.setScalar(Math.max(.001,os*d.s))});
  fv.set(0,.5,0);g.localToWorld(fv);fv.project(F.cam);U.uGl.value.set(fv.x*.5*F.cam.aspect,fv.y*.5)}
-async function openLetter(){if(F.opened)return;F.opened=true;$('#tapb').hidden=true;$('#cap').classList.remove('on','hint');GUIDE.hush('bouquet');F.shower();
- setTimeout(()=>{if(sfb.dataset.done)return;sfb.classList.add('nudge');const lr=$('#letter').getBoundingClientRect(),port=innerHeight>innerWidth,side=!port&&lr.left>240&&lr.left<innerWidth/2+150;GUIDE.say('sfb',TAPW+' the little sunflower'+(port?' below':''),'tap',side?{cx:lr.left/2}:{top:port})},17000);   /* beside the letter when it fills the right of a landscape screen */
+async function openLetter(){if(F.opened)return;flay();F.opened=true;   /* flay first: the paper's size (and so where the bouquet goes) is known now */
+ $('#tapb').hidden=true;$('#cap').classList.remove('on','hint');GUIDE.hush('bouquet');F.shower();
  const g=F.grp,x0=g.position.x,y0=g.position.y,s0=g.scale.x,P=F.pos1,mv=tween(1900,e=>{g.position.x=x0+(P.x-x0)*e;g.position.y=y0+(P.y-y0)*e;g.scale.setScalar(s0+(P.s-s0)*e)},E.io3);
- await sleep(1100);const L=$('#letter');fitLetter();L.classList.add('open');L.focus({preventScroll:true});await mv}
-/* the whole letter fits on screen where it can: the type steps down only as far as this screen needs, never below 14.5px (a small phone scrolls the last lines instead) */
-function fitLetter(){const L=$('#letter'),p=L.querySelector('p:not(.sign)');if(!p)return;['--lfs','--llh','--sfs','--lmg'].forEach(k=>L.style.removeProperty(k));
- let fs=parseFloat(getComputedStyle(p).fontSize),lh=1.75,mg=1.05,g=0;
- while(L.scrollHeight>L.clientHeight+1&&g++<80){if(lh>1.55)lh=Math.max(1.55,lh-.05);else if(mg>.72)mg=Math.max(.72,mg-.06);else if(fs>14.5)fs-=.5;else break;
-  L.style.setProperty('--lfs',fs+'px');L.style.setProperty('--llh',lh.toFixed(2));L.style.setProperty('--lmg',mg.toFixed(2)+'em');L.style.setProperty('--sfs',(fs*1.45).toFixed(1)+'px')}}
+ const fp=letterFonts(1600);await sleep(1100);await fp;const L=$('#letter');L.classList.add('open');L.focus({preventScroll:true});revealLetter();await mv}
+/* the letter's faces: asked for when the bouquet scene starts, and waited for (briefly) before the paper rises */
+function letterFonts(ms){const f=document.fonts;if(!f||!f.load)return Promise.resolve();
+ return Promise.race([Promise.all(["400 40px 'DM Serif Display'","500 20px 'Cormorant Garamond'","italic 500 20px 'Cormorant Garamond'","400 48px 'Allura'"].map(x=>f.load(x))).catch(()=>{}),sleep(ms)])}
+/* the letter scrolls inside its paper: soft fades at an edge with more beyond it, and a thin gold line showing where she is */
+function fitLetter(){const L=$('#letter'),sc=L&&L.querySelector('.lsc');if(!sc)return;const m=sc.scrollHeight-sc.clientHeight,t=sc.scrollTop;L.classList.toggle('scr',m>4);
+ sc.style.setProperty('--mt',Math.min(34,t).toFixed(0)+'px');sc.style.setProperty('--mb',Math.min(46,Math.max(0,m-t)).toFixed(0)+'px');
+ const pg=L.querySelector('.lpg'),h=pg.clientHeight,ph=Math.max(18,h*sc.clientHeight/Math.max(1,sc.scrollHeight));pg.style.setProperty('--ph',ph.toFixed(1)+'px');pg.style.setProperty('--py',(m>0?(h-ph)*t/m:0).toFixed(1)+'px')}
+/* the reveal, in reading order: heading, ornament, each paragraph, the handwritten line, the last line, the flower, the arrow.
+   A line waits only until it is on the paper's visible part; lines she has already scrolled past appear at once */
+function revealLetter(){const L=$('#letter'),sc=L.querySelector('.lsc'),it=[...L.querySelectorAll('.rv')],more=$('#more');let moved=false,seen=0;
+ sc.addEventListener('scroll',()=>{moved=true;GUIDE.hush('lscr');fitLetter()},{passive:true});fitLetter();
+ const gap=e=>e.classList.contains('lhd')?560:e.classList.contains('lorn')?420:e.classList.contains('lhb')?2000:e.classList.contains('lend')?1100:e.id==='sfb'?1000:440,
+  box=()=>sc.getBoundingClientRect(),reached=e=>e.getBoundingClientRect().top<box().bottom-24;
+ if(RM)it.forEach(e=>e.classList.add('in'));
+ else{let i=0;const step=()=>{if(i>=it.length)return;const e=it[i];if(!reached(e)){setTimeout(step,120);return}
+   e.classList.add('in');i++;const nx=it[i],past=nx&&nx.getBoundingClientRect().bottom<box().top+20;setTimeout(step,past?70:gap(e))};
+  setTimeout(step,650)}
+ /* how to go on, said only when it helps: a word on scrolling if the letter runs on and she hasn't moved it, then a word on the arrow once it has been in view a while */
+ const at=()=>{const r=L.getBoundingClientRect(),port=innerHeight>innerWidth,side=!port&&r.left>240&&r.left<innerWidth/2+150;return side?{cx:r.left/2}:{top:port}};
+ setTimeout(()=>{if(!moved&&!sfb.dataset.done&&L.classList.contains('scr'))GUIDE.say('lscr',(TAPW==='Tap'?'Swipe up':'Scroll')+' to keep reading',TAPW==='Tap'?'swipe':'wheel',at())},16000);
+ const iv=setInterval(()=>{if(sfb.dataset.done||!F.on){clearInterval(iv);return}const r=more.getBoundingClientRect(),c=box(),inV=more.classList.contains('in')&&r.top>=c.top&&r.bottom<=c.bottom+2;
+  seen=inV?seen+1:0;if(seen===7&&innerHeight<=innerWidth){GUIDE.hush('lscr');GUIDE.say('sfb',TAPW+' “A little more…” to go on','tap',at())}},1000)}
 addEventListener('resize',()=>{if(F.opened)requestAnimationFrame(fitLetter)});
 $('#tapb').addEventListener('click',()=>{if(F.key)F.key()});
-const sfb=$('#sfb');sfb.addEventListener('click',()=>{sfb.dataset.done=1;sfb.classList.remove('nudge');GUIDE.hush('sfb');if(sfb.classList.contains('bloom'))return;sfb.classList.add('bloom');
+const sfb=$('#sfb');sfb.addEventListener('click',()=>{const first=!sfb.dataset.done;sfb.dataset.done=1;sfb.classList.remove('nudge');GUIDE.hush('sfb');GUIDE.hush('lscr');
+ if(first){const mo=$('#more'),L=$('#letter');if(mo){mo.disabled=true;mo.classList.add('go')}L.classList.add('leaving');setTimeout(()=>{if(!$('#fin').classList.contains('uni-away'))L.classList.remove('leaving')},9000)}   /* the paper comes back if the next chapter could not begin */
+ if(sfb.classList.contains('bloom'))return;sfb.classList.add('bloom');
  const r=sfb.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
  for(let i=0;i<(RM?3:11);i++){const d=document.createElement('div');d.className='dp';d.style.left=cx+'px';d.style.top=cy+'px';
   d.style.setProperty('--dx',(rn(60,260)*(Math.random()<.5?-1:1))+'px');d.style.setProperty('--dy',rn(120,420)+'px');d.style.setProperty('--r',rn(-300,300)+'deg');d.style.setProperty('--d',rn(3.6,5.4)+'s');d.style.animationDelay=rn(0,.7)+'s';
   document.body.appendChild(d);setTimeout(()=>d.remove(),6500)}
  setTimeout(()=>sfb.classList.remove('bloom'),3800)});
-async function finale(){RCV.at('f');try{if(!F.built)buildFinale()}catch(e){console.error(e);return}
+/* "A little more…": the way on is the little sunflower's own (it blooms, and the closing chapter begins), so the story's flow is unchanged */
+$('#more').addEventListener('click',e=>{e.stopPropagation();if(!sfb.dataset.done)sfb.click()});
+async function finale(){RCV.at('f');letterFonts(0);try{if(!F.built)buildFinale()}catch(e){console.error(e);return}
  F.on=true;const cn=R.domElement,g=$('#gl'),U=F.U,cap=$('#cap'),cp=cap.querySelector('p'),cs=cap.querySelector('small'),tb=$('#tapb'),
   until=s=>new Promise(r=>{(function w(){F.T>=s?r():setTimeout(w,100)})()}),pause=ms=>new Promise(r=>setTimeout(r,ms)),txt0=[cp.textContent,cs.textContent,tb.getAttribute('aria-label')];
  R.toneMapping=THREE.NoToneMapping;R.toneMappingExposure=1;R.setClearColor(0x000000,1);cn.style.transition='';cn.style.opacity=1;flay();F.T=0;tb.style.pointerEvents='none';
