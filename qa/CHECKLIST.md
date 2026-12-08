@@ -94,6 +94,68 @@ A slow, human-paced walk through the whole site at iPhone 16 Plus size in WebKit
    - Now: a laptop's Retina screen gets its full 2×. Very large windows stay at no less than 1.5×.
    - The race measured a median frame of 16.7 ms and a 95th percentile of 18.6 ms at 1280×800, 1440×900 and 1920×1080 (all at 2×), without stepping down.
 
+## Third pass: one experience on every device
+
+### Why the race looked different on a laptop and a phone
+
+The race chose its version by asking "is this a phone?" instead of "can this GPU do it?" (`Q=mobile||lowEnd?0:1`). So even a top-end iPhone got a different scene:
+
+| | Laptop (before) | Phone (before) |
+|---|---|---|
+| City towers / trees | 320 / 520 | 180 / 260, faceted |
+| Depth of field | on | off |
+| Motion-blur / focus samples | 10 / 14 | 6 / 8 |
+| Bloom layers | 5 | 4 |
+| Shadows | 2048 map, soft | 1024 map, harder |
+| Anti-aliasing | 4× | 2× |
+| Tyre marks, fireworks, light particles | full | about half |
+
+The other worlds did the same thing:
+- **Opening:** phones got half the stars, one of the three nebulae was missing, and the Moon had half the mesh detail.
+- **Memories:** half the particles in each portrait.
+- **Voyage:** half-size Earth maps, smaller photographs, no anti-aliasing.
+- **Bouquet:** sunflowers at 55% detail.
+- **Closing chapter:** a middle tier.
+
+### What changed
+
+1. **Detection.** A device is "low-end" only if its GPU is old or entry-level by name: Adreno 2xx–5xx and 600–613, Mali-4xx, Mali-T and the small Mali-G parts, PowerVR, older Intel HD. It also counts if the browser hides the GPU's name and reports 4 GB or less, or if the device has 4 or fewer CPU cores.
+   - Before, any Android reporting 4 GB counted. Chrome reports a 6 GB phone as 4 GB, so many current phones were treated as weak.
+   - iPhones and iPads are never low-end.
+2. **Same worlds everywhere.** Every capable device, phones included, now gets the same contents and the same effects. The light path is only for old GPUs.
+3. **One resolution rule.** The race and the closing chapter draw as close to the screen's own pixels as a budget allows: about 3.2 million on a computer, 2.8 million on a phone or tablet. They never go below 1.5× on a high-density screen.
+   - iPhone 16 Plus: 2.64× (1136×2463), up from 1.75×.
+   - 1440×900 retina laptop: 1.57×.
+   - The frame-time governor steps down only if the device falls behind.
+4. **Portrait framing.** A tall screen sees a narrower slice of each shot.
+   - In the side-by-side shot the camera now stands further off on a tall screen, so her whole car fits.
+   - In every shot whose subject is her car, a portrait camera turns just enough to keep the car in frame, but only where a wide screen would also show it.
+   - Shots framed on something else (start lights, aerial, crowd) are left as they are.
+5. **Same speed at 60 and 120 Hz.** The opening's parallax was the one motion that eased by a fixed amount per frame. It now uses elapsed time. Every other animation was already time-based.
+6. **Closing chapter: the old-GPU setting was upside down.** Since the chapter was written, 12 of its detail settings picked the larger value on an old GPU (`QD?2600:5200`, where QD is 0 on an old GPU).
+   - An old GPU, such as the Redmi Note 4's Adreno 506, drew the heaviest version: 7,720 stars instead of 4,000, 7 and 12 large nebula clouds instead of 4 and 7, and finer Moon, planet and ring meshes.
+   - Every other device always drew the lighter values.
+   - Now every device draws what capable devices always drew. Nothing changes on a capable device; an old GPU does less work.
+
+### Measured (Chromium on this Mac's GPU, so not a phone's GPU)
+
+- **Race on a phone-sized screen** (430×932 at 3×): holds 2.64× for the whole race. Median frame 16.7 ms, 95th percentile 18.1 ms.
+- **Race on a 1440×900 laptop screen:** starts at 1.57×. It steps to 1.34× in the busiest stretch (grid and start). Median frame 16.7 ms, 95th percentile 17.7 ms.
+- **Correction to the second pass:** it said the race held 2× on a laptop without stepping down. That figure was read after the race had ended, when the resolution is restored. On this Mac the race in fact steps down from 2× to about 1.3–1.5×, which is why the computer budget is now 3.2 million pixels.
+- **Closing chapter, old-GPU path** (Adreno 506 name spoofed, Android user agent, 360×640): bouquet → letter → little sunflower → closing chapter to its last frame. It draws at 1× (360×640). Median frame 16.7 ms, 95th percentile 17.6 ms, no errors.
+- **Closing chapter, capable phone** (WebKit, iPhone user agent, 430×932 at 3×): same meshes as before the fix, 2.64× (1136×2463), reaches its last frame with no errors.
+
+### Checked again after these changes
+
+- **YES / NO:** NO never answers and YES starts the journey, at phone, laptop and iPad sizes. 0 problems, 0 errors.
+- **PIN:** a wrong code is refused with one clear line and the screen stays, in WebKit and Chromium. 0 errors.
+- **Full journeys:**
+  - WebKit at iPhone and iPad sizes completes, from opening to closing chapter.
+  - The old-GPU spoof completes from opening to bouquet.
+- **Guide line versus text and buttons:** 0 overlaps on every route at all four sizes.
+  - With Google Fonts blocked (fallback fonts), the phone-size voyage also has 0 overlaps.
+  - An earlier run reported 41. That was the test measuring the guide while the race's buttons switched its lift on and off during loading, not a real overlap.
+
 ## Layout: guide line versus text and buttons
 
 The guide line shows how to move on, for example "Scroll to explore" or "Tap each sunflower". The test probed where it stands (bottom or top) at every step of every scene, including where it would appear if she paused. It then checked that against every visible line of text and every visible button.

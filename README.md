@@ -28,7 +28,7 @@ The whole experience uses one interaction language:
 
 ## Quality and testing
 
-Each 3D scene starts at full quality, iPhones included, and measures its own frame times; if frames run long it steps down the pixel ratio and then the most expensive effects, one stage at a time. Only one scene renders at a time. Each scene stops its render loop and releases its GPU resources when it ends, and rendering stops while the tab is hidden.
+Phones and computers get the same worlds with the same effects. The version is chosen by the GPU, not by screen size: only an old or entry-level GPU, such as the Adreno 506 in a 2017 Redmi Note 4, gets a lighter version at 1× resolution. The heavy scenes draw as close to the screen's own pixels as a budget allows (an iPhone 16 Plus about 2.6×, a retina laptop about 1.5×). Each 3D scene measures its own frame times; if frames run long it steps down the pixel ratio and then the most expensive effects, one stage at a time. Only one scene renders at a time. Each scene stops its render loop and releases its GPU resources when it ends, and rendering stops while the tab is hidden.
 
 The experience has been checked in Playwright with Chromium and with WebKit (the engine inside Safari on iPhone and iPad):
 
