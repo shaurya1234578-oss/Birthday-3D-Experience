@@ -510,6 +510,8 @@ const LOWEND=!IOS&&((navigator.deviceMemory||8)<=4||(navigator.hardwareConcurren
 /* the pixel ratio a world draws at: never more than the screen has; a phone's 3x screen gets 2x in the light scenes and 1.75x in the
    post-processed ones (crisp edges and words), a computer 2x and 1.5x; adapt() in each world steps down from there if it must */
 const DPR=c=>Math.min(window.devicePixelRatio||1,LOWEND?1:c);
+/* the heavy scenes on a computer: native sharpness on a laptop's retina screen (about 4 million rendered pixels), stepping down toward 1.5 only on very large windows; the frame-time governors step down further if the GPU falls behind */
+const DPRD=()=>DPR(Math.min(2,Math.max(1.5,Math.sqrt(4.2e6/Math.max(1,innerWidth*innerHeight)))));
 const TAPW=matchMedia('(pointer:coarse)').matches?'Tap':'Click';
 const shortL=()=>innerWidth>innerHeight&&innerHeight<560;   /* a phone on its side: no room for a guide line under a caption */
 /* ---------- golden sparkles that follow her finger everywhere, and shooting stars (one small 2D overlay, idle when nothing moves) ---------- */
@@ -988,13 +990,13 @@ function fupd(dt){const U=F.U,T=F.T+=dt*(RM?2.5:1),k=RM?0:1,g=F.grp;U.uT.value+=
  F.occ.forEach(o=>{const d=o.userData,ph=d.ph;o.position.set(d.c.x+sw*(Math.sin(t*.7+ph)*.05+Math.sin(t*1.9+ph*2)*.01),d.c.y+sw*Math.sin(t*.9+ph)*.012,d.c.z+sw*Math.sin(t*.55+ph+1)*.04);o.scale.setScalar(Math.max(.001,os*d.s))});
  fv.set(0,.5,0);g.localToWorld(fv);fv.project(F.cam);U.uGl.value.set(fv.x*.5*F.cam.aspect,fv.y*.5)}
 async function openLetter(){if(F.opened)return;F.opened=true;$('#tapb').hidden=true;$('#cap').classList.remove('on','hint');GUIDE.hush('bouquet');F.shower();
- setTimeout(()=>{if(sfb.dataset.done)return;sfb.classList.add('nudge');const lr=$('#letter').getBoundingClientRect(),port=innerHeight>innerWidth,side=!port&&lr.left>240&&lr.left<innerWidth/2+150;GUIDE.say('sfb',TAPW+' the little sunflower','tap',side?{cx:lr.left/2}:{top:port})},17000);   /* beside the letter when it fills the right of a landscape screen */
+ setTimeout(()=>{if(sfb.dataset.done)return;sfb.classList.add('nudge');const lr=$('#letter').getBoundingClientRect(),port=innerHeight>innerWidth,side=!port&&lr.left>240&&lr.left<innerWidth/2+150;GUIDE.say('sfb',TAPW+' the little sunflower'+(port?' below':''),'tap',side?{cx:lr.left/2}:{top:port})},17000);   /* beside the letter when it fills the right of a landscape screen */
  const g=F.grp,x0=g.position.x,y0=g.position.y,s0=g.scale.x,P=F.pos1,mv=tween(1900,e=>{g.position.x=x0+(P.x-x0)*e;g.position.y=y0+(P.y-y0)*e;g.scale.setScalar(s0+(P.s-s0)*e)},E.io3);
  await sleep(1100);const L=$('#letter');fitLetter();L.classList.add('open');L.focus({preventScroll:true});await mv}
-/* the whole letter is always on screen at once: the type steps down only as far as this screen needs (never below 13.5px) */
+/* the whole letter fits on screen where it can: the type steps down only as far as this screen needs, never below 14.5px (a small phone scrolls the last lines instead) */
 function fitLetter(){const L=$('#letter'),p=L.querySelector('p:not(.sign)');if(!p)return;['--lfs','--llh','--sfs','--lmg'].forEach(k=>L.style.removeProperty(k));
  let fs=parseFloat(getComputedStyle(p).fontSize),lh=1.75,mg=1.05,g=0;
- while(L.scrollHeight>L.clientHeight+1&&g++<80){if(lh>1.55)lh=Math.max(1.55,lh-.05);else if(mg>.72)mg=Math.max(.72,mg-.06);else if(fs>13.5)fs-=.5;else break;
+ while(L.scrollHeight>L.clientHeight+1&&g++<80){if(lh>1.55)lh=Math.max(1.55,lh-.05);else if(mg>.72)mg=Math.max(.72,mg-.06);else if(fs>14.5)fs-=.5;else break;
   L.style.setProperty('--lfs',fs+'px');L.style.setProperty('--llh',lh.toFixed(2));L.style.setProperty('--lmg',mg.toFixed(2)+'em');L.style.setProperty('--sfs',(fs*1.45).toFixed(1)+'px')}}
 addEventListener('resize',()=>{if(F.opened)requestAnimationFrame(fitLetter)});
 $('#tapb').addEventListener('click',()=>{if(F.key)F.key()});
@@ -1790,7 +1792,7 @@ void main(){vec2 q=vU-.5;vec3 c;
    return{bl,spec,text:spec.ps.map(p=>p[0]).join(' '),dur:cl(n*.04,1.7,5.4)*(RM?.45:1),p:0,q:0,wait:0,said:false,lay:null,mesh:null,pts:null,TU:null}})}
  /* where each block goes on screen at its camera stop, and how far in front of the camera it hangs */
  function place(){if(!W)return;geomL();const f=L.por?cl(L.w*.054,18,25):cl(Math.min(L.w*.0195,L.h*.035),19,34);
-  const top=L.pt+L.h*(L.por?.07:.08),bot=L.h-L.pb-L.h*(L.por?.06:.08),gap=Math.max(L.w*.035,24);
+  const PM=cl(L.w*.085,30,48),top=L.pt+L.h*(L.por?.07:.08),bot=L.h-L.pb-L.h*(L.por?.06:.08),gap=Math.max(L.w*.035,24);
   for(const o of B){const bl=o.bl;free(o);let x0,x1,y0,y1,by=.5,dep,pose;
    if(bl.key<0){poseAt(0,PS);pose=PS;x0=L.w*.08;x1=L.w*.92;y0=L.h*(L.por?.62:.62);y1=L.h*(L.por?.84:.86);by=.32;dep=CKD*.62}
    else{const k=KEYS[bl.key],a=kv(k),fcx=(a.cx+1)/2*L.w,fcy=(1-a.cy)/2*L.h,r=a.s*L.sh*1.06;
@@ -1798,8 +1800,8 @@ void main(){vec2 q=vU-.5;vec3 c;
     if(bl.k==='msg'&&!L.por){if(k.side==='L'){x0=Math.max(L.w*.06,36);x1=fcx-r-gap}else{x0=fcx+r+gap;x1=L.w-Math.max(L.w*.06,36)}
      const tw=Math.min(x1-x0,f*24),c=(x0+x1)/2;x0=c-tw/2;x1=c+tw/2;y0=top;y1=bot}
     else if(bl.k==='last'||bl.k==='bday'){const c=W.cst,t0=c?c.bottom+L.h*.03:L.h*.4,b0=fcy-r-L.h*.035,sp=t0+(b0-t0)*.6;
-     if(bl.k==='last'){y0=t0;y1=sp;by=.6}else{y0=sp;y1=b0;by=.4}x0=L.por?22:L.w*.18;x1=L.w-x0;dep=PS.d*.5}
-    else{x0=L.por?22:L.w*.14;x1=L.w-x0;y0=top;y1=fcy-r-L.h*.035;by=.6}}
+     if(bl.k==='last'){y0=t0;y1=sp;by=.6}else{y0=sp;y1=b0;by=.4}x0=L.por?PM:L.w*.18;x1=L.w-x0;dep=PS.d*.5}
+    else{x0=L.por?PM:L.w*.14;x1=L.w-x0;y0=top;y1=fcy-r-L.h*.035;by=.6}}
    const tw=x1-x0,lay=fitLines(o,tw,Math.max(40,y1-y0),f),pad=Math.max(...lay.lines.map(l=>l.s))*.75;
    const rw=lay.w+pad*2,rh=lay.h+pad*2,cx=(x0+x1)/2,cy=y0+(y1-y0-lay.h)*by+lay.h/2;
    /* the plane: at depth dep along the view of its stop, facing that camera, one css pixel = this many world units */
@@ -1966,7 +1968,7 @@ void main(){vec2 q=vU-.5;vec3 c;
   try{prep()}catch(e){console.error(e);return}
   const w=W,hasF=!o.instant&&typeof F!=='undefined'&&F.built&&F.cam&&F.grp;
   if(!w.stype)w.stype=QD===2?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
-  const cap=DPR(mobile?1.75:1.5);if(hasF)upDpr=R.getPixelRatio()!==cap?cap:0;else if(R.getPixelRatio()!==cap){R.setPixelRatio(cap);R.setSize(innerWidth,innerHeight)}
+  const cap=(mobile?DPR(1.75):DPRD());if(hasF)upDpr=R.getPixelRatio()!==cap?cap:0;else if(R.getPixelRatio()!==cap){R.setPixelRatio(cap);R.setSize(innerWidth,innerHeight)}
   geomL();placeSky();place();loadFonts();bind();
   if(hasF){$('#fin').classList.add('uni-away');const c=F.cam,rb=2.1*F.grp.scale.x;
    /* the seed starts as big on screen as the bouquet was, so the light simply carries on */
@@ -2212,7 +2214,8 @@ void main(){vec2 q=vU-vec2(.5,.54);q.x*=uAspect;float r=length(q);
    {const t=performance.now();buildGL();placeAll();buildMsgs();TT('particles build',t)}
    ac2=new AbortController();const o={signal:ac2.signal};
    addEventListener('resize',onResize,o);addEventListener('pointermove',onPtr,o);addEventListener('touchmove',onPtr,{signal:ac2.signal,passive:true});
-   addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')offPtr()},o);document.documentElement.addEventListener('mouseleave',offPtr,o);
+   addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')offPtr()},o);addEventListener('pointercancel',offPtr,o);
+   addEventListener('touchend',e=>{if(!e.touches.length)offPtr()},o);addEventListener('touchcancel',offPtr,o);document.documentElement.addEventListener('mouseleave',offPtr,o);
    document.addEventListener('visibilitychange',onVis,o);
    addEventListener('pointerdown',e=>{if(e.button>0)return;pressed=true;pd={x:e.clientX,y:e.clientY,t:performance.now()};onPtr(e)},o);
    /* a tap sends a ripple through the light; scrolling (or swiping) moves through the memories */
@@ -2286,17 +2289,17 @@ const GP=(()=>{
   const st=document.createElement('style');st.textContent=`
 #gp{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden;-webkit-user-select:none;user-select:none;font-family:'Titillium Web',Inter,system-ui,sans-serif;color:#f6f2ea}
 #gp .gx{position:absolute;left:0;right:0;text-align:center;padding:0 7vw;visibility:hidden;will-change:opacity,transform}
-#gp .gx::before{content:'';position:absolute;left:50%;top:50%;width:min(92vw,980px);height:220%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(2,4,12,.62),rgba(2,4,12,.32) 55%,rgba(2,4,12,0));z-index:-1;pointer-events:none}
+#gp .gx::before{content:'';position:absolute;left:50%;top:50%;width:min(92vw,980px);height:220%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(2,4,12,.72),rgba(2,4,12,.42) 55%,rgba(2,4,12,0));z-index:-1;pointer-events:none}
 #gp .tx{margin:0;text-wrap:balance}
 #gp .w{display:inline-block;opacity:0;will-change:opacity,transform}
 #gp .lines .w{display:block}
 #gp em{font-style:normal;font-weight:600;color:#ffd35a}
 #gp .kick .tx{font-weight:300;text-transform:uppercase;letter-spacing:.42em;padding-left:.42em;font-size:clamp(13px,1.5vw,21px);line-height:1.75;text-shadow:0 1px 14px rgba(0,0,0,.6)}
 #gp .kick b{font-weight:700}
-#gp .sent .tx{font-weight:300;font-size:clamp(18px,2.05vw,30px);line-height:1.42;letter-spacing:.015em;text-shadow:0 1px 16px rgba(0,0,0,.75)}
+#gp .sent .tx{font-weight:300;font-size:clamp(18px,2.05vw,30px);line-height:1.42;letter-spacing:.015em;text-shadow:0 0 2px rgba(0,0,0,.55),0 1px 16px rgba(0,0,0,.8)}
 #gp .sent.big .tx{font-size:clamp(23px,2.8vw,42px);letter-spacing:.01em}
 #gp .words .w{margin:0 .06em}
-#gp .calm .tx{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:300;font-size:clamp(21px,2.35vw,36px);line-height:1.34;letter-spacing:.005em;text-shadow:0 1px 18px rgba(0,0,0,.8)}
+#gp .calm .tx{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:300;font-size:clamp(21px,2.35vw,36px);line-height:1.34;letter-spacing:.005em;text-shadow:0 0 2px rgba(0,0,0,.5),0 1px 18px rgba(0,0,0,.85)}
 #gp .calm em{font-weight:300;color:#ffd98a}
 #gp .champ::before{width:min(96vw,1200px);height:190%}
 #gp .champ .hb{margin:0;font-weight:700;font-style:italic;font-size:clamp(34px,6.1vw,96px);line-height:1.04;letter-spacing:.005em;white-space:nowrap}
@@ -2560,7 +2563,9 @@ const GP=(()=>{
  /* the soft contact shadow under every car */
  let SHM=null;
  /* ===================== the circuit at night ===================== */
- const FOGC=new THREE.Color(0x0a0e1a),FOGD=.00095;
+ const FOGC=new THREE.Color(0x08090e),FOGD=.00095;
+ /* the sky's colour at the horizon (the city's warm glow in the haze): far ground and the feet of the towers fade into it, so the skyline stands on the land */
+ const HZGLSL='vec3 hzCol(float on){return vec3(.018,.02,.045)+vec3(.16,.08,.035)*(.45+.55*on);}';
  const FOGGLSL=`uniform vec3 uFogC;uniform float uFogD;vec3 fogit(vec3 c,float d){float f=1.-exp(-uFogD*uFogD*d*d);return mix(c,uFogC,f);}`;
  const ON=`float onoff(float a,float b){return smoothstep(a-.012,a+.012,uOn)*(1.-smoothstep(b-.012,b+.012,uOff));}`;
  function buildWorld(RC){
@@ -2656,7 +2661,7 @@ const GP=(()=>{
 
   /* ---- ground, track, kerbs, runoff, gravel ---- */
   {const g=keep(new THREE.PlaneGeometry(9000,9000,1,1));g.rotateX(-Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*900,uv.getY(i)*900);
-   const m=ground({map:grassT,color:0x5d6758,roughness:1},'grass',0,{a:.28,st:.2});const gr=new THREE.Mesh(g,m);gr.position.y=-.08;gr.receiveShadow=true;add(gr)}
+   const m=ground({map:grassT,color:0x5d6758,roughness:1},'grass',0,{a:.28,st:.2},sh=>{sh.fragmentShader=sh.fragmentShader.replace('void main() {',HZGLSL+'\nvoid main() {').replace('#include <fog_fragment>','#ifdef USE_FOG\n{float fF=1.-exp(-fogDensity*fogDensity*fogDepth*fogDepth);float hk=smoothstep(1300.,4300.,length(vWP.xz-cameraPosition.xz));gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,hzCol(uOn),hk*hk*(3.-2.*hk)),fF);}\n#endif')});const gr=new THREE.Mesh(g,m);gr.position.y=-.08;gr.receiveShadow=true;add(gr)}
   /* a ribbon along the track between two lateral offsets */
   const ribbon=(l0,l1,s0,s1,step,y0,y1,uvs,vcol)=>{const P=[],UV=[],C=[],I=[];let n=0;const o={};
    for(let s=s0;s<=s1+1e-6;s+=step){const a=typeof l0==='function'?l0(s):l0,b=typeof l1==='function'?l1(s):l1;const nl=vcol?vcol.n:2;
@@ -2841,10 +2846,10 @@ const GP=(()=>{
 
   /* ---- the city around, trees, aviation lights ---- */
   {const n=Q?320:180,g=keep(new THREE.BoxGeometry(1,1,1));g.translate(0,.5,0);
-   const m=keep(new THREE.ShaderMaterial({uniforms:{uFogC:U.uFogC,uFogD:U.uFogD},
+   const m=keep(new THREE.ShaderMaterial({uniforms:{uFogC:U.uFogC,uFogD:U.uFogD,uOn:U.uOn},
     vertexShader:'varying vec3 vW,vN;varying float vVD;void main(){vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(instanceMatrix)*normal);vec4 mv=viewMatrix*w;vVD=-mv.z;gl_Position=projectionMatrix*mv;}',
     extensions:{derivatives:true},
-    fragmentShader:FOGGLSL+'varying vec3 vW,vN;varying float vVD;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 q=(abs(vN.x)>.5?vW.zy:vW.xy)/vec2(3.,3.4);vec2 id=floor(q),f=fract(q);float b=floor(vW.x*.012)+floor(vW.z*.012)*17.,fl=h(vec2(id.y,b));float on=max(step(.88,h(id+b)),step(.93,fl)*step(.4,h(id*1.3+b)));float win=step(.14,f.x)*step(f.x,.86)*step(.28,f.y)*step(f.y,.82);vec3 wc=mix(vec3(1.,.72,.42),vec3(.7,.8,1.),step(.62,h(vec2(b,id.y*.37))));float sd=step(.5,1.-abs(vN.y));vec3 c=vec3(.009,.01,.013)+wc*(.18+.3*h(id+3.))*win*on*sd;float fw=max(fwidth(q.x),fwidth(q.y));c=mix(c,vec3(.009,.01,.013)+vec3(.9,.74,.55)*.02*sd,smoothstep(.35,.9,fw));c+=vec3(.05,.03,.017)*exp(-vW.y*.03)*sd;gl_FragColor=vec4(mix(c,vec3(.03,.032,.05),1.-exp(-vVD*.00055)),vVD);}'}));
+    fragmentShader:FOGGLSL+HZGLSL+'uniform float uOn;varying vec3 vW,vN;varying float vVD;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 q=(abs(vN.x)>.5?vW.zy:vW.xy)/vec2(3.,3.4);vec2 id=floor(q),f=fract(q);float b=floor(vW.x*.012)+floor(vW.z*.012)*17.,fl=h(vec2(id.y,b));float on=max(step(.88,h(id+b)),step(.93,fl)*step(.4,h(id*1.3+b)));float win=step(.14,f.x)*step(f.x,.86)*step(.28,f.y)*step(f.y,.82);vec3 wc=mix(vec3(1.,.72,.42),vec3(.7,.8,1.),step(.62,h(vec2(b,id.y*.37))));float sd=step(.5,1.-abs(vN.y));vec3 c=vec3(.009,.01,.013)+wc*(.18+.3*h(id+3.))*win*on*sd;float fw=max(fwidth(q.x),fwidth(q.y));c=mix(c,vec3(.009,.01,.013)+vec3(.9,.74,.55)*.02*sd,smoothstep(.35,.9,fw));c+=vec3(.05,.03,.017)*exp(-vW.y*.03)*sd;float hk=smoothstep(1300.,4300.,vVD);vec3 hc=mix(vec3(.03,.032,.05),hzCol(uOn),hk*exp(-vW.y*.018));gl_FragColor=vec4(mix(c,hc,(1.-exp(-vVD*.00055))*(.75+.25*exp(-vW.y*.03))),vVD);}'}));
    const im=new THREE.InstancedMesh(g,m,n),d=new THREE.Object3D();const tops=[];
    for(let i=0;i<n;i++){const a=rnd()*TAU,r=1300+Math.pow(rnd(),.7)*1500,h=25+Math.pow(rnd(),2.2)*230;d.position.set(Math.cos(a)*r,0,110+Math.sin(a)*r);d.rotation.set(0,rnd()*3,0);d.scale.set(30+rnd()*60,h,30+rnd()*60);d.updateMatrix();im.setMatrixAt(i,d.matrix);if(h>150)tops.push([d.position.x,h+3,d.position.z])}
    im.frustumCulled=false;add(im);
@@ -3310,9 +3315,9 @@ const GP=(()=>{
   await Promise.race([document.fonts?Promise.all(['300 20px "Titillium Web"','600 20px "Titillium Web"','700 20px "Titillium Web"'].map(f=>document.fonts.load(f).catch(()=>0))):0,sleep(1800)]);
   const t0=performance.now();
   saved={sh:R.shadowMap.enabled,st:R.shadowMap.type,tm:R.toneMapping,te:R.toneMappingExposure,dpr:R.getPixelRatio()};
-  qStep=0;{/* quality tiers: the post chain (MSAA HDR, motion blur, depth of field) is fill-bound, and after it a pixel ratio above 1.5 cannot be seen;
-     phones and low-end GPUs start lower, and adapt() steps down further while the frame time misses 60 fps */
-    const cap=DPR(mobile?1.75:1.5);if(R.getPixelRatio()!==cap)R.setPixelRatio(cap)}
+  qStep=0;{/* quality tiers: the post chain (MSAA HDR, motion blur, depth of field) is fill-bound: a computer gets its native sharpness within
+     a budget of about 4 million pixels (DPRD), phones 1.75x, low-end GPUs 1x, and adapt() steps down further while the frame time misses 60 fps */
+    const cap=(mobile?DPR(1.75):DPRD());if(R.getPixelRatio()!==cap)R.setPixelRatio(cap)}
   R.shadowMap.enabled=true;R.shadowMap.type=Q?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;R.shadowMap.autoUpdate=true;R.toneMapping=THREE.NoToneMapping;R.setClearColor(0x000000,1);
   seed=7;RC=makeRace();EV=events();ENV=makeEnv();TT('gp env',t0);await nextFrame();W=buildWorld(RC);TT('gp world',t0);await nextFrame();
   W.sc.traverse(o=>{if(o.material&&o.material.isMeshStandardMaterial&&!o.material.envMap){o.material.envMap=ENV.texture;o.material.envMapIntensity=o.material.envMapIntensity===1?.35:o.material.envMapIntensity;o.material.needsUpdate=true}});
@@ -3919,7 +3924,7 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c=(c+b*uBloom)*uE
 #voy .w>i{display:inline-block;font-style:inherit;will-change:transform,opacity}
 #voy .w>i>b{display:inline-block;font-weight:inherit}
 #voy .ld{font-style:italic;font-weight:300;font-size:1.08em;color:#ffd8ad}
-#voy .hrt{overflow:visible}#voy .hrt>i{font-style:normal;font-size:.85em}
+#voy .hrt{overflow:visible;margin-left:.1em}#voy .hrt>i{font-style:normal;font-size:.85em}#voy .greet .hrt,#voy .final .p1 .hrt{margin-left:.2em}#voy .greet .hrt>i,#voy .final .p1 .hrt>i{font-size:.74em}
 #voy .greet{text-align:center}#voy .greet .vp{font:500 3.3em/1.15 Caveat,'Segoe Script',cursive;color:#ffe2bf;letter-spacing:.01em;text-shadow:0 0 34px rgba(255,170,110,.5),0 0 3px rgba(255,236,210,.6),0 2px 12px rgba(4,4,16,.6)}
 #voy .greet .w{overflow:visible}#voy .greet::before{inset:-1.2em -1.6em}
 #voy .solo{text-align:center}#voy .solo .vp{font:italic 300 1.85em/1.4 var(--serif);text-wrap:balance;color:#fff6ea}
@@ -4060,7 +4065,7 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c=(c+b*uBloom)*uE
   await Promise.race([document.fonts?Promise.all(['italic 300 20px "Cormorant Garamond"','400 20px "Cormorant Garamond"','300 20px "Cormorant Garamond"','500 40px Caveat'].map(f=>document.fonts.load(f).catch(()=>0))):0,sleep(2500)]);
   /* the race first (it is the heavier build), hidden until the camera is through the cloud */
   gpOK=false;try{await GP.prepare();gpOK=true}catch(e){console.error(e);try{GP.abort()}catch(e2){}$('#white').style.opacity=1}
-  if(!gpOK){const cap=DPR(mobile?1.75:1.5);if(R.getPixelRatio()!==cap)R.setPixelRatio(cap);R.toneMapping=THREE.NoToneMapping}
+  if(!gpOK){const cap=(mobile?DPR(1.75):DPRD());if(R.getPixelRatio()!==cap)R.setPixelRatio(cap);R.toneMapping=THREE.NoToneMapping}
   const t0=performance.now();
   W=build(eimg);camKeys(gpOK?GP.start():null);buildText();
   U=0;time=0;qStep=0;gpOn=false;layout();update(0);

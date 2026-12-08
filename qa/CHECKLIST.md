@@ -69,6 +69,31 @@ Please do one pass on the actual phone before sharing the link. The last section
    - Cause: a more specific style rule kept the prompt visible.
    - Fix: the message now replaces the prompt.
 
+## Second pass: a first visit at phone size
+
+A slow, human-paced walk through the whole site at iPhone 16 Plus size in WebKit. It used real pauses, swipes and taps, and took about five minutes. It found these problems, now fixed:
+
+1. **Memories: a dark hole stayed in the middle of a portrait after a swipe.**
+   - Cause: the finger's push on the particles was released only on `pointerup`, which an interrupted touch never sends.
+   - Fix: it also lets go on `touchend`, `touchcancel` and `pointercancel`.
+2. **Race, opening aerial shot: the city floated above a flat blue band.**
+   - Cause: the far ground faded to a bright blue fog that matched neither the sky nor the towers.
+   - Fix: the far ground and the feet of the towers now fade into the sky's own warm city haze at the horizon, so the skyline stands on the land.
+3. **Race: words over the bright grandstand were hard to read.**
+   - Fix: a slightly darker halo behind the words, and a tight shadow on each letter.
+4. **Closing chapter: the last lines ran close to the gold scroll line on the right.**
+   - Fix: wider side margins on phones, about 37 px instead of 22 px.
+5. **Voyage greeting: the heart touched the "!".**
+   - Fix: a little space before the heart, and a slightly smaller heart, here and on the last line of the voyage.
+6. **Bouquet letter.**
+   - The guide line sits at the top on a phone (the letter fills the bottom), and now says "Tap the little sunflower below".
+   - On small phones the letter's type no longer drops below 14.5 px; the last lines scroll instead.
+   - On the iPhone 16 Plus the type is 16.5 px.
+7. **Sharper race and closing chapter on computers.**
+   - Before: both were capped at 1.5× resolution.
+   - Now: a laptop's Retina screen gets its full 2×. Very large windows stay at no less than 1.5×.
+   - The race measured a median frame of 16.7 ms and a 95th percentile of 18.6 ms at 1280×800, 1440×900 and 1920×1080 (all at 2×), without stepping down.
+
 ## Layout: guide line versus text and buttons
 
 The guide line shows how to move on, for example "Scroll to explore" or "Tap each sunflower". The test probed where it stands (bottom or top) at every step of every scene, including where it would appear if she paused. It then checked that against every visible line of text and every visible button.
