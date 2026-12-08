@@ -44,3 +44,5 @@ coverage
 # Test screenshots (qa/CHECKLIST.md is kept)
 qa/*.jpg
 qa/*.png
+qa/visit*/
+qa/errs.txt
