@@ -18,7 +18,7 @@ An interactive Three.js birthday experience with these scenes in order:
 
 Golden sparkles follow the finger or cursor throughout.
 
-**Soundtrack.** "Apocalypse" by Cigarettes After Sex (`public/music/apocalypse.mp3`, supplied by the site's owner) plays as one continuous track from the start to the end. It is a single audio element created once for the whole page, so no scene can restart it. It starts the moment the page opens where the browser allows sound without a tap, and otherwise with her first touch (Safari and Chrome require one). It fades in, keeps its place if the page has to reopen, and begins again after a short breath when the song ends. There is no music control, and it is the only sound: the race has no engine sound or SOUND button.
+**Soundtrack.** "Apocalypse" by Cigarettes After Sex (`public/music/apocalypse.mp3`, supplied by the site's owner) plays as one continuous track from the start to the end. It is a single audio element created once for the whole page, so no scene can restart it. It starts the moment the page opens where the browser allows sound without a tap, and otherwise with her first touch (Safari and Chrome require one). It fades in, keeps its place if the page has to reopen, and begins again after a short breath when the song ends. Only the song's length is fetched up front (`preload="metadata"`); the music streams once it plays. One small mute button sits quietly in the top-left corner (it remembers a mute across a reload). It is the only sound: the race has no engine sound or SOUND button.
 
 ## Moving through it
 
@@ -54,7 +54,9 @@ npm run build
 npm run preview
 ```
 
-The app has one entry point, `index.html`. Three.js comes from cdnjs, with a local fallback at `public/vendor/three-r128.min.js`. Fonts come from Google Fonts.
+The app has one entry point, `index.html`. Nothing is loaded from another server: Three.js is `public/vendor/three-r128.min.js`, and every typeface (Cormorant Garamond, Allura, DM Serif Display, Inter, Caveat and the race's Titillium Web; latin and latin-ext, from Google Fonts under the SIL Open Font License) is a `.woff2` file in `public/fonts/`, declared at the top of `index.html`. If the 3D engine cannot be read, or has not arrived after 15 s, a short card with TRY AGAIN appears instead of a black screen.
+
+If the browser takes the 3D picture away (an old phone short of graphics memory), a quiet card covers it and the picture is redrawn in place when the browser gives it back: the scene, the scroll and the song carry on. Every picture drawn once into the GPU (sky cubes, cloud and light maps) registers how to draw itself again (`rebake` in `index.html`). Only if the picture does not come back within 4 s, or is lost again within 20 s, does the page reopen at the same scene.
 
 ## Memory photos
 
