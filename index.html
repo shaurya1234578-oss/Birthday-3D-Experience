@@ -664,7 +664,7 @@ const FX=(()=>{const cv=document.createElement('canvas');cv.id='fx2';cv.setAttri
    (an iPhone ignores <audio>.volume). Its place is kept in this tab, so if the page has to reopen it carries on from the same moment. */
 const MUSIC=(()=>{const K='sk-music',VOL=.8,a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.src='music/apocalypse.mp3';
  let C=null,G=null,want=true,started=false,muted=false,vol=VOL,ok=true,pz=0,saved=null;
- try{saved=JSON.parse(sessionStorage.getItem(K)||'null');if(saved){want=saved.on!==false;muted=!!saved.m;if(saved.v>=0)vol=+saved.v}}catch(e){}
+ try{saved=JSON.parse(sessionStorage.getItem(K)||'null')}catch(e){}
  a.addEventListener('loadedmetadata',()=>{if(saved&&saved.t>0&&!started)try{a.currentTime=Math.min(saved.t,a.duration-1)}catch(e){}},{once:true});
  const box=document.createElement('div');box.id='mus';box.hidden=true;box.setAttribute('role','group');box.setAttribute('aria-label','Music');
  box.innerHTML='<button class="pp" type="button"><svg viewBox="0 0 18 18" aria-hidden="true"><g class="bars" fill="currentColor"><rect x="2" y="3" width="2" height="12" rx="1"/><rect x="6.3" y="3" width="2" height="12" rx="1"/><rect x="10.6" y="3" width="2" height="12" rx="1"/><rect x="14.9" y="3" width="2" height="12" rx="1"/></g><path class="play" d="M5 3.2v11.6c0 .5.5.8.9.5l8.6-5.8c.4-.3.4-.8 0-1L5.9 2.7C5.5 2.4 5 2.7 5 3.2z" fill="currentColor"/></svg></button>'+
@@ -691,10 +691,11 @@ const MUSIC=(()=>{const K='sk-music',VOL=.8,a=new Audio();a.preload='auto';a.set
  a.addEventListener('ended',()=>{if(!want)return;if(G)G.gain.value=0;else a.volume=0;setTimeout(()=>{if(!want)return;a.currentTime=0;a.play().then(()=>level(tg(),3)).catch(()=>ui())},1800)});
  a.addEventListener('pause',ui);a.addEventListener('play',ui);
  a.addEventListener('error',()=>{ok=false;box.hidden=true});   /* no file, no control: the experience goes on silently */
- a.addEventListener('canplay',()=>{if(ok)box.hidden=false},{once:true});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&want&&started){if(C&&C.state!=='running')C.resume().catch(()=>{});if(a.paused)a.play().catch(()=>ui())}});
  setInterval(()=>{try{sessionStorage.setItem(K,JSON.stringify({t:+a.currentTime.toFixed(1),on:want,m:muted,v:vol}))}catch(e){}},1000);
- document.body.append(box);ui();
+ ui();   /* no control on screen: the song simply plays */
+ /* the moment the page opens: a browser that allows sound without a tap plays it now (faded in); one that doesn't waits for her first touch */
+ try{a.volume=0;a.play().then(()=>{if(started)return;started=true;level(tg(),4.5);ui()}).catch(()=>{a.volume=1})}catch(e){}
  return{get el(){return a},get playing(){return started&&!a.paused},get ctx(){return C},get gain(){return G?G.gain.value:a.volume}}})();
 const GUIDE=(()=>{const el=document.createElement('div'),gl=document.createElement('i'),tx=document.createElement('span');el.id='guide';el.setAttribute('aria-hidden','true');el.append(gl,tx);document.body.append(el);
  let cur=null,shown='',sw=0;
@@ -3254,7 +3255,7 @@ const GP=(()=>{
 
  /* ---------- sound: everything synthesised in the browser ---------- */
  const AUD=(()=>{let C=null,M=null,want=true,V=[],cr=null,ch=null,wi=null,amb=null,lastU=0,lastUp=0,bw=null,bb=null;
-  try{want=localStorage.getItem('gp-sound')!=='0'}catch(e){}
+  want=false;   /* the race is silent: the soundtrack is the only sound of the experience */
   function init(){if(C)return true;const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;try{C=new A()}catch(e){return false}
    M=C.createGain();M.gain.value=0;const cp=C.createDynamicsCompressor();cp.threshold.value=-16;cp.knee.value=12;cp.ratio.value=3.5;M.connect(cp);cp.connect(C.destination);
    const n=C.sampleRate*2;bw=C.createBuffer(1,n,C.sampleRate);bb=C.createBuffer(1,n,C.sampleRate);const w=bw.getChannelData(0),b=bb.getChannelData(0);let l=0;for(let i=0;i<n;i++){const r=Math.random()*2-1;w[i]=r;l=(l+.02*r)/1.02;b[i]=l*3.5}
@@ -3298,7 +3299,7 @@ const GP=(()=>{
     if(lastU<TL.go&&u>=TL.go){boom(0,90,1.2,1)}}
    lastU=u;lastUp=0}
   function idle(dt){lastUp+=dt}
-  function toggle(){want=!want;try{localStorage.setItem('gp-sound',want?'1':'0')}catch(e){}if(want){init();resume()}master(1);return want}
+  function toggle(){return false}
   function stop(){if(!C)return;const c=C;try{M.gain.setTargetAtTime(0,c.currentTime,.2)}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},1200);C=null;V=[]}
   return{init,resume,master,frame,idle,toggle,stop,boom,crackle,get want(){return want},get woke(){return woke},get running(){return!!C&&C.state==='running'}}})();
 
@@ -3505,7 +3506,7 @@ const GP=(()=>{
   const st=document.createElement('div');st.className='st';st.innerHTML=`<small>Speed trap · #10</small><b>${Math.round(EV.v1*3.6)}<span>KM/H</span></b>`;root.append(st);
   const tg=document.createElement('div');tg.className='tg';root.append(tg);
   const bx=document.createElement('div');bx.id='gpb';const cm=document.createElement('button');cm.className='cm';cm.type='button';cm.innerHTML='<i></i><span>Cam · TV</span>';cm.setAttribute('aria-label','Camera: TV. Press to change');cm.addEventListener('click',()=>{AUD.resume();cycleCam()});
-  const sn=document.createElement('button');sn.type='button';sn.className='sn';sn.addEventListener('click',()=>{soundBtn()});bx.append(cm,sn);document.body.append(bx);gbar(true);
+  const sn=document.createElement('button');sn.type='button';sn.className='sn';sn.addEventListener('click',()=>{soundBtn()});bx.append(cm);document.body.append(bx);gbar(true);
   ui={items,lt,ltb:lt.querySelector('div'),lti:lt.querySelector('i'),st,tg,cam:cm,snd:sn,bx};paintSnd(AUD.want)}
 
  /* ---------- run ---------- */
