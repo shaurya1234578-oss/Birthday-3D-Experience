@@ -123,7 +123,16 @@ button.opt.nudge{animation:optNudge 1.3s ease-in-out 2}
 #sfb.nudge{animation:sfbNudge 2.6s ease-in-out infinite}
 @keyframes sfbNudge{0%,100%{box-shadow:0 0 0 0 rgba(255,205,70,0)}50%{box-shadow:0 0 26px 8px rgba(255,205,70,.36)}}
 #gl{touch-action:none}html{overscroll-behavior:none}
-#fail{display:none;position:fixed;inset:0;place-items:center;text-align:center;font:300 18px var(--serif);padding:24px}
+#fail{display:none;position:fixed;inset:0;place-items:center;align-content:center;gap:28px;text-align:center;font:300 18px var(--serif);padding:24px}
+/* the card that covers a lost picture while the page reopens at her scene (RCV) */
+#rcv{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;align-content:center;text-align:center;padding:24px;background:radial-gradient(120% 90% at 50% 42%,#10131f 0%,#05060b 72%);color:var(--ink);opacity:0;transition:opacity .4s ease;pointer-events:none}
+#rcv.on{opacity:1;pointer-events:auto}
+#rcv .rc-dot{width:9px;height:9px;margin-bottom:26px;border-radius:50%;background:#ffe9b8;box-shadow:0 0 18px 6px rgba(255,214,140,.42);animation:rcvP 1.7s ease-in-out infinite}
+@keyframes rcvP{50%{transform:scale(.55);opacity:.5}}
+#rcv p{margin:0;max-width:22em;font:italic 300 clamp(20px,5.4vw,26px)/1.35 var(--serif)}
+#rcv small{display:block;margin-top:12px;font:300 11px var(--sans);letter-spacing:.24em;text-transform:uppercase;opacity:.55}
+#rcv .btns{margin-top:34px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){#rcv .rc-dot{animation:none}}
 
 #fin{position:fixed;inset:0;z-index:20;pointer-events:none;color:#f6ecd6}
 #cap{position:absolute;left:0;right:0;bottom:calc(12vh + env(safe-area-inset-bottom,0px));text-align:center;opacity:0;transition:opacity 2s ease;padding:0 24px}
@@ -328,7 +337,7 @@ html,body{overscroll-behavior:none;touch-action:none}#letter{touch-action:pan-y}
 <div id="story"></div>
 <div id="ask">
 <div class="btns"><button class="opt" id="yes">YES</button><button class="opt" id="no">NO</button></div></div>
-<div id="white"></div><div id="mem"><p id="memcap" aria-live="polite"></p></div><div id="fail">This experience needs a browser with WebGL enabled.</div>
+<div id="white"></div><div id="mem"><p id="memcap" aria-live="polite"></p></div><div id="fail">This experience needs a browser with WebGL enabled.<button class="opt" type="button">TRY AGAIN</button></div>
 <div id="fin"><button id="tapb" hidden aria-label="Sunflower bouquet. Tap to see what is waiting for you"></button><div id="cap"><p>Something is waiting for you…</p><small>Tap the bouquet</small></div><div id="lw"><article id="letter" tabindex="-1" aria-label="A letter for you"><p style="--i:0">There’s a little something I’ve been wanting to tell you.</p><p style="--i:1">I’ve heard of the sunflower theory — how sunflowers turn towards the light, how they find warmth even on the cloudiest days.</p><p style="--i:2">And if I could wish for one little thing…</p><p style="--i:3">I wouldn’t want to be your sunshine.</p><p style="--i:4">I’d just want to be another sunflower beside you.</p><p style="--i:5">To stand next to you through the sunny days and the darker ones, to grow alongside you, and to make the little moments a little more beautiful.</p><p style="--i:6">No grand promises. No perfect words.</p><p style="--i:7">Just me, choosing to be there, one day at a time.</p><p class="sign" style="--i:8">A little sunflower, always wishing to bloom beside you.</p><button id="sfb" style="--i:9" aria-label="Sunflower. Tap to make it bloom"></button></article></div></div>
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="pin-name" data-state="idle">
 <div class="pin-neb"></div><div class="pin-halo"></div><canvas id="pin-fx" aria-hidden="true"></canvas>
@@ -490,7 +499,34 @@ const E={io1:t=>-(Math.cos(Math.PI*t)-1)/2,io3:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2
 const tween=(d,f,e=E.io1)=>new Promise(r=>{d=RM?d*.35:d;const s=performance.now();(function k(n){const t=Math.min(1,(n-s)/d);f(e(t),t);t<1?requestAnimationFrame(k):r()})(s)});
 const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const TT=(l,t)=>{if(window.__dbg)console.log('[t] '+l+' '+Math.round(performance.now()-t)+'ms')};   /* build timings, test shortcut only */
-let R;try{R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){const g=$('#pin');g&&g.remove();$('#fail').style.display='grid';return}
+let R;try{R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){const g=$('#pin');g&&g.remove();const f=$('#fail'),b=f.querySelector('button');f.style.display='grid';if(b)b.onclick=()=>location.reload();return}
+/* ---------- when the GPU lets go of the picture ----------
+   An old phone short of memory, or a browser taking the GPU back while the page sat in the background, can take the WebGL picture
+   away (a phone may even reload the page). She never waits in front of a black or frozen screen: a quiet card covers it at once,
+   her place (the scene, and how far into it) is kept for this tab, and the page opens again at that same scene, without the code.
+   A scene that has to reopen a second time is drawn in the light version; a third time, she can try again or skip ahead.
+   A reload she makes herself also comes back to her scene, but never counts as a failure. After the last scene, a reload starts afresh. */
+const RCV=(()=>{const K='sk-resume',FRESH=2*3600e3,ORDER=['cos','mem','voy','f','uni'];
+ const rd=()=>{try{const v=JSON.parse(sessionStorage.getItem(K)||'null');return v&&ORDER.includes(v.ch)&&Date.now()-v.t<FRESH?v:null}catch(e){return null}},
+  wr=o=>{try{sessionStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+ /* this page: a first visit (the code first) or a return to her scene; a return after a crash or a lost picture is one more attempt */
+ const prev=rd(),boot=prev?{ch:prev.ch,p:+prev.p||0,a:(prev.a||0)+(prev.c?0:1)}:null;
+ let ch=boot?boot.ch:null,p=boot?boot.p:0,a=boot?boot.a:0,gone=false,el=null,bye=false;
+ const put=c=>{if(ch&&!gone)wr({ch,p:+p.toFixed(3),t:Date.now(),a,c:c||bye?1:0})};put(0);   /* bye: the page is leaving cleanly (pagehide comes before the last visibilitychange) */
+ function save(c){if(gone||!ch)return;try{if(SCR.active){p=SCR.p;if(ch==='uni'&&p>=SCR.len-.05){ch=null;sessionStorage.removeItem(K);return}}}catch(e){}put(c)}
+ setInterval(()=>save(0),1000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save(0)});addEventListener('pagehide',()=>{bye=true;save(1)});addEventListener('pageshow',e=>{if(e.persisted)bye=false});
+ function card(msg,sub,btns){if(!el){el=document.createElement('div');el.id='rcv';el.setAttribute('role','alert');document.body.append(el)}
+  const n=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+  el.replaceChildren(...(btns?[]:[n('div','rc-dot')]),n('p','',msg),...(sub?[n('small','',sub)]:[]));
+  if(btns){const b=n('div','btns');btns.forEach(([t,f])=>{const x=n('button','opt',t);x.type='button';x.addEventListener('click',f,{once:true});b.append(x)});el.append(b)}
+  void el.offsetWidth;el.classList.add('on')}
+ R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(gone)return;save(0);gone=true;card('Just a moment…','picking up where you were');
+  let go=()=>{go=()=>{};location.reload()};R.domElement.addEventListener('webglcontextrestored',()=>setTimeout(()=>go(),250),{once:true});setTimeout(()=>go(),2500)},false);
+ return{resume:boot,safe:a>=2,
+  at(c){if(c!==ch){ch=c;p=0;a=0;put(0)}},   /* a scene begins: she has moved on, so its attempts start again */
+  choose(){const nx=ORDER[ORDER.indexOf(ch)+1];
+   return new Promise(r=>card('This part is a little heavy for this '+(matchMedia('(pointer:coarse)').matches?'phone':'device')+'.','',[['TRY AGAIN',()=>r(ch)],...(nx?[['SKIP AHEAD',()=>r(nx)]]:[])]))
+    .then(c=>{el.classList.remove('on');return c})}}})();
 /* a world reaches the GPU before it is seen, so nothing compiles or uploads mid-scroll: every material is compiled for the target it is
    really drawn into (three r128 keys a shader by that target's encoding, and compile() includes hidden objects), then every texture it
    uses is uploaded, a few per frame, so the page never freezes while it happens */
@@ -512,7 +548,7 @@ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='Mac
 const GPUN=(()=>{try{const g=R.getContext(),d=g.getExtension('WEBGL_debug_renderer_info');return String(d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER))}catch(e){return''}})();
 const GPUKNOWN=/Adreno|Mali|PowerVR|Immortalis|Xclipse|Apple|NVIDIA|GeForce|Radeon|AMD|Intel/i.test(GPUN);
 const WEAKGPU=/Adreno[^\d]*([2-5]\d\d|60\d|61[0-3])\b|Mali-(4\d\d|T\d+|G(31|51|52|57|71|72))\b|PowerVR|SGX|Intel[^,]*HD Graphics [2-5]\d\d\b|SwiftShader|llvmpipe/i.test(GPUN);
-const LOWEND=!IOS&&(WEAKGPU||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=(GPUKNOWN?1:4));
+const LOWEND=RCV.safe||(!IOS&&(WEAKGPU||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=(GPUKNOWN?1:4)));   /* RCV.safe: this scene already had to reopen twice */
 /* the pixel ratio a world draws at: never more than the screen has; a phone's 3x screen gets 2x in the light scenes and 1.75x in the
    post-processed ones (crisp edges and words), a computer 2x and 1.5x; adapt() in each world steps down from there if it must */
 const DPR=c=>Math.min(window.devicePixelRatio||1,LOWEND?1:c);
@@ -567,7 +603,7 @@ const SCR=(()=>{
  rail.id='scr';rail.append(bar);rail.setAttribute('aria-hidden','true');document.body.append(rail);
  const coarse=matchMedia('(pointer:coarse)').matches,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
  const FRIC=RM?5:1.9,TOUCH=1.25,VMAX=9;   /* flick friction (per second), screens per screen-height of finger travel, fastest glide */
- let A=null,p=0,pT=0,v=0,mode=0,auto=null,raf=0,last=0,lastN=-1,idle=0,tch=null,pend=0,pendT=0,carry=null,lastP=NaN,barV=-1,hintOn=false,hintTop=false;
+ let A=null,p=0,pT=0,v=0,mode=0,auto=null,raf=0,last=0,lastN=-1,idle=0,tch=null,pend=0,pendT=0,carry=null,lastP=NaN,barV=-1,hintOn=false,hintTop=false,RSP=null;
  /* the scroll guide: "explore" until she has moved in this world, "keep" after that */
  const hintTxt=()=>A.hintText||(A.p0===-99?(coarse?'Keep swiping':'Keep scrolling'):(coarse?'Swipe up to explore':'Scroll to explore')),
   hintSet=on=>{hintOn=on;if(on&&A){hintTop=!!(A.top&&A.top(p));GUIDE.say('scroll',hintTxt(),coarse?'swipe':'wheel',{dark:!!A.dk,top:hintTop})}else GUIDE.hush('scroll')};
@@ -626,13 +662,17 @@ const SCR=(()=>{
    else if(fresh&&c.v>.05){v=Math.min(c.v,VMAX);mode=3}
    else if(fresh&&c.over>.02){pT=Math.min(A.len,c.over);mode=1}
    if(now()-pendT<1500&&pend>0){pT=Math.min(A.len,Math.max(pT,p)+pend);if(mode!==2&&mode!==3)mode=1}pend=0;
+   /* the page reopened at this scene (RCV): straight back to her place */
+   const rs=RSP&&RSP.k===A.rk?RSP:null;if(rs)RSP=null;
+   if(rs&&rs.p>0){p=pT=cl(rs.p,0,Math.max(0,Math.min(lim(),A.len-.05)));v=0;mode=0;A.p0=-99}
    /* a world that opens on pure white starts moving by itself, a little, so the screen is never simply waiting */
-   if(A.lead&&mode===0)this.to(A.lead,A.leadT||2.2,true);
+   else if(A.lead&&mode===0)this.to(A.lead,A.leadT||2.2,true);
    if(!raf){last=now();raf=requestAnimationFrame(tick)}lastN=-1;A.update(p,0);lastP=p},
   end(){stopAuto();A=null;pendT=now();pend=0;rail.classList.remove('on');hintSet(false)},
   /* glide to a position by itself (the YES button, the end of the letter); any touch, wheel or key takes over again */
   to(x,d,soft){if(!A)return Promise.resolve(false);stopAuto();return new Promise(r=>{auto={a:p,b:cl(x,0,A.len),t:0,d:Math.max(.05,RM?d*.4:d),res:r,soft};mode=0;v=0})},
   hold(h){if(!A)return;A.hold=!!h;if(h){mode=0;v=0;pT=p;stopAuto();hintSet(false)}},
+  resumeAt(k,x){RSP={k,p:+x||0}},   /* the next world that begins with this key (rk) opens at x, not at its start */
   dark(v){if(A)A.dk=!!v;rail.classList.toggle('lt',v);if(hintOn)hintSet(true)},
   sync,
   get p(){return p},get active(){return!!A},get moving(){return mode!==0||!!auto},get len(){return A?A.len:0},get rail(){return A?A.rail:null},
@@ -1016,7 +1056,7 @@ const sfb=$('#sfb');sfb.addEventListener('click',()=>{sfb.dataset.done=1;sfb.cla
   d.style.setProperty('--dx',(rn(60,260)*(Math.random()<.5?-1:1))+'px');d.style.setProperty('--dy',rn(120,420)+'px');d.style.setProperty('--r',rn(-300,300)+'deg');d.style.setProperty('--d',rn(3.6,5.4)+'s');d.style.animationDelay=rn(0,.7)+'s';
   document.body.appendChild(d);setTimeout(()=>d.remove(),6500)}
  setTimeout(()=>sfb.classList.remove('bloom'),3800)});
-async function finale(){try{if(!F.built)buildFinale()}catch(e){console.error(e);return}
+async function finale(){RCV.at('f');try{if(!F.built)buildFinale()}catch(e){console.error(e);return}
  F.on=true;const cn=R.domElement,g=$('#gl'),U=F.U,cap=$('#cap'),cp=cap.querySelector('p'),cs=cap.querySelector('small'),tb=$('#tapb'),
   until=s=>new Promise(r=>{(function w(){F.T>=s?r():setTimeout(w,100)})()}),pause=ms=>new Promise(r=>setTimeout(r,ms)),txt0=[cp.textContent,cs.textContent,tb.getAttribute('aria-label')];
  R.toneMapping=THREE.NoToneMapping;R.toneMappingExposure=1;R.setClearColor(0x000000,1);cn.style.transition='';cn.style.opacity=1;flay();F.T=0;tb.style.pointerEvents='none';
@@ -1974,7 +2014,7 @@ void main(){vec2 q=vU-.5;vec3 c;
   addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.metaKey&&!e.ctrlKey)replay()},o);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0}else if(running&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}},o)}
  /* the chapter begins: o.instant (a test shortcut) skips the hand-over from the bouquet */
- function start(o){if(started)return;started=true;o=o||{};
+ function start(o){if(started)return;started=true;o=o||{};RCV.at('uni');if(o.p>0)o.u=o.p*SPD;   /* o.p: a scroll position (the page reopened here, RCV) */
   try{prep()}catch(e){console.error(e);return}
   const w=W,hasF=!o.instant&&typeof F!=='undefined'&&F.built&&F.cam&&F.grp;
   if(!w.stype)w.stype=QD===2?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
@@ -2215,7 +2255,7 @@ void main(){vec2 q=vU-vec2(.5,.54);q.x*=uAspect;float r=length(q);
   geo=mat=bg=scn=cam0=null;st=pair=null;photos=[];msgEls=[];jit=starN=starC=dustN=dustC=burstC=null;
   if(memEl)memEl.remove();if(glEl)glEl.style.zIndex=''}                          /* #white (opaque) now sits above the canvas again */
 
-  async function play(){
+  async function play(){RCV.at('mem');
    if(!LIST.length)return;
    await prepare();if(!photos.length)return;
    const mk=(col,size,gain,even=0)=>({pos:new Float32Array(T*3),col,size,gain,even,ctr:[0,0,2,0]});
@@ -2257,7 +2297,7 @@ void main(){vec2 q=vU-vec2(.5,.54);q.x*=uAspect;float r=length(q);
     const dur=s=>s.t==='form'?(s.k?(photos[s.k].cfg.morph||TM.morph):TM.form):s.t==='hold'?readT(s.k):TM.dissolve,
      readT=k=>{const c=photos[k].cfg,m=c.message,n=(Array.isArray(m)?m.join(' '):m||'').split(/\s+/).filter(Boolean).length;return Math.max(c.hold||TM.hold,n/3.2+2.2)},
      pace=u=>{if(u<EM)return EM/(TM.emerge+TM.drift);const s=segs.find(x=>u<x.b);return s?(s.b-s.a)/dur(s):.5};
-    SCR.begin({len:LEN,play:pace,update(u){
+    SCR.begin({rk:'mem',len:LEN,play:pace,update(u){
      if(u<EM){const k=u/EM;if(cur!==-2){cur=-2;setPair(st.dust,st.dust,true)}
       U2.uF.value=0;U2.uLoose.value=0;U2.uDrift.value=1;U2.uWhite.value=1-sm(.1,1,k);U2.uBg.value=1-io(k);gainMul=1.3-.3*k;U2.uSwirl.value=1.5*sw;U2.uDepth.value=.4*sw;
       U2.uCam.value.set(0,0,.9);show(-1);capt(-1);hold(false);SCR.dark(k<.55);return}
@@ -4076,7 +4116,7 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c=(c+b*uBloom)*uE
   if(gpOK){if(handover)GP.finish();else GP.abort()}gpOK=gpOn=false;
   if(W){W.dispose();W=null}if(root){root.remove();root=null}if(styleEl){styleEl.remove();styleEl=null}S=[];imgs=null;
   if(!handover){$('#white').style.opacity=1;document.body.style.background='#fff'}}
- async function play(){
+ async function play(){RCV.at('voy');
   if(!SC.length)return GP.play();
   $('#white').style.opacity=1;document.body.style.background='#fff';
   const list=ids(),all=await Promise.all(preload());imgs=new Map();list.forEach((id,k)=>{if(all[k])imgs.set(id,all[k])});const eimg=all.slice(list.length);
@@ -4094,7 +4134,7 @@ void main(){vec3 c=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb;c=(c+b*uBloom)*uE
   bind();running=true;last=performance.now();raf=requestAnimationFrame(frame);dts=[];
   if(window.__dbg)window.__dbg.VOY={get U(){return U},W:()=>W,CUT,EF,earthPose,nearPose,get gpOn(){return gpOn},get L(){return L},get qStep(){return qStep},go:(u,d)=>SCR.to(toP(u),d)};
   const wh=$('#white');wh.style.transition='opacity 2.4s ease';requestAnimationFrame(()=>{wh.style.opacity=0;document.body.style.background='#000'});setTimeout(()=>{wh.style.transition=''},2500);
-  await new Promise(res=>{SCR.begin({len:gpOK?CUT/SPD+GP.len:CUT/SPD,update:v=>{U=fromP(v)},top:v=>{const w=fromP(v);return gpOK&&w>CUT&&GP.low(w-CUT)},hintAt:2.6,rail:[0,1],lead:.9,leadT:3.2,dark:false,onEnd(){SCR.end();res()}})});
+  await new Promise(res=>{SCR.begin({rk:'voy',len:gpOK?CUT/SPD+GP.len:CUT/SPD,update:v=>{U=fromP(v)},top:v=>{const w=fromP(v);return gpOK&&w>CUT&&GP.low(w-CUT)},hintAt:2.6,rail:[0,1],lead:.9,leadT:3.2,dark:false,onEnd(){SCR.end();res()}})});
   const ok=gpOK;stop(true);if(!ok){$('#white').style.opacity=1;document.body.style.background='#fff'}return ok}
  return{play,preload,abort:()=>stop(false)}})();
 /* ===================== VOYAGE END ===================== */
@@ -4287,7 +4327,7 @@ function createPinGate(api){
 const setPush=k=>{if(RM)return;pushK=k;cam.fov=40-7*k;cam.updateProjectionMatrix()};
 /* testing only, and only on this computer (localhost): ?gallery=f1 opens straight into the Grand Prix, ?gallery opens straight into the gallery, ?gallery=mem plays the memory particles first, ?gallery=garden opens the sunflower field, ?gallery=full skips only the PIN */
 const DEVG=/^(localhost|127\.0\.0\.1|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|192\.0\.0\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[\w-]+\.local)$/.test(location.hostname)   /* test shortcut: this computer or the home network only */?new URLSearchParams(location.search).get('gallery'):null;
-if(DEVG!==null){const g=$('#pin');if(g)g.remove()}
+if(DEVG!==null||RCV.resume){const g=$('#pin');if(g)g.remove()}   /* reopening at her scene (RCV): the code was already given in this tab */
 if(DEVG!==null)window.__dbg={SCR,F,GUIDE};   /* test shortcut only: lets an automated run read the scroll */
 const gate=createPinGate({tween,sleep,E,RM,mobile,getStars:()=>U.uA.value,setStars:v=>{U.uA.value=v},setPush,onFrame:fn=>{frameHook=fn}});
 
@@ -4386,16 +4426,25 @@ const COS=(()=>{
  let yesGo=false,blkT=0;
  function block(){if(!askOn||busy)return;const n=performance.now();if(n-blkT<2600)return;blkT=n;yes.classList.remove('nudge');void yes.offsetWidth;yes.classList.add('nudge')}
  yes.addEventListener('animationend',e=>{if(e.animationName==='optNudge')yes.classList.remove('nudge')});
- function start(){SCR.begin({len:LEN,update:set,play:pace,max:()=>yesGo?LEN:ASK,onBlock:block,onEnd(){SCR.end();journey()}})}
+ function start(){RCV.at('cos');SCR.begin({rk:'cos',len:LEN,update:set,play:pace,max:()=>yesGo?LEN:ASK,onBlock:block,onEnd(){SCR.end();journey()}})}
  return{start,set,LEN,yes(){yesGo=true}}})();
 
 /* ---------- timeline ---------- */
 (async()=>{
- await gate.unlocked;Promise.all(MEM.preload()).then(()=>VOY.preload());   /* her two memory photos first, then the letter's and the Earth's */
- if(DEVG!==null&&DEVG!=='full'){cancelAnimationFrame(raf);done=true;$('#white').style.opacity=1;document.body.style.background='#fff';setTimeout(()=>{if(!F.built)try{buildFinale()}catch(e){console.error(e)}},700);
-  if(DEVG==='mem')await MEM.play().catch(e=>{console.error(e);MEM.abort()});
-  if(DEVG==='f1')F.dark=await GP.play().catch(e=>{console.error(e);GP.abort();return false});
-  else if(DEVG!=='garden')F.dark=await VOY.play().catch(e=>{console.error(e);VOY.abort();return false});
+ await gate.unlocked;
+ /* the page reopened at her scene (the picture was lost, the browser reloaded the page, or she did): straight back to it, without
+    the code; on a third try at the same scene she chooses whether to try again or skip ahead (RCV) */
+ const RS=RCV.resume;let go=RS?RS.ch:null,at=RS?RS.p:0;
+ if(RS&&RS.a>=3){const c=await RCV.choose();if(c!==go){go=c;at=0}}
+ if(go==='cos'||go==='mem'||go==='voy')SCR.resumeAt(go,at);
+ if(!go||go==='cos'||go==='mem')Promise.all(MEM.preload()).then(()=>VOY.preload());   /* her two memory photos first, then the letter's and the Earth's */
+ const route=go&&go!=='cos'?go:DEVG!==null&&DEVG!=='full'?DEVG:null;
+ if(route){cancelAnimationFrame(raf);done=true;const wh=$('#white');wh.style.opacity=1;document.body.style.background='#fff';
+  if(route==='uni'){await nextFrame();await nextFrame();UNI.start({instant:true,p:at});tween(1400,e=>{wh.style.opacity=(1-e).toFixed(3)});return}
+  setTimeout(()=>{if(!F.built)try{buildFinale()}catch(e){console.error(e)}},700);
+  if(route==='mem')await MEM.play().catch(e=>{console.error(e);MEM.abort()});
+  if(route==='f1')F.dark=await GP.play().catch(e=>{console.error(e);GP.abort();return false});
+  else if(route!=='garden'&&route!=='f')F.dark=await VOY.play().catch(e=>{console.error(e);VOY.abort();return GP.play().catch(e2=>{console.error(e2);GP.abort();return false})});
   finale();return}
  {const k0=pushK;if(k0>0)tween(5200,e=>setPush(k0*(1-e)))}
  const a0=U.uA.value;tween(3200,t=>U.uA.value=a0+(1-a0)*t);

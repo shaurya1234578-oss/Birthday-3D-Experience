@@ -156,6 +156,41 @@ The other worlds did the same thing:
   - With Google Fonts blocked (fallback fonts), the phone-size voyage also has 0 overlaps.
   - An earlier run reported 41. That was the test measuring the guide while the race's buttons switched its lift on and off during loading, not a real overlap.
 
+## Recovery: when the phone's GPU drops the picture
+
+An old phone short of memory, or a browser taking the GPU back while the page was in the background, can take the 3D picture away. Before this, the screen stayed black or frozen.
+
+**What happens now:**
+1. A calm card covers the screen at once: "Just a moment… picking up where you were".
+2. The page reopens at the same scene and the same point in it, without the code. Her place is kept for this browser tab only.
+3. If the same scene has to reopen a second time, it opens in the light version (1× resolution, lighter effects).
+4. A third time, she chooses **TRY AGAIN** or **SKIP AHEAD**. There is no skip in the closing chapter, because nothing comes after it.
+
+**Other rules:**
+- If the browser itself reloads a crashed page (iPhones do this when memory runs out), it comes back to her scene in the same way.
+- A reload she makes herself also returns to her scene, but never counts as a failure.
+- After the last scene has played, or two hours later, a reload starts afresh with the code.
+- If the browser refuses 3D entirely, the "needs WebGL" screen now has a TRY AGAIN button.
+
+**Tested** by forcing the GPU to drop the picture, at iPhone size, 0 errors in every run:
+
+| Where | Engine | Result |
+|---|---|---|
+| Race (position 58.17 of 93.83) | Chromium, WebKit | Card shown. Reopened at exactly 58.17, 2.64× resolution, no code screen |
+| Memories | Chromium | Reopened in the memories at the same point (they play on by themselves) |
+| Opening | Chromium | Reopened at the same point of the night |
+| Bouquet | Chromium | Reopened on the bouquet |
+| Closing chapter | Chromium | Reopened at the same point, 2.64×. At the very end the saved place is cleared |
+| Lost three times in the race | Chromium | 2nd retry at 1×. 3rd: the choice card; SKIP AHEAD opened the bouquet |
+| Her own reload | Chromium | Back at her place, not counted as a failure |
+| Reopening the live page with a saved place | Chromium, WebKit | No code screen; the voyage opens |
+
+**Checked again after this change:**
+- A first visit still shows the code, and nothing is saved before it is entered.
+- A wrong code is still refused (WebKit, Chromium).
+- Full journeys from the opening to the end of the closing chapter, with NO tapped four times first: WebKit at iPhone size, and Chromium at 1440×900. Both had 0 errors.
+- The closing chapter on the old-GPU spoof: median frame 16.7 ms, 95th percentile 17.2 ms.
+
 ## Layout: guide line versus text and buttons
 
 The guide line shows how to move on, for example "Scroll to explore" or "Tap each sunflower". The test probed where it stands (bottom or top) at every step of every scene, including where it would appear if she paused. It then checked that against every visible line of text and every visible button.
