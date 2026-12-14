@@ -11,7 +11,7 @@ const CSS = `
 #mc-moon .g{position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(214,222,255,.34) 0%,rgba(186,176,255,.12) 38%,rgba(160,150,255,0) 70%);
  animation:mcGlow 6.5s ease-in-out infinite;transition:transform .5s ease,opacity .5s ease}
 #mc-moon .b{position:absolute;inset:4px;border-radius:50%;overflow:hidden;
- background:#c9ccd6 url("moon/moon_color.jpg") 50% 50%/112% auto no-repeat;
+ background:#c9ccd6 url("moon/moon_color.jpg") 50% 50%/auto 118% no-repeat;
  box-shadow:inset -7px -6px 12px rgba(8,10,24,.78),inset 3px 3px 6px rgba(255,255,255,.35),0 0 0 1px rgba(255,255,255,.08),0 6px 18px rgba(0,0,6,.55),0 0 22px rgba(205,212,255,.32);
  transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease}
 #mc-moon .b::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.26),rgba(255,255,255,0) 46%),

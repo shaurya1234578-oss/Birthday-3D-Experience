@@ -92,7 +92,7 @@ html.mc-open{overflow:hidden}
   padding:calc(env(safe-area-inset-top,0px) + 56px) 20px calc(env(safe-area-inset-bottom,0px) + 28px)}
 .mc-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:2}
 .mc-pick-head{text-align:center;margin:0 0 34px}
-.mc-emblem{width:66px;height:66px;margin:0 auto 18px;border-radius:50%;position:relative;background:url("/moon/moon_color.jpg") 50%/115% no-repeat,#c9ccd6;
+.mc-emblem{width:66px;height:66px;margin:0 auto 18px;border-radius:50%;position:relative;background:url("/moon/moon_color.jpg") 50%/auto 118% no-repeat,#c9ccd6;
   box-shadow:inset -10px -8px 16px rgba(6,8,22,.8),0 0 50px rgba(205,212,255,.3),0 0 0 1px rgba(255,255,255,.06)}
 .mc-emblem i{position:absolute;inset:-18px;border-radius:50%;border:1px solid rgba(214,220,255,.12);animation:mcOrbit 14s linear infinite}
 .mc-emblem i::after{content:"";position:absolute;top:50%;left:-3px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
@@ -221,7 +221,7 @@ html.mc-open{overflow:hidden}
 .mc-empty h3{font:500 26px/1.2 var(--display);text-wrap:balance}
 .mc-empty p{color:var(--ink3);font-size:14px;text-wrap:balance}
 .mc-empty .mc-pill{margin-top:10px}
-.mc-hello-moon{width:84px;height:84px;margin-bottom:12px;border-radius:50%;background:url("/moon/moon_color.jpg") 50%/115% no-repeat,#c9ccd6;
+.mc-hello-moon{width:84px;height:84px;margin-bottom:12px;border-radius:50%;background:url("/moon/moon_color.jpg") 50%/auto 118% no-repeat,#c9ccd6;
   box-shadow:inset -14px -10px 22px rgba(6,8,22,.82),0 0 70px rgba(205,212,255,.3);animation:mcFloat2 7s ease-in-out infinite}
 @keyframes mcFloat2{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 
