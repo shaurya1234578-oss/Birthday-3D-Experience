@@ -11,5 +11,10 @@
   },
   "devDependencies": {
     "vite": "^8.3.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.109.0",
+    "emoji-picker-element": "^1.30.2",
+    "emoji-picker-element-data": "^1.9.0"
   }
 }

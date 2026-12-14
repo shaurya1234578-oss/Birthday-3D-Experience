@@ -771,6 +771,8 @@ const MUSIC=(()=>{const K='sk-music',VOL=.8,a=new Audio();a.preload='metadata'; 
  ui();   /* no control on screen: the song simply plays */
  /* the moment the page opens: a browser that allows sound without a tap plays it now (faded in); one that doesn't waits for her first touch */
  try{starting=true;a.volume=0;a.play().then(()=>{starting=false;if(started)return;started=true;level(tg(),4.5);ui()}).catch(()=>{starting=false;a.volume=1})}catch(e){starting=false}
+ /* the private chat opens over the story: the song steps back to a murmur, and comes back when she returns */
+ addEventListener('chat:open',()=>{if(started)level(muted?0:vol*.18,1.2)});addEventListener('chat:close',()=>{if(started&&want)level(tg(),1.8)});
  return{get el(){return a},get playing(){return started&&!a.paused},get ctx(){return C},get gain(){return G?G.gain.value:a.volume}}})();
 {const wh=document.getElementById('white');let off=0;   /* #white.hold while the white is fully up; the light fades out with the white itself */
  new MutationObserver(()=>{const v=parseFloat(wh.style.opacity)||0;document.documentElement.classList.toggle('wup',v>=.5);if(v>=.99){clearTimeout(off);wh.classList.add('hold')}else if(v<=.01){clearTimeout(off);off=setTimeout(()=>wh.classList.remove('hold'),2800)}})
@@ -828,6 +830,7 @@ const SCR=(()=>{
  addEventListener('touchend',te,{passive:true});addEventListener('touchcancel',()=>{tch=null;if(mode===2)mode=1},{passive:true});addEventListener('keydown',key);
  /* one step of the physics; every world calls this at the start of its own frame, so what it draws is never a frame behind */
  function sync(n){if(n===undefined||n===lastN)return;const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;lastN=n;if(!A)return;
+  if(window.__chatOpen)return;   /* the private chat is open over the story: it waits, exactly where she left it */
   if(auto){auto.t+=dt;const k=Math.min(1,auto.t/auto.d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;p=auto.a+(auto.b-auto.a)*e;pT=p;if(k>=1){const r=auto.res;auto=null;mode=0;r&&r(true)}}
   else if(A.play&&mode===0){if(now()-A.ut>1400){const r=A.play(p);A.spd+=(r-A.spd)*(1-Math.exp(-dt*4));p+=A.spd*dt;pT=p}}
   else if(mode===1||mode===2){const K=mode===2?(RM?40:30):(RM?16:10);p+=(pT-p)*(1-Math.exp(-dt*K));if(Math.abs(pT-p)<2e-4){p=pT;if(mode===1)mode=0}}
@@ -4671,6 +4674,7 @@ const COS=(()=>{
 /* ---------- timeline ---------- */
 (async()=>{
  await gate.unlocked;
+ window.__siteUnlocked=true;dispatchEvent(new Event('site:unlocked'));   /* the moon in the corner (Our Little Universe) appears only after the code */
  /* the page reopened at her scene (the picture was lost, the browser reloaded the page, or she did): straight back to it, without
     the code; on a third try at the same scene she chooses whether to try again or skip ahead (RCV) */
  const RS=RCV.resume;let go=RS?RS.ch:null,at=RS?RS.p:0;
@@ -4691,4 +4695,6 @@ const COS=(()=>{
  COS.start();   /* the scroll is hers from the moment the code opens */
 })();
 })();
-</script></body></html>
+</script>
+<script type="module" src="/src/chat/entry.js"></script>
+</body></html>

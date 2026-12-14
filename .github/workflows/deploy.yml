@@ -21,6 +21,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # Our Little Universe (the private chat). Both values are public by design (the anon key is a publishable key;
+          # row-level security protects the data). Set them under Settings > Secrets and variables > Actions > Variables.
+          # Left unset, the chat builds in its device-only preview mode.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - run: touch dist/.nojekyll && rm -f dist/photos/README.md
       - uses: actions/upload-pages-artifact@v3
         with:
