@@ -44,3 +44,6 @@ qa/*.png
 qa/visit*/
 qa/errs.txt
 
+
+# local backups made while editing
+_backups/
