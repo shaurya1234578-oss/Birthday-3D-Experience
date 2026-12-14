@@ -50,7 +50,24 @@ function addMoon() {
   document.body.append(btn);
   requestAnimationFrame(() => requestAnimationFrame(() => btn.classList.add('on')));
   /* nothing else of the chat loads until she taps the moon (or arrives from a sign-in link / a ?chat bookmark) */
-  if (/[?&]chat\b/.test(location.search) || /[?&](code|error_description)=/.test(location.search)) setTimeout(open, 400);
+  if (/[?&]chat\b/.test(location.search) || /[?&](code|error_description)=/.test(location.search)) {
+    setTimeout(open, 400);
+    /* the address goes back to plain, so a later reload does not reopen the chat on its own */
+    try { const u = new URL(location.href); if (u.searchParams.has('chat') || u.searchParams.has('mcv')) { u.searchParams.delete('chat'); u.searchParams.delete('mcv'); history.replaceState(history.state, '', u); } } catch (e) { /* old browser */ }
+  }
+}
+
+/* A page kept from before an update (a phone, or the Instagram browser, can hold it for a while) asks for chat files that the
+   update replaced, and the import fails. Then the page reloads itself once, fresh, and opens the chat straight away: the site
+   brings her back to the scene she was in without the code (RCV). Never more than once in two minutes, so it cannot loop. */
+function reloadFresh() {
+  let last = 0;
+  try { last = +sessionStorage.getItem('mc-fresh') || 0; } catch (e) { /* private mode */ }
+  if (Date.now() - last < 120000) return false;
+  try { sessionStorage.setItem('mc-fresh', String(Date.now())); } catch (e) { return false; }
+  const u = new URL(location.href); u.searchParams.set('chat', '1'); u.searchParams.set('mcv', Date.now().toString(36));
+  location.replace(u.href);
+  return true;
 }
 
 function load() {
@@ -68,8 +85,11 @@ async function open() {
   btn.classList.add('away');
   window.__chatOpen = true; dispatchEvent(new Event('chat:open'));
   requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add('go')));
+  let m = null;
+  try { [m] = await Promise.all([load(), new Promise(r => setTimeout(r, 650))]); }
+  catch (e) { console.error(e); if (navigator.onLine !== false && reloadFresh()) return; }   /* the veil stays up while the page reloads */
   try {
-    const [m] = await Promise.all([load(), new Promise(r => setTimeout(r, 650))]);
+    if (!m) throw new Error('chat code could not be loaded');
     await m.open({ x, y, onClose: close, setBadge });
   } catch (e) {
     console.error(e);
