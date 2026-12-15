@@ -8,24 +8,23 @@ the emoji data and the database client load when the moon is tapped.
 The site is built with the repository variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the publishable
 key, public by design). Without them the chat runs in *preview* mode: stored in one browser only.
 
-## How a phone knows who it belongs to (no login, no email, no password)
+## Opening the chat: tap your name (no login, no link, no password)
 
-* Every browser signs itself in invisibly (Supabase anonymous sign-in). That alone gives access to **nothing**.
-* A device becomes Sakshi's or Shaurya's once, by opening that person's **personal link**
-  (`…/Birthday-3D-Experience/#pair=<secret>`). The secret is 256 random bits; the database keeps only its SHA-256.
-  It sits after `#`, so it is never sent to any server, and the page removes it from the address bar at once.
-* After that the device opens the chat straight away, every time. Tapping a name on the profile screen is only a
-  choice on screen: a device that is not linked to that person is asked for their link and sees nothing.
-* Every rule lives in the database (row-level security): a device can read the chat only if it is linked to one of
-  the two members, can post only as the person it is linked to, and can change or unsend only that person's messages.
-* **Another device:** in the chat, *ⓘ → Devices → Link another device* makes a one-time link (30 minutes, single use).
-  Or open the personal link on the new device. *Devices* also shows every linked device, with *Remove*.
-* **Lost phone:** remove it from *Devices* on another device. Lost every device: open the personal link again.
-* **A link leaked:** run `npm run chat:links`, run the SQL it prints in the Supabase SQL Editor (it cancels the old
-  links), and open the new links once on each phone. The links are written to `_private/pairing-links.txt`, which is
-  never committed. Keep the links somewhere safe (a password manager or a private note).
-* iPhone Safari may clear a site's stored data if the site is not opened for about 7 days. If that happens, the phone
-  asks for the link again: open the personal link once more and everything is there.
+Open the site → enter the birthday code → tap the moon → tap **Sakshi** or **Shaurya** → chat.
+
+* The device remembers the choice: next time the moon opens straight into the chat. *ⓘ → Switch profile* changes it.
+* Behind it, every browser signs itself in invisibly (Supabase anonymous sign-in), and tapping a name links that
+  browser to that person (`claim_profile`, migration `20261215010000_tap_to_enter.sql`). The database then stamps
+  every message with that person: a changed request cannot post as the other person, edit or unsend their messages,
+  and a browser that has not chosen a name sees nothing.
+* **The limitation, plainly:** choosing a name is not proof of who you are. Anyone who gets past the birthday code
+  on the site can tap either name and read or write the chat as that person. The birthday code is checked inside
+  the page, so it is not real security either. If that ever matters, the personal links (below) are the safer way,
+  and `claim_profile` can simply be removed to go back to links only.
+* Personal links still work (`…/#pair=<secret>`, made by `npm run chat:links`, kept in `_private/`), and
+  *ⓘ → Devices* lists every device that has opened the chat.
+* iPhone Safari may clear a site's stored data if the site is not opened for about 7 days; then the moon shows the
+  two names again: tap yours and everything is there.
 
 ## What is stored, and where
 

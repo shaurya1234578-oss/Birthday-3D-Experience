@@ -39,6 +39,7 @@ export async function open(o) {
   const pairing = be.takePairing ? be.takePairing() : {};
   if (pairing.paired && be.me && !(S && S.me && S.me.id === be.me.id)) { await enterAs(be.me); toast(`This device is now linked to ${be.me.name}`); }
   else if (S && S.me) { showShell(); S.open = true; afterOpen(); }
+  else if (be.mode === 'supabase' && be.me && !pairing.error) { await enterAs(be.me); }      /* this device already chose: straight in */
   else { showPick(); if (pairing.error) showPairing(null, pairing.error.message); }
   root.focus({ preventScroll: true });
 }
@@ -108,7 +109,7 @@ function showPick() {
       h('p', null, h('span', { html: moonSVG(phase.f, 16) }), ` ${phase.name} tonight · a sky for two`)),
     h('div.mc-cards', null, card('sakshi', 'Sakshi', 'the birthday girl'), card('shaurya', 'Shaurya', 'made this little universe')),
     h('p.mc-pick-note', { text: be && be.mode === 'supabase'
-      ? (be.me ? `This device is linked to ${be.me.name}.` : 'Choosing a profile is not a password: each phone or computer is linked once with a personal link, then it opens straight in.')
+      ? (be.me ? `This device opens as ${be.me.name}. Tap the other name to switch.` : 'Tap your name to start chatting. This device will remember it.')
       : 'Preview: the chat is not connected to its database yet, so messages stay on this device. Try both profiles in two tabs.' }),
     E.auth = h('div.mc-auth'));
 }
@@ -126,9 +127,15 @@ async function pickProfile(handle, cardEl) {
   if (!be) return;
   $$('.mc-card', E.pick).forEach(c => c.classList.toggle('chosen', c === cardEl));
   if (be.mode === 'local') { await enterAs(await be.identify(handle)); return; }
-  /* the real backend: the profile is the one this device was paired to (by a personal link); tapping a card proves nothing */
+  /* the real backend: tapping a name makes this device that person's (remembered); the database stamps every message with it */
   if (be.me && be.me.handle === handle) { await enterAs(be.me); return; }
-  showPairing(handle);
+  E.auth.classList.remove('on'); cardEl && cardEl.classList.add('busy');
+  try { await enterAs(await be.claim(handle)); }
+  catch (e) {
+    console.error(e);
+    E.auth.replaceChildren(h('div.mc-auth-box', null, h('p.mc-auth-msg', { role: 'alert', text: e.message || 'The chat could not open. Please try again.' })));
+    E.auth.classList.add('on'); $$('.mc-card', E.pick).forEach(c => c.classList.remove('chosen'));
+  } finally { cardEl && cardEl.classList.remove('busy'); }
 }
 
 /* linking this device: shown under the cards. Not a login: a personal link is opened (or pasted) once per device. */
@@ -973,8 +980,7 @@ async function openInfo(focus) {
     sec('Pinned', pinsL), sec('Starred by you', favL), sec('Photos and doodles', media),
     sec('This chat', h('p.mc-mode', { text: be.mode === 'supabase' ? 'Every message, photo, voice note and doodle is saved in your private cloud database. Only your two linked devices can read it.' : 'Preview mode: messages are kept in this browser only and are not sent to the other person’s device. Connect Supabase to make it real (see CHAT_SETUP.md).' }),
       be.mode === 'supabase' ? h('button.mc-row-btn', { type: 'button', onclick: openDevices }, h('i', { html: I.swap }), h('span', { text: 'Devices' }), h('b', { text: 'Link another' })) : null,
-      be.mode === 'local' ? h('button.mc-row-btn', { type: 'button', onclick: switchProfile }, h('i', { html: I.swap }), h('span', { text: 'Switch profile' })) : null,
-      be.mode === 'supabase' ? unlinkButton() : null));
+      h('button.mc-row-btn', { type: 'button', onclick: switchProfile }, h('i', { html: I.swap }), h('span', { text: 'Switch profile' }))));
   E.info.replaceChildren(h('header.mc-info-head', null, h('b', { text: 'Details' }), h('div.mc-grow'), h('button.mc-ib', { type: 'button', 'aria-label': 'Close details', html: I.close, onclick: closeInfo })), body);
   E.info.classList.add('on'); E.shell.classList.add('info');
   if (focus === 'settings') walls.querySelector('[aria-checked="true"]')?.focus();
@@ -1018,16 +1024,6 @@ function openProfileEditor() {
 }
 
 /* the devices linked to me, a one-time link for another one, and unlinking */
-function unlinkButton() {
-  const b = h('button.mc-row-btn.danger', { type: 'button' }, h('i', { html: I.logout }), h('span', { text: 'Unlink this device' }));
-  let armed = 0;
-  b.onclick = async () => {
-    if (!armed) { armed = setTimeout(() => { armed = 0; b.lastChild.textContent = 'Unlink this device'; }, 4000); b.lastChild.textContent = 'Tap again: this device will need the link again'; return; }
-    clearTimeout(armed); b.disabled = true;
-    await be.unlink(); if (S && S.unsub) S.unsub(); S = null; closeInfo(); showPick();
-  };
-  return b;
-}
 async function openDevices() {
   const scrim = h('div.mc-scrim'), list = h('ul.mc-mini', { role: 'list' }, h('li.mc-mini-none', { text: 'Loading…' })), out = h('div.mc-linkout');
   const make = h('button.mc-pill.mc-primary', { type: 'button', text: 'Link another device' });
