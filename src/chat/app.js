@@ -400,9 +400,16 @@ function msgNode(m) {
   const k = sig(m); let n = S.nodes.get(m.id);
   if (n && n.sig === k) return n.el;
   const el = buildMsg(m);
-  if (n && n.el.isConnected) { const gs = n.el.classList.contains('gs'), ge = n.el.classList.contains('ge'); n.el.replaceWith(el); el.classList.toggle('gs', gs); el.classList.toggle('ge', ge); el.classList.add('noanim'); n.el.querySelectorAll('.mc-voice').forEach(x => x.destroy && x.destroy()); }
+  let born = 0;
+  if (n && n.el.isConnected) {
+    const gs = n.el.classList.contains('gs'), ge = n.el.classList.contains('ge'); n.el.replaceWith(el); el.classList.toggle('gs', gs); el.classList.toggle('ge', ge); n.el.querySelectorAll('.mc-voice').forEach(x => x.destroy && x.destroy());
+    /* a bubble redrawn while it is still arriving (sending → sent) carries on its entrance from where it was, instead of stopping or starting again */
+    const age = n.born ? performance.now() - n.born : 1e9;
+    if (age < 600 && !n.el.classList.contains('noanim')) { el.style.animationDelay = -Math.round(age) + 'ms'; born = n.born; } else el.classList.add('noanim');
+  }
   else if (n || !S.animIds || !S.animIds.has(m.id)) el.classList.add('noanim');
-  S.nodes.set(m.id, { el, sig: k });
+  else born = performance.now();
+  S.nodes.set(m.id, { el, sig: k, born });
   return el;
 }
 function statusOf(m) {
@@ -448,7 +455,7 @@ function buildMsg(m) {
       const img = h('img', { alt: m.kind === 'doodle' ? 'Doodle' : 'Photo', loading: 'lazy', decoding: 'async', draggable: 'false' });
       const ph = h('button.mc-ph', { type: 'button', 'aria-label': m.kind === 'doodle' ? 'Open doodle' : 'Open photo', style: n === 1 && a.width ? { aspectRatio: `${a.width}/${a.height}` } : null }, img,
         i === 3 && n > 4 ? h('span.mc-more', { text: '+' + (n - 4) }) : null);
-      urlOf(a.path).then(u => { if (u) { img.src = u; img.onload = () => ph.classList.add('ok'); } }).catch(() => ph.classList.add('err'));
+      urlOf(a.path).then(u => { if (!u) return; if (u.startsWith('blob:')) ph.classList.add('ok', 'now'); img.onload = () => ph.classList.add('ok'); img.src = u; }).catch(() => ph.classList.add('err'));
       ph.addEventListener('click', e => { e.stopPropagation(); if (!ph.dataset.long) openMediaOf(m, i); });
       grid.append(ph);
     });
@@ -461,9 +468,10 @@ function buildMsg(m) {
   }
   bubble.classList.add('mc-b');
   col.append(bubble);
+  const seenR = (S.reactSeen || (S.reactSeen = new Map())).get(m.id); S.reactSeen.set(m.id, new Set((m.reactions || []).map(r => r.emoji)));
   if (m.reactions && m.reactions.length) {
     const agg = new Map(); m.reactions.forEach(r => { const a = agg.get(r.emoji) || { n: 0, mine: false }; a.n++; if (r.userId === S.me.id) a.mine = true; agg.set(r.emoji, a); });
-    col.append(h('div.mc-reacts', null, ...[...agg].map(([e, a]) => h('button.mc-react' + (a.mine ? '.mine' : ''), { type: 'button', 'aria-label': `${e} reaction${a.mine ? ', yours: tap to remove' : ''}`, onclick: ev2 => { ev2.stopPropagation(); react(m, a.mine ? null : e); } },
+    col.append(h('div.mc-reacts', null, ...[...agg].map(([e, a]) => h('button.mc-react' + (a.mine ? '.mine' : '') + (seenR && !seenR.has(e) ? '.new' : ''), { type: 'button', 'aria-label': `${e} reaction${a.mine ? ', yours: tap to remove' : ''}`, onclick: ev2 => { ev2.stopPropagation(); react(m, a.mine ? null : e); } },
       h('span', { text: e }), a.n > 1 ? h('small', { text: String(a.n) }) : null))));
   }
   const flags = [];
@@ -479,7 +487,9 @@ function buildMsg(m) {
   row.title = clock(m.createdAt) + (m.editedAt ? ' · edited' : '');
   return row;
 }
-async function urlOf(path) { if (!path) return null; if (path.startsWith('blob:')) return path; return be.mediaUrl(path); }
+/* photos I just sent keep showing from this device's memory, so they do not blink when the server confirms them */
+const localPreview = new Map();
+async function urlOf(path) { if (!path) return null; if (path.startsWith('blob:')) return path; if (localPreview.has(path)) return localPreview.get(path); return be.mediaUrl(path); }
 function openMediaOf(m, i) {
   const items = (m.attachments || []).map(a => ({ path: a.path, download: a.originalPath || a.path, width: a.width, height: a.height, kind: m.kind, caption: m.body || '' }));
   openViewer(items, i, { getUrl: urlOf, getBlob: p => p.startsWith('blob:') ? fetch(p).then(r => r.blob()) : be.mediaBlob(p), parent: E.layer });
@@ -562,7 +572,9 @@ function openActions(m, row, reactOnly = false) {
   } else box.classList.add('sheet');
   requestAnimationFrame(() => box.classList.add('on'));
   function done() { row.classList.remove('mc-sel'); box.classList.remove('on'); scrim.remove(); setTimeout(() => box.remove(), 220); }
-  scrim.addEventListener('click', done);
+  /* only a tap that starts on the backdrop closes it: lifting the finger after the long-press that opened the menu does not */
+  let armed = false; scrim.addEventListener('pointerdown', () => { armed = true; });
+  scrim.addEventListener('click', () => { if (armed) done(); });
   box.done = done;
   const first = box.querySelector('button'); first && first.focus({ preventScroll: true });
 }
@@ -581,7 +593,12 @@ function closeTopLayer() {
 /* ======================================================================= actions */
 function upsert(m, { partial = false } = {}) {
   /* a message I sent comes back from the server: it replaces its optimistic copy */
-  if (m.clientId) for (const [id, x] of S.msgs) if (id !== m.id && x.clientId === m.clientId && x.senderId === m.senderId) { S.msgs.delete(id); S.nodes.delete(id); S.outbox.delete(m.clientId); if (S.unreadMark === id) S.unreadMark = m.id; }
+  if (m.clientId) for (const [id, x] of S.msgs) if (id !== m.id && x.clientId === m.clientId && x.senderId === m.senderId) {
+    /* the bubble on screen becomes the confirmed one in place: it does not animate in a second time */
+    const tn = S.nodes.get(id); S.nodes.delete(id); if (tn && !S.nodes.has(m.id)) S.nodes.set(m.id, { el: tn.el, sig: '', born: tn.born });
+    (x.attachments || []).forEach((a, i) => { const b = (m.attachments || [])[i]; if (b && a.path && a.path.startsWith('blob:')) localPreview.set(b.path, a.path); });
+    S.msgs.delete(id); S.outbox.delete(m.clientId); if (S.unreadMark === id) S.unreadMark = m.id;
+  }
   const old = S.msgs.get(m.id);
   if (old && partial) m = { ...old, ...m, attachments: m.deletedAt ? [] : old.attachments, reactions: m.deletedAt ? [] : old.reactions };
   S.msgs.set(m.id, m);
@@ -716,7 +733,7 @@ async function deliver(clientId) {
     if (be.mode === 'supabase') outbox.remove(S.me.id, clientId);
     (S.animIds || (S.animIds = new Set())).add(m.id);
     upsert(m); sortOrder(); render(); renderSidebar(); renderPins();
-    t.attachments.forEach(a => setTimeout(() => URL.revokeObjectURL(a.path), 60e3));
+    t.attachments.forEach(a => setTimeout(() => { for (const [k, v] of localPreview) if (v === a.path) localPreview.delete(k); URL.revokeObjectURL(a.path); }, 60e3));
   } catch (e) {
     console.error(e); o.busy = false;
     if (e.permanent) { t.status = 'failed'; t.error = /too large|cannot be sent/i.test(e.message) ? e.message : null; toast(e.message && e.message.length < 90 ? e.message : 'Message not sent. Tap it to try again.'); }
@@ -770,7 +787,7 @@ function buildComposer() {
   E.tray = h('div.mc-tray', { hidden: true });
   E.input = h('textarea.mc-field', { rows: '1', maxlength: '4000', placeholder: 'Message…', 'aria-label': 'Message', enterkeyhint: coarse ? 'enter' : 'send' });
   E.fileIn = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
-  E.sendB = h('button.mc-send', { type: 'button', 'aria-label': 'Record a voice message', html: I.mic });
+  E.sendB = h('button.mc-send', { type: 'button', 'aria-label': 'Record a voice message', html: I.mic, dataset: { icon: 'mic' } });
   const emojiB = h('button.mc-ib.mc-cbtn', { type: 'button', 'aria-label': 'Emoji', html: I.smile });
   const imgB = h('button.mc-ib.mc-cbtn.mc-opt', { type: 'button', 'aria-label': 'Send photos', html: I.image, onclick: () => E.fileIn.click() });
   const doodleB = h('button.mc-ib.mc-cbtn.mc-opt', { type: 'button', 'aria-label': 'Draw a doodle', html: I.pen, onclick: openDoodleStudio });
@@ -797,7 +814,8 @@ function grow() { const t = E.input; t.style.height = 'auto'; t.style.height = M
 function updateSendBtn() {
   const has = !!E.input.value.trim() || S && S.files.length > 0 || S && S.editing;
   E.sendB.classList.toggle('on', !!has);
-  E.sendB.innerHTML = has ? (S && S.editing ? I.check : I.send) : I.mic;
+  const icon = has ? (S && S.editing ? 'check' : 'send') : 'mic';
+  if (E.sendB.dataset.icon !== icon) { E.sendB.dataset.icon = icon; E.sendB.innerHTML = I[icon]; }
   E.sendB.setAttribute('aria-label', has ? (S && S.editing ? 'Save the edit' : 'Send') : 'Record a voice message');
   E.cbar.classList.toggle('typing', !!E.input.value.trim());
 }
@@ -880,7 +898,7 @@ async function addImages(list) {
 }
 function renderTray() {
   E.tray.hidden = !S.files.length;
-  E.tray.replaceChildren(...S.files.map(f => h('div.mc-thumb' + (f.ready ? '' : '.busy'), null, h('img', { src: f.url, alt: 'Photo to send' }),
+  E.tray.replaceChildren(...S.files.map(f => h('div.mc-thumb' + (f.ready ? '' : '.busy') + (f.shown ? '' : (f.shown = true, '.new')), null, h('img', { src: f.url, alt: 'Photo to send' }),
     h('button.mc-thumb-x', { type: 'button', 'aria-label': 'Remove this photo', html: I.close, onclick: () => { S.files = S.files.filter(x => x !== f); URL.revokeObjectURL(f.url); renderTray(); updateSendBtn(); } }))),
     S.files.length < 10 ? h('button.mc-thumb.add', { type: 'button', 'aria-label': 'Add more photos', html: I.plus, onclick: () => E.fileIn.click() }) : null);
   updateSendBtn();
