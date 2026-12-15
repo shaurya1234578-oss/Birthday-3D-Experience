@@ -77,7 +77,7 @@ export function openViewer(items, start, { getUrl, getBlob, parent }) {
   dl.onclick = async () => {
     const it = items[i];
     try {
-      const b = await getBlob(it.path), u = URL.createObjectURL(b), a = h('a', { href: u, download: `our-little-universe-${it.kind}-${Date.now()}.${/png/.test(b.type) ? 'png' : 'jpg'}` });
+      const b = await getBlob(it.download || it.path), u = URL.createObjectURL(b), a = h('a', { href: u, download: `our-little-universe-${it.kind}-${Date.now()}.${/png/.test(b.type) ? 'png' : /webp/.test(b.type) ? 'webp' : /hei[cf]/.test(b.type) ? 'heic' : /gif/.test(b.type) ? 'gif' : 'jpg'}` });
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
     } catch (e) { cap.hidden = false; cap.textContent = 'Download failed. Please try again.'; }
   };

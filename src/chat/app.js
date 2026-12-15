@@ -9,6 +9,7 @@ import { STICKERS, stickerSVG } from './stickers.js';
 import { startRecorder, recordingPreview, voicePlayer, voiceSupported } from './voice.js';
 import { openViewer } from './viewer.js';
 import { openEmoji } from './emoji.js';
+import { outbox } from './outbox.js';
 
 const QUICK = ['❤️', '😂', '🥺', '😭', '😘', '✨'];
 const WALLS = [
@@ -35,8 +36,10 @@ export async function open(o) {
     be = await createBackend();
     try { await be.init(); } catch (e) { console.error(e); toast('The chat could not start. Please try again.'); }
   }
-  if (S && S.me) { showShell(); S.open = true; afterOpen(); }
-  else showPick();
+  const pairing = be.takePairing ? be.takePairing() : {};
+  if (pairing.paired && be.me && !(S && S.me && S.me.id === be.me.id)) { await enterAs(be.me); toast(`This device is now linked to ${be.me.name}`); }
+  else if (S && S.me) { showShell(); S.open = true; afterOpen(); }
+  else { showPick(); if (pairing.error) showPairing(null, pairing.error.message); }
   root.focus({ preventScroll: true });
 }
 function close() {
@@ -105,7 +108,7 @@ function showPick() {
       h('p', null, h('span', { html: moonSVG(phase.f, 16) }), ` ${phase.name} tonight · a sky for two`)),
     h('div.mc-cards', null, card('sakshi', 'Sakshi', 'the birthday girl'), card('shaurya', 'Shaurya', 'made this little universe')),
     h('p.mc-pick-note', { text: be && be.mode === 'supabase'
-      ? 'Choosing a profile is not a password. The first time on a device, you confirm it with a code sent to your email.'
+      ? (be.me ? `This device is linked to ${be.me.name}.` : 'Choosing a profile is not a password: each phone or computer is linked once with a personal link, then it opens straight in.')
       : 'Preview: the chat is not connected to its database yet, so messages stay on this device. Try both profiles in two tabs.' }),
     E.auth = h('div.mc-auth'));
 }
@@ -123,57 +126,39 @@ async function pickProfile(handle, cardEl) {
   if (!be) return;
   $$('.mc-card', E.pick).forEach(c => c.classList.toggle('chosen', c === cardEl));
   if (be.mode === 'local') { await enterAs(await be.identify(handle)); return; }
-  /* the real backend: the profile is the one the signed-in email was invited as; tapping a card does not prove anything */
-  if (be.signedIn) {
-    let p = null; try { p = await be.whoami(); } catch (e) { toast(e.message); return; }
-    if (p && p.handle === handle) { await be.identify(); await enterAs(p); return; }
-    showAuth(handle, p ? { mismatch: p } : { notInvited: true });
-    return;
-  }
-  showAuth(handle);
+  /* the real backend: the profile is the one this device was paired to (by a personal link); tapping a card proves nothing */
+  if (be.me && be.me.handle === handle) { await enterAs(be.me); return; }
+  showPairing(handle);
 }
 
-/* the email code, shown under the cards */
-function showAuth(handle, state = {}) {
-  const name = handle === 'sakshi' ? 'Sakshi' : 'Shaurya';
-  const msg = h('p.mc-auth-msg', { role: 'alert' });
+/* linking this device: shown under the cards. Not a login: a personal link is opened (or pasted) once per device. */
+function showPairing(handle, error) {
+  const mine = be.me, name = handle === 'sakshi' ? 'Sakshi' : handle === 'shaurya' ? 'Shaurya' : null;
+  const msg = h('p.mc-auth-msg', { role: 'alert', text: error || '' });
   const back = h('button.mc-link', { type: 'button', text: 'Cancel', onclick: () => { E.auth.classList.remove('on'); $$('.mc-card', E.pick).forEach(c => c.classList.remove('chosen')); } });
-  if (state.mismatch || state.notInvited) {
-    const other = state.mismatch;
+  if (mine && name && mine.handle !== handle) {
     E.auth.replaceChildren(h('div.mc-auth-box', null,
-      h('h3', { text: other ? `This device is signed in as ${other.name}` : 'This email is not on the invitation list' }),
-      h('p', { text: other ? `To use ${name}'s profile here, sign out first and sign in with ${name}'s email.` : 'Only the two invited email addresses can open this chat.' }),
-      h('div.mc-auth-row', null,
-        other ? h('button.mc-pill', { type: 'button', text: `Continue as ${other.name}`, onclick: async () => { await be.identify(); enterAs(other); } }) : null,
-        h('button.mc-pill.mc-primary', { type: 'button', text: other ? 'Sign out' : 'Use another email', onclick: async () => { await be.signOut(); showAuth(handle); } }), back)));
+      h('h3', { text: `This device belongs to ${mine.name}` }),
+      h('p', { text: `It was linked to ${mine.name}'s side of the universe. To open ${name}'s, use ${name}'s own phone, or open ${name}'s personal link here.` }),
+      h('div.mc-auth-row', null, h('button.mc-pill.mc-primary', { type: 'button', text: `Continue as ${mine.name}`, onclick: () => enterAs(mine) }), back)));
     E.auth.classList.add('on'); return;
   }
-  const email = h('input.mc-input', { type: 'email', inputmode: 'email', autocomplete: 'email', placeholder: `${name}'s email`, 'aria-label': `${name}'s email`, required: true });
-  const sendB = h('button.mc-pill.mc-primary', { type: 'submit', text: 'Send me a code' });
-  const form = h('form.mc-auth-box', null, h('h3', { text: `Enter as ${name}` }), h('p', { text: 'We will email you a 6-digit code. Nobody else can open this chat.' }), email, msg, h('div.mc-auth-row', null, sendB, back));
+  const field = h('input.mc-input', { type: 'url', inputmode: 'url', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'Paste the personal link', 'aria-label': 'Personal link' });
+  const go = h('button.mc-pill.mc-primary', { type: 'submit', text: 'Link this device' });
+  const who = name ? `${name}'s` : 'your';
+  const form = h('form.mc-auth-box', null,
+    h('h3', { text: name ? `Link this device to ${name}` : 'Link this device' }),
+    h('p', { text: `Open ${who} personal link on this phone or computer once, or paste it here. After that it opens straight into the chat. ${handle === 'sakshi' ? 'Shaurya has your link.' : 'Lost it? Make a new one from a device that is already linked: Details › Devices.'}` }),
+    field, msg, h('div.mc-auth-row', null, go, back));
   form.addEventListener('submit', async e => {
-    e.preventDefault(); msg.textContent = ''; sendB.disabled = true; sendB.textContent = 'Sending…';
-    try { await be.sendCode(email.value.trim()); codeStep(email.value.trim()); }
-    catch (err) { msg.textContent = /not invited|Database error/i.test(err.message) ? 'This email is not on the invitation list.' : /fetch|network|load failed/i.test(err.message) ? 'Could not reach the chat’s server. Check your connection and try again.' : /rate|too many|seconds/i.test(err.message) ? 'Please wait a minute before asking for another code.' : err.message; sendB.disabled = false; sendB.textContent = 'Send me a code'; }
+    e.preventDefault(); msg.textContent = ''; go.disabled = true; go.textContent = 'Linking…';
+    try {
+      const p = await be.pair(field.value);
+      if (name && p.handle !== handle) toast(`That link belongs to ${p.name}, so this device is now ${p.name}'s`);
+      await enterAs(p);
+    } catch (err) { msg.textContent = err.message; go.disabled = false; go.textContent = 'Link this device'; }
   });
-  function codeStep(addr) {
-    const code = h('input.mc-input.mc-code', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '8', pattern: '[0-9]*', placeholder: '••••••', 'aria-label': 'The code from the email' });
-    const ok = h('button.mc-pill.mc-primary', { type: 'submit', text: 'Confirm' });
-    const again = h('button.mc-link', { type: 'button', text: 'Send a new code', onclick: async () => { again.disabled = true; try { await be.sendCode(addr); msg.textContent = 'A new code is on its way.'; } catch (e2) { msg.textContent = e2.message; } setTimeout(() => { again.disabled = false; }, 30000); } });
-    const f2 = h('form.mc-auth-box', null, h('h3', { text: 'Check your email' }), h('p', { text: `Type the code sent to ${addr}.` }), code, msg, h('div.mc-auth-row', null, ok, again, back));
-    f2.addEventListener('submit', async e => {
-      e.preventDefault(); msg.textContent = ''; ok.disabled = true; ok.textContent = 'Checking…';
-      try {
-        await be.verifyCode(addr, code.value.replace(/\D/g, ''));
-        const p = await be.identify();
-        if (!p) { await be.signOut(); showAuth(handle, { notInvited: true }); return; }
-        if (p.handle !== handle) { showAuth(handle, { mismatch: p }); return; }
-        enterAs(p);
-      } catch (err) { msg.textContent = 'That code did not work. Check it, or send a new one.'; ok.disabled = false; ok.textContent = 'Confirm'; }
-    });
-    E.auth.replaceChildren(f2); code.focus();
-  }
-  E.auth.replaceChildren(form); E.auth.classList.add('on'); setTimeout(() => email.focus(), 60);
+  E.auth.replaceChildren(form); E.auth.classList.add('on'); if (!coarse) setTimeout(() => field.focus(), 60);
 }
 
 /* ======================================================================= 2. the app */
@@ -217,6 +202,7 @@ async function enterAs(me) {
   applyWall(); renderHeader(); renderSidebar(); renderPins(); render({ toBottom: true });
   afterOpen();
   markDelivered();
+  if (be.mode === 'supabase') restoreOutbox();
   setInterval(refreshProfiles, 45e3);
   setInterval(() => { if (S && S.open) renderHeader(); }, 30e3);
 }
@@ -414,7 +400,8 @@ function msgNode(m) {
 }
 function statusOf(m) {
   if (m.status === 'sending') return { text: m.progress ? `Sending ${Math.round(m.progress * 100)}%` : 'Sending…', icon: I.clockI, cls: 'sending' };
-  if (m.status === 'failed') return { text: 'Not sent · Tap to retry', icon: I.alert, cls: 'failed' };
+  if (m.status === 'waiting') return { text: 'Waiting for connection…', icon: I.clockI, cls: 'sending' };
+  if (m.status === 'failed') return { text: (m.error ? m.error + ' · ' : 'Not sent · ') + 'Tap to retry', icon: I.alert, cls: 'failed' };
   const r = S.receipts.get(S.them.id);
   if (r && r.readAt && r.readAt >= m.createdAt) return { text: 'Seen' + (sameDay(r.readAt, Date.now()) ? '' : ' ' + ago(r.readAt)), icon: I.checks, cls: 'seen' };
   if (r && r.deliveredAt && r.deliveredAt >= m.createdAt) return { text: 'Delivered', icon: I.checks, cls: 'delivered' };
@@ -487,7 +474,7 @@ function buildMsg(m) {
 }
 async function urlOf(path) { if (!path) return null; if (path.startsWith('blob:')) return path; return be.mediaUrl(path); }
 function openMediaOf(m, i) {
-  const items = (m.attachments || []).map(a => ({ path: a.path, width: a.width, height: a.height, kind: m.kind, caption: m.body || '' }));
+  const items = (m.attachments || []).map(a => ({ path: a.path, download: a.originalPath || a.path, width: a.width, height: a.height, kind: m.kind, caption: m.body || '' }));
   openViewer(items, i, { getUrl: urlOf, getBlob: p => p.startsWith('blob:') ? fetch(p).then(r => r.blob()) : be.mediaBlob(p), parent: E.layer });
 }
 
@@ -551,7 +538,7 @@ function openActions(m, row, reactOnly = false) {
   if (!m.status) items.push(item(I.pin, m.pinnedAt ? 'Unpin' : 'Pin', () => pin(m, !m.pinnedAt)));
   if (!m.status) items.push(item(S.favs.has(m.id) ? I.starFill : I.star, S.favs.has(m.id) ? 'Remove star' : 'Star', () => fav(m, !S.favs.has(m.id))));
   if ((m.kind === 'image' || m.kind === 'doodle') && m.attachments.length) items.push(item(I.download, 'Save', () => openMediaOf(m, 0)));
-  if (mine && m.status === 'failed') items.push(item(I.retry, 'Try again', () => retry(m)), item(I.trash, 'Delete', () => dropLocal(m), '.danger'));
+  if (mine && (m.status === 'failed' || m.status === 'waiting')) items.push(item(I.retry, 'Try again', () => retry(m)), item(I.trash, 'Delete', () => dropLocal(m), '.danger'));
   else if (mine && !m.status) items.push(item(I.trash, 'Unsend', () => unsend(m), '.danger'));
   const when = h('p.mc-mi-when', { text: `${dayLabel(m.createdAt)}, ${clock(m.createdAt)}${m.editedAt ? ' · edited' : ''}${mine && !m.status ? ' · ' + statusOf(m).text : ''}` });
   const menu = h('div.mc-menu', { role: 'menu' }, when, ...(reactOnly ? [] : items));
@@ -684,32 +671,57 @@ function reloadLatest() { S.windowed = false; scrollToBottom(true); }
 async function send({ kind, body = null, files = [], meta = {} }) {
   if (!S || !S.conv) return;
   const clientId = uid(), now = new Date().toISOString();
+  const shown = files.filter(f => !f.variant || f.variant === 'display');
   const temp = { id: 'tmp-' + clientId, clientId, convId: S.conv.id, senderId: S.me.id, kind, body, replyTo: S.reply ? S.reply.id : null, meta,
-    createdAt: now, editedAt: null, deletedAt: null, pinnedAt: null, attachments: files.map((f, i) => ({ id: 'a' + i, kind: f.kind, path: URL.createObjectURL(f.blob), width: f.width, height: f.height, durationMs: f.durationMs, waveform: f.waveform, position: i })),
+    createdAt: now, editedAt: null, deletedAt: null, pinnedAt: null, attachments: shown.map((f, i) => ({ id: 'a' + i, kind: f.kind, path: URL.createObjectURL(f.blob), width: f.width, height: f.height, durationMs: f.durationMs, waveform: f.waveform, position: i })),
     reactions: [], status: 'sending', progress: 0 };
   S.msgs.set(temp.id, temp); sortOrder(); (S.animIds || (S.animIds = new Set())).add(temp.id);
   setReply(null); stopTyping();
   render({ toBottom: true }); renderSidebar();
-  S.outbox.set(clientId, { temp, draft: { clientId, kind, body, replyTo: temp.replyTo, meta, files } });
+  const draft = { clientId, kind, body, replyTo: temp.replyTo, meta, files };
+  S.outbox.set(clientId, { temp, draft });
+  if (be.mode === 'supabase') await outbox.put({ profileId: S.me.id, convId: S.conv.id, clientId, createdAt: now, draft });
   await deliver(clientId);
+}
+/* messages left unsent by an earlier visit (closed page, no connection) come back as they were, and are sent again */
+async function restoreOutbox() {
+  const items = await outbox.list(S.me.id, S.conv.id);
+  for (const it of items) {
+    if (S.outbox.has(it.clientId)) continue;
+    if ([...S.msgs.values()].some(m => m.clientId === it.clientId && m.senderId === S.me.id && !String(m.id).startsWith('tmp-'))) { outbox.remove(S.me.id, it.clientId); continue; }
+    const d = it.draft, shown = (d.files || []).filter(f => !f.variant || f.variant === 'display');
+    const temp = { id: 'tmp-' + d.clientId, clientId: d.clientId, convId: S.conv.id, senderId: S.me.id, kind: d.kind, body: d.body, replyTo: d.replyTo, meta: d.meta || {},
+      createdAt: it.createdAt, editedAt: null, deletedAt: null, pinnedAt: null, reactions: [], status: 'waiting', progress: 0,
+      attachments: shown.map((f, i) => ({ id: 'a' + i, kind: f.kind, path: URL.createObjectURL(f.blob), width: f.width, height: f.height, durationMs: f.durationMs, waveform: f.waveform, position: i })) };
+    S.msgs.set(temp.id, temp); S.outbox.set(d.clientId, { temp, draft: d });
+  }
+  if (items.length) { sortOrder(); render({ toBottom: true }); renderSidebar(); }
+  for (const it of items) if (S.outbox.has(it.clientId)) await deliver(it.clientId);
 }
 async function deliver(clientId) {
   const o = S.outbox.get(clientId); if (!o || o.busy) return;
-  o.busy = true; const t = o.temp; t.status = 'sending'; t.progress = 0; render();
+  const t = o.temp;
+  if (navigator.onLine === false) { t.status = 'waiting'; render(); return; }       /* sent the moment the connection is back */
+  o.busy = true; t.status = 'sending'; t.progress = 0; t.error = null; render();
   try {
     const m = await be.send(S.conv.id, o.draft, p => { t.progress = p; const el = S.nodes.get(t.id); if (el) { const up = el.el.querySelector('.mc-up'); if (up) up.style.setProperty('--p', p); } const st = S.nodes.get('status'); if (st && st.el.dataset.for === t.id) st.el.lastChild.textContent = `Sending ${Math.round(p * 100)}%`; });
     S.outbox.delete(clientId);
+    if (be.mode === 'supabase') outbox.remove(S.me.id, clientId);
     (S.animIds || (S.animIds = new Set())).add(m.id);
     upsert(m); sortOrder(); render(); renderSidebar(); renderPins();
     t.attachments.forEach(a => setTimeout(() => URL.revokeObjectURL(a.path), 60e3));
   } catch (e) {
-    console.error(e); o.busy = false; t.status = 'failed'; t.error = e.message; render();
-    if (navigator.onLine) toast(e.message && e.message.length < 90 ? e.message : 'Message not sent. Tap it to try again.');
+    console.error(e); o.busy = false;
+    if (e.permanent) { t.status = 'failed'; t.error = /too large|cannot be sent/i.test(e.message) ? e.message : null; toast(e.message && e.message.length < 90 ? e.message : 'Message not sent. Tap it to try again.'); }
+    else { t.status = navigator.onLine === false ? 'waiting' : 'failed'; if (navigator.onLine !== false) toast('Message not sent yet. It will try again.'); }
+    if (be.mode === 'supabase') outbox.put({ profileId: S.me.id, convId: S.conv.id, clientId, createdAt: t.createdAt, draft: o.draft });   /* keeps which files already reached storage */
+    render();
   }
 }
 function retry(m) { if (m.clientId && S.outbox.has(m.clientId)) deliver(m.clientId); }
-function retryOutbox() { if (!S) return; for (const [k, o] of S.outbox) if (o.temp.status === 'failed') deliver(k); }
-function dropLocal(m) { S.outbox.delete(m.clientId); S.msgs.delete(m.id); S.nodes.delete(m.id); sortOrder(); render(); }
+function retryOutbox() { if (!S) return; for (const [k, o] of S.outbox) if (o.temp.status === 'failed' || o.temp.status === 'waiting') deliver(k); }
+setInterval(() => { if (S && S.outbox.size && navigator.onLine !== false && !document.hidden) for (const [k, o] of S.outbox) if (!o.busy && o.temp.status !== 'failed') deliver(k); }, 15000);
+function dropLocal(m) { S.outbox.delete(m.clientId); if (be.mode === 'supabase') outbox.remove(S.me.id, m.clientId); S.msgs.delete(m.id); S.nodes.delete(m.id); sortOrder(); render(); }
 
 async function react(m, emoji) {
   if (m.status) return;
@@ -798,7 +810,13 @@ async function submit() {
     return;
   }
   if (S.files.length) {
-    const files = S.files.filter(f => f.ready).map(f => ({ blob: f.blob, kind: 'image', width: f.width, height: f.height, mime: f.mime }));
+    const files = [];
+    S.files.filter(f => f.ready).forEach((f, i) => {
+      files.push({ blob: f.blob, kind: 'image', variant: 'display', position: i, width: f.width, height: f.height, mime: f.mime });
+      /* the photo exactly as picked, kept beside the lighter copy shown in the chat (cloud only; not for huge or unusual files) */
+      if (be.mode === 'supabase' && f.original && f.original.size <= 25 * 1048576 && /^image\/(jpeg|png|webp|gif|heic|heif)$/.test(f.original.type) && f.original.size !== f.blob.size)
+        files.push({ blob: f.original, kind: 'image', variant: 'original', position: i, mime: f.original.type });
+    });
     if (S.files.some(f => !f.ready)) { toast('Photos are still being prepared…'); return; }
     clearTray(); E.input.value = ''; grow(); updateSendBtn(); prefs.set('draft', '');
     send({ kind: 'image', body: body.trim() || null, files });
@@ -846,7 +864,7 @@ async function addImages(list) {
   if (!S || !list.length) return;
   const room = 10 - S.files.length; if (room <= 0) { toast('Up to 10 photos at a time'); return; }
   for (const f of list.slice(0, room)) {
-    const item = { id: uid(), ready: false, url: URL.createObjectURL(f) };
+    const item = { id: uid(), ready: false, url: URL.createObjectURL(f), original: f };
     S.files.push(item); renderTray();
     compressImage(f).then(r => { Object.assign(item, r, { ready: true }); renderTray(); }).catch(() => { S.files = S.files.filter(x => x !== item); renderTray(); toast('That photo could not be read'); });
   }
@@ -871,7 +889,7 @@ function startVoice() {
   const back = () => { E.cwrap.classList.remove('rec'); E.cwrap.replaceChildren(E.cbar); };
   startRecorder(host, {
     onDone: rec => recordingPreview(host, rec, {
-      onSend: r => { back(); send({ kind: 'voice', files: [{ blob: r.blob, kind: 'voice', mime: r.mime, durationMs: r.durationMs, waveform: r.waveform }], meta: { durationMs: Math.round(r.durationMs) } }); },
+      onSend: r => { back(); send({ kind: 'voice', files: [{ blob: r.blob, kind: 'voice', variant: 'display', position: 0, mime: r.mime, durationMs: r.durationMs, waveform: r.waveform }], meta: { durationMs: Math.round(r.durationMs) } }); },
       onDelete: back,
     }),
     onCancel: why => { back(); if (why === 'too-short') toast('Hold on a little longer to record'); },
@@ -882,7 +900,11 @@ function startVoice() {
 /* doodles */
 async function openDoodleStudio() {
   const { openDoodle } = await import('./doodle.js');
-  const d = openDoodle({ onSend: r => send({ kind: 'doodle', files: [{ blob: r.blob, kind: 'doodle', width: r.width, height: r.height, mime: r.mime }] }) });
+  const d = openDoodle({ onSend: r => {
+    const files = [{ blob: r.blob, kind: 'doodle', variant: 'display', position: 0, width: r.width, height: r.height, mime: r.mime }];
+    if (be.mode === 'supabase' && r.drawing) files.push({ blob: new Blob([JSON.stringify(r.drawing)], { type: 'application/json' }), kind: 'drawing', variant: 'source', position: 0, mime: 'application/json' });
+    send({ kind: 'doodle', files });
+  } });
   d.mount(E.layer);
 }
 
@@ -949,9 +971,10 @@ async function openInfo(focus) {
     sec('Theme', walls),
     sec('Notifications', soundB),
     sec('Pinned', pinsL), sec('Starred by you', favL), sec('Photos and doodles', media),
-    sec('This chat', h('p.mc-mode', { text: be.mode === 'supabase' ? 'Messages are stored in your private database and only the two invited accounts can read them.' : 'Preview mode: messages are kept in this browser only and are not sent to the other person’s device. Connect Supabase to make it real (see CHAT_SETUP.md).' }),
-      h('button.mc-row-btn', { type: 'button', onclick: switchProfile }, h('i', { html: I.swap }), h('span', { text: 'Switch profile' })),
-      be.mode === 'supabase' ? h('button.mc-row-btn.danger', { type: 'button', onclick: async () => { await be.signOut(); if (S.unsub) S.unsub(); S = null; closeInfo(); showPick(); } }, h('i', { html: I.logout }), h('span', { text: 'Sign out on this device' })) : null));
+    sec('This chat', h('p.mc-mode', { text: be.mode === 'supabase' ? 'Every message, photo, voice note and doodle is saved in your private cloud database. Only your two linked devices can read it.' : 'Preview mode: messages are kept in this browser only and are not sent to the other person’s device. Connect Supabase to make it real (see CHAT_SETUP.md).' }),
+      be.mode === 'supabase' ? h('button.mc-row-btn', { type: 'button', onclick: openDevices }, h('i', { html: I.swap }), h('span', { text: 'Devices' }), h('b', { text: 'Link another' })) : null,
+      be.mode === 'local' ? h('button.mc-row-btn', { type: 'button', onclick: switchProfile }, h('i', { html: I.swap }), h('span', { text: 'Switch profile' })) : null,
+      be.mode === 'supabase' ? unlinkButton() : null));
   E.info.replaceChildren(h('header.mc-info-head', null, h('b', { text: 'Details' }), h('div.mc-grow'), h('button.mc-ib', { type: 'button', 'aria-label': 'Close details', html: I.close, onclick: closeInfo })), body);
   E.info.classList.add('on'); E.shell.classList.add('info');
   if (focus === 'settings') walls.querySelector('[aria-checked="true"]')?.focus();
@@ -991,6 +1014,48 @@ function openProfileEditor() {
     save.disabled = true;
     try { const p = await be.updateProfile({ name: name.value.trim() || S.me.name, avatarBlob: blob }); S.me = p; S.profiles.set(p.id, p); renderSidebar(); S.nodes.clear(); render(); done(); toast('Saved'); }
     catch (e) { toast('Could not save your profile'); save.disabled = false; }
+  };
+}
+
+/* the devices linked to me, a one-time link for another one, and unlinking */
+function unlinkButton() {
+  const b = h('button.mc-row-btn.danger', { type: 'button' }, h('i', { html: I.logout }), h('span', { text: 'Unlink this device' }));
+  let armed = 0;
+  b.onclick = async () => {
+    if (!armed) { armed = setTimeout(() => { armed = 0; b.lastChild.textContent = 'Unlink this device'; }, 4000); b.lastChild.textContent = 'Tap again: this device will need the link again'; return; }
+    clearTimeout(armed); b.disabled = true;
+    await be.unlink(); if (S && S.unsub) S.unsub(); S = null; closeInfo(); showPick();
+  };
+  return b;
+}
+async function openDevices() {
+  const scrim = h('div.mc-scrim'), list = h('ul.mc-mini', { role: 'list' }, h('li.mc-mini-none', { text: 'Loading…' })), out = h('div.mc-linkout');
+  const make = h('button.mc-pill.mc-primary', { type: 'button', text: 'Link another device' });
+  const box = h('div.mc-pop.mc-profile', { role: 'dialog', 'aria-label': 'Devices' }, h('div.mc-sheet-grip'), h('p.mc-pop-title', { text: 'Your devices' }),
+    list, out, h('div.mc-auth-row', null, make, h('button.mc-link', { type: 'button', text: 'Close', onclick: () => done() })));
+  E.layer.append(scrim, box); box.classList.add('sheet', 'center');
+  requestAnimationFrame(() => { scrim.classList.add('on'); box.classList.add('on'); });
+  function done() { scrim.classList.remove('on'); box.classList.remove('on'); setTimeout(() => { scrim.remove(); box.remove(); }, 240); }
+  scrim.onclick = done; box.done = done;
+  async function load() {
+    try {
+      const ds = await be.devices();
+      list.replaceChildren(...ds.map(d => h('li', null, h('div.mc-mini-i', null, h('small', { text: d.current ? 'This device' : `Last here ${ago(d.lastActiveAt)}` }), h('span', { text: d.label })),
+        d.current ? null : h('button.mc-link', { type: 'button', text: 'Remove', onclick: async () => { try { await be.removeDevice(d.id); toast('Device removed'); load(); } catch (e) { toast(e.message); } } }))));
+    } catch (e) { list.replaceChildren(h('li.mc-mini-none', { text: 'Could not load your devices' })); }
+  }
+  load();
+  make.onclick = async () => {
+    make.disabled = true;
+    try {
+      const link = await be.deviceLink();
+      const field = h('input.mc-input', { type: 'text', readonly: true, value: link, 'aria-label': 'One-time link' });
+      out.replaceChildren(h('p', { text: 'Open this link once on the new phone or computer. It works one time, for 30 minutes, and only for you.' }), field,
+        h('div.mc-auth-row', null, h('button.mc-pill', { type: 'button', text: 'Copy', onclick: () => copy(link) }),
+          navigator.share ? h('button.mc-pill', { type: 'button', text: 'Share', onclick: () => navigator.share({ title: 'Our Little Universe', url: link }).catch(() => {}) }) : null));
+      field.addEventListener('focus', () => field.select());
+    } catch (e) { toast(e.message || 'Could not make a link'); }
+    make.disabled = false;
   };
 }
 

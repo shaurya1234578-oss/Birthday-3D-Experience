@@ -183,7 +183,7 @@ export function openDoodle({ onSend, onClose }) {
     const gi = ink.getContext('2d'); for (const op of ops) drawOp(gi, op, w, hh);
     g.drawImage(ink, 0, 0);
     const blob = await new Promise(r => out.toBlob(r, 'image/png'));
-    close(); onSend({ blob, width: w, height: hh, mime: 'image/png' });
+    close(); onSend({ blob, width: w, height: hh, mime: 'image/png', drawing: { v: 1, width: W, height: H, ops: JSON.parse(JSON.stringify(ops)) } });   /* the marks themselves too, kept with the picture */
   };
   function close() { ro.disconnect(); root.classList.remove('on'); setTimeout(() => root.remove(), 260); onClose && onClose(); }
   closeB.onclick = () => { if (ops.length && !confirmLeave()) return; close(); };

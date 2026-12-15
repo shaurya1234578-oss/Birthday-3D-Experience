@@ -50,3 +50,6 @@ qa/errs.txt
 
 # local backups made while editing
 _backups/
+_private/
+.env
+.env.local
