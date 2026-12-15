@@ -139,6 +139,15 @@ export function createSupabaseBackend({ url, anonKey }) {
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* not offered */ }
       return me;
     },
+    /* tap to enter: this device becomes Sakshi's or Shaurya's (switching later is allowed); the database sets the sender of every message from it */
+    async claim(handle) {
+      await ensureSession();
+      const r = await sb.rpc('claim_profile', { p_handle: handle, p_device: deviceId(), p_label: deviceLabel(), p_user_agent: navigator.userAgent.slice(0, 400) });
+      if (r.error) throw new Error(/fetch|network|load failed/i.test(r.error.message) ? 'Could not reach the chat’s server. Check your connection and try again.' : /rate limit/i.test(r.error.message) ? 'Too many tries right now. Please wait a few minutes.' : r.error.message);
+      me = toProfile(r.data);
+      try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* not offered */ }
+      return me;
+    },
     async identify() { return me || whoami(); },
     async deviceLink() {
       const tok = fail(await sb.rpc('create_device_link'), 'Could not make a link');
