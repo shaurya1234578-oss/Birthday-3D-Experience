@@ -38,6 +38,15 @@ const CSS = `
 
 let btn = null, appP = null, app = null;
 
+/* a personal pairing link (…/#pair=SECRET): the secret leaves the address bar at once, so it stays out of the history,
+   bookmarks and screenshots, and waits in this tab for the chat, which then opens by itself after the code */
+let pairing = false;
+try {
+  const m = location.hash.match(/(?:^#|&)pair=([A-Za-z0-9_-]{32,200})/);
+  if (m) { sessionStorage.setItem('mc-pair', m[1]); history.replaceState(history.state, '', location.pathname + location.search); }
+  pairing = !!sessionStorage.getItem('mc-pair');
+} catch (e) { /* storage blocked: the link can still be pasted in the chat */ }
+
 function addMoon() {
   if (btn) return;
   const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
@@ -50,7 +59,7 @@ function addMoon() {
   document.body.append(btn);
   requestAnimationFrame(() => requestAnimationFrame(() => btn.classList.add('on')));
   /* nothing else of the chat loads until she taps the moon (or arrives from a sign-in link / a ?chat bookmark) */
-  if (/[?&]chat\b/.test(location.search) || /[?&](code|error_description)=/.test(location.search)) {
+  if (pairing || /[?&]chat\b/.test(location.search)) {
     setTimeout(open, 400);
     /* the address goes back to plain, so a later reload does not reopen the chat on its own */
     try { const u = new URL(location.href); if (u.searchParams.has('chat') || u.searchParams.has('mcv')) { u.searchParams.delete('chat'); u.searchParams.delete('mcv'); history.replaceState(history.state, '', u); } } catch (e) { /* old browser */ }
