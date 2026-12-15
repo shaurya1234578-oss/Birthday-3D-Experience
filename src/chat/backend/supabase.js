@@ -283,7 +283,7 @@ export function createSupabaseBackend({ url, anonKey }) {
         if (status === 'SUBSCRIBED') {
           h.status('live');
           await ch.track({ at: Date.now(), away: document.hidden });
-          if (wasLive) h.resync && h.resync();      /* back after a drop: catch up on whatever was missed */
+          h.resync && h.resync();      /* catch up on anything sent while connecting, or during a drop */
           wasLive = true;
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') h.status('offline');
       });
