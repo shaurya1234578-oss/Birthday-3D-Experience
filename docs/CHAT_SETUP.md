@@ -56,12 +56,18 @@ the device, so a retry can never save it twice. If saving fails for good, it sho
 
 Supabase's free plan has **no downloadable backups** and pauses a project after a week without use. So:
 
-* A private repository, **shaurya1234578-oss/our-little-universe-backup**, runs a backup every night (02:47 India
-  time): every table and every file, encrypted (AES-256-GCM with your passphrase), kept for good — nothing is ever
-  deleted there. Each run also opens the backup again and checks every file. It also keeps the project awake.
-* The scripts are also in `tools/chat-backup/` here. Restore steps: see the backup repository's README.
-* **It starts once you add its two secrets** (`CHAT_BACKUP_LINK`, `CHAT_BACKUP_PASSPHRASE`; see that README).
-  Keep the passphrase outside GitHub too: without it the backups cannot be opened.
+* **On Shaurya's Mac (running):** every evening at 21:30 macOS runs a backup (launch agent
+  `com.ourlittleuniverse.backup`, scripts in `~/Library/Application Support/OurLittleUniverseBackup/`). It copies
+  every table and every photo, voice note and doodle into `~/Our Little Universe Backups/data`, encrypted with the
+  passphrase in `~/Our Little Universe Backups/PASSPHRASE.txt`, and never deletes anything. If the Mac is asleep at
+  21:30, it runs when the Mac wakes. Each run is logged in `backup-log.txt` there. Copy that whole folder to a USB
+  drive or cloud drive now and then, so a copy exists off the Mac.
+* **Restore:** `node restore.mjs "<backups>/data" restored` (with `CHAT_BACKUP_PASSPHRASE` set) gives a readable
+  `chat.json`, every file as normal files, and `restore.sql`; `upload-media.mjs` puts files back. Steps are in the
+  README of the private repository below.
+* **Optional, off for now:** the private repository **shaurya1234578-oss/our-little-universe-backup** can run the
+  same backup every night on GitHub instead (so it does not depend on the Mac). It needs two repository secrets,
+  `CHAT_BACKUP_LINK` and `CHAT_BACKUP_PASSPHRASE`, and then *Actions → Chat backup → Enable workflow*.
 * On a paid Supabase plan, daily backups (and point-in-time recovery as an add-on) are also available.
 
 ## Testing
