@@ -4,7 +4,11 @@
 
    No login screen: the browser signs in silently as an anonymous Supabase user, and becomes Sakshi's or Shaurya's device only
    after redeeming a personal pairing link once (the database checks it; the card tapped on the profile screen proves nothing).
-   The session is kept in this browser's storage and refreshed on its own, so later visits open straight into the chat. */
+   The session is kept in this browser's storage and refreshed on its own.
+
+   That session opens nothing by itself: the private code does. unlock() sends it to the database (dm_unlock), which compares it
+   with a salted hash and opens this device's session there for a while. Until then, and after lock() or when the time is up,
+   the database refuses every message, file and live update to this device. The code is never kept anywhere in the browser. */
 import { createClient } from '@supabase/supabase-js';
 import { uid } from '../util.js';
 
@@ -59,6 +63,7 @@ export function createSupabaseBackend({ url, anonKey }) {
     realtime: { params: { eventsPerSecond: 20 } },
   });
   let me = null, session = null, ch = null, justPaired = false, pairError = null;
+  let until = 0, untilT = 0, beatT = 0, lockP = null, sessionP = null;      /* the code session: open until this moment (the database's word) */
   const signed = new Map();                /* "bucket/path" -> { url, until } */
   const seenAt = new Map();                /* message id -> updated_at this device already has */
   const fail = (r, what) => {
@@ -72,10 +77,32 @@ export function createSupabaseBackend({ url, anonKey }) {
     if (session) return session;
     const { data } = await sb.auth.getSession();
     if (data.session) { session = data.session; return session; }
-    const r = await sb.auth.signInAnonymously();
+    const r = await (sessionP || (sessionP = sb.auth.signInAnonymously().finally(() => { sessionP = null; })));
     if (r.error) { const e = new Error(/anonymous/i.test(r.error.message) ? 'Anonymous sign-ins are turned off for this project.' : r.error.message); e.cause = r.error; throw e; }
     session = r.data.session; return session;
   }
+  /* the code session on the database's clock: kept open while the chat is in use, and closed here the moment it runs out */
+  let onLocked = null;
+  function setLeft(sec) {
+    clearTimeout(untilT); until = sec > 0 ? Date.now() + sec * 1000 : 0;
+    if (sec > 0) untilT = setTimeout(expire, sec * 1000);
+  }
+  function expire() { clearTimeout(untilT); clearInterval(beatT); until = 0; signed.clear(); if (onLocked) onLocked(); }
+  async function keepalive() {                                   /* true while open; an unanswered question changes nothing */
+    if (!until) return false;
+    const r = await sb.rpc('dm_keepalive');
+    if (r.error) return true;
+    if (!until) return false;
+    if (r.data > 0) { setLeft(r.data); return true; }
+    expire(); return false;
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden || !until) return; if (Date.now() >= until) expire(); else keepalive(); });
+  addEventListener('pageshow', e => { if (e.persisted && until) expire(); });
+  /* leaving the page closes the session too (best effort: if this request is lost, the session ends by itself) */
+  addEventListener('pagehide', () => {
+    if (!until || !session) return;
+    try { fetch(url + '/rest/v1/rpc/dm_lock', { method: 'POST', keepalive: true, headers: { apikey: anonKey, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {}); } catch (e) { /* old browser */ }
+  });
   async function whoami() {
     if (!session) return null;
     const p = fail(await sb.rpc('whoami'), 'Could not read this device');
@@ -84,8 +111,8 @@ export function createSupabaseBackend({ url, anonKey }) {
   async function signedUrl(path) {
     const c = signed.get(path); if (c && c.until > Date.now() + 60e3) return c.url;
     const [bucket, p] = split(path);
-    const u = fail(await sb.storage.from(bucket).createSignedUrl(p, 6 * 3600), 'Could not open the file').signedUrl;
-    signed.set(path, { url: u, until: Date.now() + 6 * 3600e3 }); return u;
+    const u = fail(await sb.storage.from(bucket).createSignedUrl(p, 3600), 'Could not open the file').signedUrl;
+    signed.set(path, { url: u, until: Date.now() + 3600e3 }); return u;
   }
   /* uploads with real progress (fetch has none): the storage REST endpoint, this device's own session, retry-safe (upsert) */
   async function upload(bucket, path, blob, contentType, onProgress) {
@@ -116,15 +143,39 @@ export function createSupabaseBackend({ url, anonKey }) {
       const { data } = await sb.auth.getSession();
       session = data.session || null;
       sb.auth.onAuthStateChange((_e, s) => { session = s || null; if (!s) me = null; });
-      /* a pairing link opened on this device (entry.js keeps its secret for us, out of the address bar) */
+      if (session) await this.lock();                  /* anything a reload left open is closed: the code is asked every time */
+      return true;
+    },
+    /* ---- the private code ---- */
+    warm() { ensureSession().catch(() => {}); },        /* the invisible sign-in, started at the first digit so the answer comes quickly */
+    /* { ok } or { ok: false, wait: seconds }; throws only when the server cannot be reached */
+    async unlock(pin) {
+      await ensureSession(); if (lockP) await lockP;
+      const r = await sb.rpc('dm_unlock', { p_pin: pin });
+      if (r.error) throw new Error('The server could not be reached');
+      const d = r.data || {};
+      if (!d.ok) return { ok: false, wait: d.wait || 0 };
+      setLeft(d.left); clearInterval(beatT); beatT = setInterval(() => { if (!document.hidden) keepalive(); }, 60e3);
+      return { ok: true };
+    },
+    /* after the code: who this device is (and a personal link that was opened, if any) */
+    async resume() {
       let pending = null; try { pending = sessionStorage.getItem('mc-pair'); sessionStorage.removeItem('mc-pair'); } catch (e) { /* private mode */ }
       if (pending) {
         try { await this.pair(pending); justPaired = true; }
         catch (e) { pairError = e; console.error(e); }
       }
-      if (!me && session) { try { await whoami(); } catch (e) { console.error(e); } }
-      return true;
+      if (!me) await whoami();
+      return me;
     },
+    lock() {
+      clearTimeout(untilT); clearInterval(beatT); until = 0; me = null; signed.clear();
+      const p = lockP = Promise.resolve(sb.rpc('dm_lock')).then(() => {}, () => {}).finally(() => { if (lockP === p) lockP = null; });
+      return p;
+    },
+    set onLocked(f) { onLocked = f; },
+    stillOpen: keepalive,
+    async unread() { const r = await sb.rpc('dm_unread'); return r.error ? null : r.data; },
     get me() { return me; },
     get paired() { return !!me; },
     /* once, right after a pairing link was used: the app goes straight into the chat (or explains what went wrong) */
@@ -183,7 +234,8 @@ export function createSupabaseBackend({ url, anonKey }) {
         const f = files[i], mime = f.mime || f.blob.type, bucket = BUCKET_OF[f.kind], variant = f.variant || 'display', pos = f.position != null ? f.position : i;
         const path = `${convId}/${me.id}/${d.clientId}/${pos}${variant === 'original' ? '-original' : variant === 'source' ? '-drawing' : ''}.${ext(mime)}`;
         if (!f.uploaded) {
-          await upload(bucket, path, f.blob, mime, p => onProgress && onProgress(Math.min(0.97, (done + p * f.blob.size) / total)));
+          try { await upload(bucket, path, f.blob, mime, p => onProgress && onProgress(Math.min(0.97, (done + p * f.blob.size) / total))); }
+          catch (e) { if (e.permanent && !(await keepalive())) { e.permanent = false; e.locked = true; } throw e; }
           f.uploaded = true;
         }
         done += f.blob.size; onProgress && onProgress(Math.min(0.97, done / total));
@@ -197,6 +249,7 @@ export function createSupabaseBackend({ url, anonKey }) {
         p_reply_to: d.replyTo || null, p_meta: d.meta || {}, p_attachments: list });
       if (r.error) {
         const e = new Error(r.error.message || 'Message not sent'); e.permanent = !transient(r.error.code);
+        if (e.permanent && !(await keepalive())) { e.permanent = false; e.locked = true; throw e; }      /* the time ran out: it waits for the code */
         if (e.permanent && list.length) {
           const by = {}; list.forEach(a => (by[a.bucket] = by[a.bucket] || []).push(a.storage_path));
           for (const b in by) await sb.storage.from(b).remove(by[b]).catch(() => {});

@@ -33,6 +33,11 @@ const CSS = `
  clip-path:circle(0 at var(--x) var(--y));opacity:1;transition:clip-path .9s cubic-bezier(.65,0,.35,1),opacity .6s ease}
 #mc-veil.go{clip-path:circle(150% at var(--x) var(--y))}
 #mc-veil.out{opacity:0}
+.mc-lune{position:absolute;display:block;border-radius:50%;overflow:hidden;background:#c9ccd6 url("moon/moon_color.jpg") 50% 50%/auto 118% no-repeat;
+ box-shadow:0 0 0 1px rgba(255,255,255,.07),0 0 34px rgba(205,218,255,.4),0 0 90px rgba(170,196,255,.2)}
+.mc-lune::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset -14px -12px 26px rgba(6,8,22,.82),inset 5px 5px 12px rgba(255,255,255,.3);
+ background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.24),rgba(255,255,255,0) 46%),radial-gradient(circle at 80% 84%,rgba(8,10,26,.55),rgba(8,10,26,0) 62%)}
+#mc-fly{position:fixed;z-index:2147482560;width:148px;height:148px;margin:-74px 0 0 -74px;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#mc-veil{transition:opacity .3s ease;clip-path:none;opacity:0}#mc-veil.go{opacity:1}#mc-veil.out{opacity:0}}
 `;
 
@@ -91,6 +96,11 @@ async function open() {
   const veil = document.createElement('div'); veil.id = 'mc-veil';
   veil.style.setProperty('--x', x + 'px'); veil.style.setProperty('--y', y + 'px');
   document.body.append(veil);
+  /* the moon itself lifts off and swells a little; the code screen then carries it to its own place (gate.js) */
+  const fly = document.createElement('i'); fly.id = 'mc-fly'; fly.className = 'mc-lune'; fly.style.left = x + 'px'; fly.style.top = y + 'px';
+  const k = 40 / 148; fly.style.transform = `scale(${k})`;
+  document.body.append(fly);
+  if (fly.animate) fly.animate([{ transform: `scale(${k})` }, { transform: `scale(${k * 1.5})` }], { duration: 900, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
   btn.classList.add('away');
   window.__chatOpen = true; dispatchEvent(new Event('chat:open'));
   requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add('go')));
@@ -99,10 +109,10 @@ async function open() {
   catch (e) { console.error(e); if (navigator.onLine !== false && reloadFresh()) return; }   /* the veil stays up while the page reloads */
   try {
     if (!m) throw new Error('chat code could not be loaded');
-    await m.open({ x, y, onClose: close, setBadge });
+    await m.open({ x, y, fly, onClose: close, setBadge });
   } catch (e) {
     console.error(e);
-    close();
+    fly.remove(); close();
     alertFail();
   }
   veil.classList.add('out');
