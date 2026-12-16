@@ -1,0 +1,97 @@
+/* The code screen. Only transform and opacity move; every light is a painted gradient. (.mc-lune, the moon itself, is in entry.js) */
+.mc-gate{--k:clamp(50px,min(18.5vw,calc(var(--vh)*.092)),76px);--m:clamp(74px,calc(var(--vh)*.155),148px);--sil:#e3e8f7;--blue:#a9c4ff;
+  z-index:6;overflow:hidden;background:#04050b;-webkit-user-select:none;user-select:none;transition:opacity .35s ease,visibility 0s .35s}
+.mc-gate.on{transition:opacity .3s ease}
+.mc-gate.gone{transition:opacity .62s var(--ease-io),visibility 0s .62s}
+.gt-sky{position:absolute;inset:0;background:
+  radial-gradient(62vmax 46vmax at 50% 19%,rgba(168,194,255,.2),rgba(112,138,214,.07) 46%,transparent 70%),
+  radial-gradient(90% 46% at 50% 108%,rgba(84,108,186,.17),transparent 70%),
+  linear-gradient(180deg,#070a16 0%,#04050b 52%,#05070f 100%)}
+.gt-sky::after{content:"";position:absolute;inset:0;background:radial-gradient(75% 65% at 50% 42%,transparent 40%,rgba(0,0,3,.6) 100%)}
+.gt-dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gt-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,calc(var(--vh)*.026),30px);
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.gt-top{display:flex;flex-direction:column;align-items:center;text-align:center}
+
+/* the moon of this screen */
+.gt-moon{position:relative;width:var(--m);height:var(--m);margin-bottom:clamp(15px,calc(var(--vh)*.034),36px)}
+.gt-moon>.mc-lune{position:absolute;inset:0;width:100%;height:100%;animation:gtFloat 9s ease-in-out infinite}
+.mc-gate.flying .gt-moon>.mc-lune{visibility:hidden}
+.gt-halo{position:absolute;inset:-95%;border-radius:50%;background:radial-gradient(circle,rgba(214,226,255,.36) 0%,rgba(164,188,255,.13) 34%,rgba(140,166,255,0) 68%);animation:gtBreathe 9s ease-in-out infinite}
+.gt-ring{position:absolute;inset:-13%;border-radius:50%;border:1px solid rgba(220,230,255,.16);border-top-color:rgba(240,245,255,.62);border-right-color:rgba(200,215,255,.3);animation:gtTurn 26s linear infinite}
+.gt-burst{position:absolute;inset:-30%;border-radius:50%;opacity:0;transform:scale(.3);background:radial-gradient(circle,rgba(250,252,255,.98) 0%,rgba(206,220,255,.66) 20%,rgba(150,178,255,.22) 44%,rgba(130,160,255,0) 70%)}
+@keyframes gtFloat{0%,100%{transform:none}50%{transform:translateY(-3px)}}
+@keyframes gtBreathe{0%,100%{opacity:.74}50%{opacity:1}}
+@keyframes gtTurn{to{transform:rotate(1turn)}}
+
+.gt-top h1{font:400 clamp(27px,calc(var(--vh)*.043),42px)/1.08 var(--display);color:#f4f6ff;letter-spacing:.005em}
+.gt-sub{margin-top:7px;color:rgba(214,222,246,.68);font-size:14.5px}
+
+/* six beads of moonlight in silver rings */
+.gt-dots{display:flex;gap:18px;margin-top:clamp(16px,calc(var(--vh)*.03),30px)}
+.gt-dot{position:relative;width:17px;height:17px;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,#05070f,#0b0f1e) padding-box,linear-gradient(155deg,#f3f6ff 0%,#8f9abb 34%,#3c4564 62%,#c5cfea 100%) border-box;
+  border:1.25px solid transparent;box-shadow:inset 0 1.5px 3px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.06)}
+.gt-bead{position:absolute;inset:1px;border-radius:50%;opacity:0;transform:scale(.2);background:radial-gradient(circle at 34% 28%,#fff 0,#e6edff 34%,#a6bdf5 78%,#8ba4e6 100%);
+  box-shadow:0 0 12px rgba(176,202,255,.85),0 0 28px rgba(150,180,255,.38);transition:transform .26s var(--ease-in),opacity .22s ease}
+.gt-dot.on .gt-bead{opacity:1;transform:none;transition:transform .42s var(--ease-pop),opacity .12s ease}
+.gt-wave{position:absolute;inset:-3px;border-radius:50%;border:1px solid rgba(206,222,255,.85);opacity:0}
+.gt-dot.on .gt-wave{animation:gtWave .6s var(--ease-out)}
+@keyframes gtWave{from{opacity:.9;transform:scale(.75)}to{opacity:0;transform:scale(2.3)}}
+.mc-gate.drain .gt-bead{transition-delay:calc((5 - var(--i))*34ms)}
+.mc-gate.checking .gt-dot{animation:gtCheck .9s ease-in-out infinite;animation-delay:calc(var(--i)*80ms)}
+@keyframes gtCheck{0%,60%,100%{transform:none}30%{transform:translateY(-5px)}}
+.mc-gate.wrong .gt-dots{animation:gtShake .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes gtShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.gt-bead::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;background:radial-gradient(circle at 34% 28%,#ffe3e6 0,#ff9aa8 42%,#e0566d 100%);box-shadow:0 0 14px rgba(255,110,134,.7);transition:opacity .2s ease}
+.mc-gate.wrong .gt-bead::after{opacity:1}
+
+.gt-msg{min-height:20px;margin-top:13px!important;font-size:13.5px;line-height:20px;color:rgba(214,222,246,.75);opacity:0;transition:opacity .25s ease;font-variant-numeric:tabular-nums}
+.gt-msg.on{opacity:1}
+.gt-msg.bad{color:#ffb3bd}
+
+/* the pad: one sheet of glass, twelve keys with a fine metal edge */
+.gt-pad{position:relative;display:grid;grid-template-columns:repeat(3,var(--k));gap:calc(var(--k)*.17) calc(var(--k)*.32);padding:calc(var(--k)*.28) calc(var(--k)*.36);border-radius:calc(var(--k)*.62);
+  background:linear-gradient(160deg,rgba(190,206,255,.11),rgba(120,140,206,.04) 42%,rgba(160,180,240,.07));
+  border:1px solid rgba(206,218,255,.13);border-top-color:rgba(236,242,255,.32);
+  box-shadow:0 34px 70px rgba(0,0,6,.6),0 4px 14px rgba(0,0,6,.35),inset 0 1px 0 rgba(255,255,255,.07),inset 0 -18px 40px rgba(6,8,22,.35);
+  -webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);transition:opacity .4s ease}
+.gt-key{position:relative;width:var(--k);height:var(--k);border-radius:50%!important;display:grid;place-items:center;color:#f2f5ff;transition:transform .34s var(--ease-out)}
+.mc-root .gt-key:not(.alt){border:1px solid transparent;background:linear-gradient(165deg,#252c47,#131829 58%,#0e1220) padding-box,linear-gradient(160deg,rgba(246,249,255,.85),rgba(140,154,194,.32) 34%,rgba(60,70,104,.4) 64%,rgba(198,210,242,.5)) border-box;
+  box-shadow:0 7px 16px rgba(0,0,6,.42),inset 0 1px 1px rgba(255,255,255,.09)}
+.gt-key::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;background:radial-gradient(circle at 50% 42%,rgba(214,227,255,.62),rgba(160,186,255,.2) 58%,rgba(160,186,255,0) 76%);transition:opacity .45s ease}
+.gt-key span{position:relative;z-index:1;display:grid;font:300 calc(var(--k)*.41)/1 var(--ui);letter-spacing:0;font-variant-numeric:tabular-nums}
+.gt-key.alt{color:rgba(214,222,246,.78);opacity:.35;transition:transform .34s var(--ease-out),opacity .25s ease}
+.gt-key.alt span{font-size:14.5px;font-weight:400}
+.mc-gate.some .gt-key.alt{opacity:1}
+.gt-key.dn{transform:scale(.92);transition-duration:.07s}
+.gt-key.dn::after{opacity:1;transition-duration:.05s}
+@media (hover:hover){.gt-key:hover::after{opacity:.3}.gt-key.dn:hover::after{opacity:1}}
+.mc-root .gt-key:focus-visible{outline:2px solid rgba(196,212,255,.9);outline-offset:3px}
+.mc-gate.held .gt-pad{opacity:.4;pointer-events:none}
+
+/* arriving: each part rises a moment after the moon sets off */
+.mc-gate.on:not(.gone) .gt-top h1,.mc-gate.on:not(.gone) .gt-sub,.mc-gate.on:not(.gone) .gt-shake,.mc-gate.on:not(.gone) .gt-pad{animation:gtRise .8s var(--ease-out) backwards}
+.mc-gate.on:not(.gone) .gt-top h1{animation-delay:.34s}.mc-gate.on:not(.gone) .gt-sub{animation-delay:.42s}
+.mc-gate.on:not(.gone) .gt-shake{animation-delay:.5s}.mc-gate.on:not(.gone) .gt-pad{animation-delay:.46s}
+@keyframes gtRise{from{opacity:0;transform:translateY(22px)}}
+
+/* the right code */
+.mc-gate.opening,.mc-gate.gone{pointer-events:none}
+.mc-gate.opening .gt-bead{box-shadow:0 0 18px rgba(206,222,255,1),0 0 44px rgba(160,190,255,.7)}
+.mc-gate.opening .gt-dot{transform:scale(1.12);transition:transform .3s var(--ease-pop) calc(var(--i)*32ms)}
+.mc-gate.opening .gt-moon>.mc-lune{animation:none;transform:scale(1.16);transition:transform .8s var(--ease-io)}
+.mc-gate.opening .gt-ring{animation:gtUnlock .75s var(--ease-io) forwards}
+.mc-gate.opening .gt-burst{animation:gtBurst 1.3s var(--ease-out) .12s forwards}
+.mc-gate.opening .gt-pad,.mc-gate.opening .gt-sub,.mc-gate.opening .gt-msg{opacity:0;transform:translateY(16px);transition:opacity .4s ease .1s,transform .5s var(--ease-in) .1s}
+.mc-gate.opening .gt-top h1,.mc-gate.opening .gt-dots{opacity:0;transition:opacity .3s ease .42s}
+.mc-gate.gone .gt-moon>.mc-lune,.mc-gate.gone .gt-halo{animation:none;opacity:0;transform:scale(1.3);transition:opacity .26s ease,transform .5s var(--ease-out)}
+@keyframes gtUnlock{0%{transform:rotate(0)}55%{transform:rotate(.35turn) scale(1.05);opacity:1}100%{transform:rotate(.5turn) scale(2.1);opacity:0}}
+@keyframes gtBurst{0%{opacity:0;transform:scale(.3)}30%{opacity:.95}100%{opacity:0;transform:scale(7)}}
+
+/* a phone on its side: the moon on the left, the pad on the right */
+@media (orientation:landscape) and (max-height:520px){
+  .mc-gate{--k:clamp(44px,calc(var(--vh)*.165),64px);--m:clamp(60px,calc(var(--vh)*.26),110px)}
+  .gt-stage{flex-direction:row;gap:9vw}
+}
+.mc-root.mc-rm .gt-dust{opacity:.7}

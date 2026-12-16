@@ -10,6 +10,7 @@ import { startRecorder, recordingPreview, voicePlayer, voiceSupported } from './
 import { openViewer } from './viewer.js';
 import { openEmoji } from './emoji.js';
 import { outbox } from './outbox.js';
+import { createGate } from './gate.js';
 
 const QUICK = ['❤️', '😂', '🥺', '😭', '😘', '✨'];
 const WALLS = [
@@ -20,7 +21,8 @@ const DEFAULT_AVATAR = { sakshi: 'photos/gallery/G08.jpg' };
 const GROUP_MS = 5 * 60e3, GAP_MS = 45 * 60e3, PAGE = 50;
 
 let root = null, be = null, hooks = null, ev = emitter();
-let S = null;                      /* the state of this visit, kept while the chat is closed (live updates, unread badge) */
+let S = null;                      /* the state of this visit: made after the code, gone when the chat closes or locks */
+let gate = null, visit = 0, unreadT = 0, lastUnread = 0;
 const E = {};                      /* elements */
 
 /* ======================================================================= open / close */
@@ -32,27 +34,74 @@ export async function open(o) {
   document.documentElement.classList.add('mc-open');
   fitViewport(); addEventListener('resize', fitViewport);
   if (window.visualViewport) { visualViewport.addEventListener('resize', fitViewport); visualViewport.addEventListener('scroll', fitViewport); }
-  if (!be) {
-    be = await createBackend();
-    try { await be.init(); } catch (e) { console.error(e); toast('The chat could not start. Please try again.'); }
+  clearInterval(unreadT); visit++; wipe();
+  if (be) be.lock();
+  else {
+    try { const b = await createBackend(); await b.init(); be = b; }
+    catch (e) { root.classList.remove('on'); root.hidden = true; document.documentElement.classList.remove('mc-open'); throw e; }
+    be.onLocked = () => { if (S || (root.classList.contains('on') && !gate.shown)) askAgain(); };
   }
-  const pairing = be.takePairing ? be.takePairing() : {};
-  if (pairing.paired && be.me && !(S && S.me && S.me.id === be.me.id)) { await enterAs(be.me); toast(`This device is now linked to ${be.me.name}`); }
-  else if (S && S.me) { showShell(); S.open = true; afterOpen(); }
-  else if (be.mode === 'supabase' && be.me && !pairing.error) { await enterAs(be.me); }      /* this device already chose: straight in */
-  else { showPick(); if (pairing.error) showPairing(null, pairing.error.message); }
+  gate.show({ fly: o.fly });                                                  /* every time: nothing of the chat exists before the code */
   root.focus({ preventScroll: true });
+}
+/* after the right code */
+async function unlocked() {
+  const v = visit, [, r] = await Promise.all([gate.open(), be.resume().then(() => null, e => e)]);
+  if (v !== visit) return;
+  if (r) { console.error(r); wipe(); gate.show({ note: 'The connection dropped. Please enter the code again.' }); return; }
+  const pairing = be.takePairing ? be.takePairing() : {};
+  if (pairing.paired && be.me) { const n = be.me.name; enterAs(be.me).then(() => toast(`This device is now linked to ${n}`)); }
+  else if (be.mode === 'supabase' && be.me && !pairing.error) enterAs(be.me);      /* this device already chose: straight in */
+  else { showPick(); if (pairing.error) showPairing(null, pairing.error.message); }
+  gate.leave();
+}
+/* the time ran out (or the database says so): everything leaves the page at once, and the code is asked again */
+function askAgain() {
+  if (!root) return;
+  wipe();
+  if (root.classList.contains('on')) { visit++; gate.show({ note: 'Locked while you were away. Enter your code again.' }); root.focus({ preventScroll: true }); }
+}
+/* the conversation leaves memory and the page; messages still on their way are given back, so close() can wait for them */
+function wipe() {
+  const s = S; let going = [];
+  if (s) {
+    clearTimeout(draftT); if (E.input && !s.editing) prefs.set('draft', E.input.value);
+    stopTyping(); s.open = false; clearTimeout(s.readT); clearTimeout(s.typingT); cancelAnimationFrame(scrollRaf);
+    const rec = $('.mc-rec .mc-danger', root); if (rec) rec.click();                       /* a recording in progress: the microphone goes off */
+    $$('.mc-voice', root).forEach(x => x.destroy && x.destroy());
+    if (s.unsub) s.unsub();
+    going = [...s.outbox.values()].filter(x => x.busy).map(x => x.going);
+  }
+  closeLayers(); E.searchBox = null; S = null;
+  E.shell.replaceChildren(); E.pick.replaceChildren(); showScreen(null); localPreview.clear();
+  return going;
 }
 function close() {
   if (!root || !root.classList.contains('on')) return;
+  const v = ++visit, known = !!S;
   root.classList.remove('on');
   document.documentElement.classList.remove('mc-open');
   removeEventListener('resize', fitViewport);
   if (window.visualViewport) { visualViewport.removeEventListener('resize', fitViewport); visualViewport.removeEventListener('scroll', fitViewport); }
-  if (S) { S.open = false; stopTyping(); }
-  closeLayers();
-  setTimeout(() => { if (!root.classList.contains('on')) root.hidden = true; }, 520);
+  if (known) updateBadge();
   hooks && hooks.onClose && hooks.onClose();
+  setTimeout(async () => {
+    if (v !== visit) return;
+    const going = wipe(); gate.hide(); root.hidden = true;
+    if (going.length) await Promise.race([Promise.allSettled(going), sleep(60e3)]);      /* a photo still uploading gets to finish first */
+    if (v !== visit) return;
+    await be.lock();
+    if (known && v === visit) { lastUnread = -1; countUnread(v); unreadT = setInterval(() => countUnread(v), 30e3); }
+  }, 520);
+}
+/* while the chat is closed, the moon still shows how many messages wait (the database gives only the number) */
+async function countUnread(v) {
+  if (document.hidden) return;
+  const n = await be.unread().catch(() => null);
+  if (n == null || v !== visit) return;
+  hooks && hooks.setBadge && hooks.setBadge(n);
+  if (lastUnread >= 0 && n > lastUnread && !prefs.get('mute', false)) chime();
+  lastUnread = n;
 }
 /* the iPhone keyboard: keep the chat inside the part of the screen that is still visible */
 function fitViewport() {
@@ -71,11 +120,12 @@ function build() {
   E.shell = h('section.mc-screen.mc-shell', { dataset: { view: 'chat' } });
   E.layer = h('div.mc-layer');
   E.toast = h('div.mc-toast', { role: 'status', 'aria-live': 'polite' });
-  root.append(E.bg, E.pick, E.shell, E.layer, E.toast);
+  gate = createGate({ onClose: close, onFirst: () => be.warm(), onSubmit: code => be.unlock(code), onOpen: unlocked });
+  root.append(E.bg, E.pick, E.shell, E.layer, gate.el, E.toast);
   /* nothing done in here may reach the birthday scenes (their scroll, keys, taps and wheel listen on the window) */
   ['wheel', 'touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointermove', 'pointerup', 'keydown', 'keyup', 'contextmenu', 'paste', 'gesturestart']
     .forEach(t => root.addEventListener(t, e => e.stopPropagation(), { passive: true }));
-  root.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!closeTopLayer()) { if (S && S.reply) setReply(null); else if (S && S.editing) setEdit(null); else close(); } } });
+  root.addEventListener('keydown', e => { if (gate.shown) { if (e.key === 'Escape') close(); else gate.onKey(e); return; } if (e.key === 'Escape') { if (!closeTopLayer()) { if (S && S.reply) setReply(null); else if (S && S.editing) setEdit(null); else close(); } } });
   document.body.append(root);
   document.addEventListener('visibilitychange', () => { if (S && S.me && !document.hidden) { markSeen(); refreshProfiles(); } });
   addEventListener('online', () => { if (S && S.me) { setStatus('connecting'); retryOutbox(); resync(); } });
@@ -176,16 +226,19 @@ async function enterAs(me) {
   S = { me, them: null, profiles: new Map(), conv: null, msgs: new Map(), order: [], hasMore: true, loadingOlder: false, receipts: new Map(),
     online: new Set(), typing: false, typingT: 0, favs: new Set(), pins: new Map(), status: 'connecting', reply: null, editing: null, files: [],
     outbox: new Map(), open: true, unreadMark: null, newBelow: 0, nodes: new Map(), unsub: null, readT: 0, deliveredT: 0 };
+  const s = S;
   buildShell();
   showShell();
   setStatus('connecting');
   try {
     const [profiles, conv] = await Promise.all([be.profiles(), be.conversation()]);
+    if (S !== s) return;                                                      /* closed or locked meanwhile */
     profiles.forEach(p => S.profiles.set(p.id, p));
     S.me = S.profiles.get(me.id) || me;
     S.them = profiles.find(p => p.id !== me.id) || { id: 'other', handle: me.handle === 'sakshi' ? 'shaurya' : 'sakshi', name: me.handle === 'sakshi' ? 'Shaurya' : 'Sakshi' };
     S.conv = conv;
     const [msgs, rcs, favs, pins] = await Promise.all([be.messages(conv.id, { limit: PAGE }), be.receipts(conv.id), be.favorites(), be.pinned(conv.id)]);
+    if (S !== s) return;
     S.hasMore = msgs.length === PAGE;
     msgs.forEach(m => S.msgs.set(m.id, m)); sortOrder();
     rcs.forEach(r => S.receipts.set(r.userId, r));
@@ -201,6 +254,7 @@ async function enterAs(me) {
     });
     if (be.mode === 'local') setStatus('live');
   } catch (e) {
+    if (S !== s) return;
     console.error(e); setStatus('offline');
     E.timeline.replaceChildren(h('div.mc-empty', null, h('h3', { text: 'The chat could not load' }), h('p', { text: e.message || 'Please check your connection.' }),
       h('button.mc-pill.mc-primary', { type: 'button', text: 'Try again', onclick: () => enterAs(me) })));
@@ -210,9 +264,9 @@ async function enterAs(me) {
   afterOpen();
   markDelivered();
   if (be.mode === 'supabase') restoreOutbox();
-  setInterval(refreshProfiles, 45e3);
-  setInterval(() => { if (S && S.open) renderHeader(); }, 30e3);
 }
+setInterval(refreshProfiles, 45e3);
+setInterval(() => { if (S && S.open && S.conv) renderHeader(); }, 30e3);
 function afterOpen() {
   if (innerWidth >= 900 || E.shell.dataset.view === 'chat') setView('chat');
   requestAnimationFrame(() => { markSeen(); updateBadge(); });
@@ -631,7 +685,8 @@ function onPresence(ids) { if (!S) return; S.online = new Set(ids); if (!S.onlin
 async function resync() {
   if (!S || !S.conv || S.windowed) return;
   try {
-    const fresh = await be.messages(S.conv.id, { limit: PAGE });
+    const s = S, fresh = await be.messages(S.conv.id, { limit: PAGE });
+    if (S !== s) return;
     fresh.forEach(m => upsert(m)); sortOrder();
     (await be.receipts(S.conv.id)).forEach(r => S.receipts.set(r.userId, r));
     render(); renderSidebar(); renderPins(); markDelivered(); markSeen(); updateBadge();
@@ -704,12 +759,14 @@ async function send({ kind, body = null, files = [], meta = {} }) {
   render({ toBottom: true }); renderSidebar();
   const draft = { clientId, kind, body, replyTo: temp.replyTo, meta, files };
   S.outbox.set(clientId, { temp, draft });
+  const s = S;
   if (be.mode === 'supabase') await outbox.put({ profileId: S.me.id, convId: S.conv.id, clientId, createdAt: now, draft });
-  await deliver(clientId);
+  if (S === s) await deliver(clientId);
 }
 /* messages left unsent by an earlier visit (closed page, no connection) come back as they were, and are sent again */
 async function restoreOutbox() {
-  const items = await outbox.list(S.me.id, S.conv.id);
+  const s = S, items = await outbox.list(S.me.id, S.conv.id);
+  if (S !== s) return;
   for (const it of items) {
     if (S.outbox.has(it.clientId)) continue;
     if ([...S.msgs.values()].some(m => m.clientId === it.clientId && m.senderId === S.me.id && !String(m.id).startsWith('tmp-'))) { outbox.remove(S.me.id, it.clientId); continue; }
@@ -720,22 +777,28 @@ async function restoreOutbox() {
     S.msgs.set(temp.id, temp); S.outbox.set(d.clientId, { temp, draft: d });
   }
   if (items.length) { sortOrder(); render({ toBottom: true }); renderSidebar(); }
-  for (const it of items) if (S.outbox.has(it.clientId)) await deliver(it.clientId);
+  for (const it of items) if (S === s && S.outbox.has(it.clientId)) await deliver(it.clientId);
 }
-async function deliver(clientId) {
-  const o = S.outbox.get(clientId); if (!o || o.busy) return;
+function deliver(clientId) {
+  const s = S, o = s && s.outbox.get(clientId); if (!o || o.busy) return;
+  return (o.going = deliverNow(s, o, clientId));
+}
+async function deliverNow(s, o, clientId) {
   const t = o.temp;
   if (navigator.onLine === false) { t.status = 'waiting'; render(); return; }       /* sent the moment the connection is back */
   o.busy = true; t.status = 'sending'; t.progress = 0; t.error = null; render();
   try {
-    const m = await be.send(S.conv.id, o.draft, p => { t.progress = p; const el = S.nodes.get(t.id); if (el) { const up = el.el.querySelector('.mc-up'); if (up) up.style.setProperty('--p', p); } const st = S.nodes.get('status'); if (st && st.el.dataset.for === t.id) st.el.lastChild.textContent = `Sending ${Math.round(p * 100)}%`; });
-    S.outbox.delete(clientId);
-    if (be.mode === 'supabase') outbox.remove(S.me.id, clientId);
+    const m = await be.send(s.conv.id, o.draft, p => { t.progress = p; if (S !== s) return; const el = S.nodes.get(t.id); if (el) { const up = el.el.querySelector('.mc-up'); if (up) up.style.setProperty('--p', p); } const st = S.nodes.get('status'); if (st && st.el.dataset.for === t.id) st.el.lastChild.textContent = `Sending ${Math.round(p * 100)}%`; });
+    s.outbox.delete(clientId);
+    if (be.mode === 'supabase') outbox.remove(s.me.id, clientId);
+    if (S !== s) return;                                                      /* the chat was closed while this was on its way: saved, nothing to draw */
     (S.animIds || (S.animIds = new Set())).add(m.id);
     upsert(m); sortOrder(); render(); renderSidebar(); renderPins();
     t.attachments.forEach(a => setTimeout(() => { for (const [k, v] of localPreview) if (v === a.path) localPreview.delete(k); URL.revokeObjectURL(a.path); }, 60e3));
   } catch (e) {
-    console.error(e); o.busy = false;
+    o.busy = false;
+    if (e.locked || S !== s) { t.status = 'waiting'; if (be.mode === 'supabase') outbox.put({ profileId: s.me.id, convId: s.conv.id, clientId, createdAt: t.createdAt, draft: o.draft }); return; }   /* sent after the code */
+    console.error(e);
     if (e.permanent) { t.status = 'failed'; t.error = /too large|cannot be sent/i.test(e.message) ? e.message : null; toast(e.message && e.message.length < 90 ? e.message : 'Message not sent. Tap it to try again.'); }
     else { t.status = navigator.onLine === false ? 'waiting' : 'failed'; if (navigator.onLine !== false) toast('Message not sent yet. It will try again.'); }
     if (be.mode === 'supabase') outbox.put({ profileId: S.me.id, convId: S.conv.id, clientId, createdAt: t.createdAt, draft: o.draft });   /* keeps which files already reached storage */

@@ -8,23 +8,41 @@ the emoji data and the database client load when the moon is tapped.
 The site is built with the repository variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the publishable
 key, public by design). Without them the chat runs in *preview* mode: stored in one browser only.
 
-## Opening the chat: tap your name (no login, no link, no password)
+## Opening the chat: the private code
 
-Open the site → enter the birthday code → tap the moon → tap **Sakshi** or **Shaurya** → chat.
+Open the site → enter the birthday code → tap the moon → enter the **private six-digit code** → (the first time on a
+device: tap **Sakshi** or **Shaurya**) → chat. The code is asked every time the moon is tapped.
 
-* The device remembers the choice: next time the moon opens straight into the chat. *ⓘ → Switch profile* changes it.
-* Behind it, every browser signs itself in invisibly (Supabase anonymous sign-in), and tapping a name links that
-  browser to that person (`claim_profile`, migration `20261215010000_tap_to_enter.sql`). The database then stamps
-  every message with that person: a changed request cannot post as the other person, edit or unsend their messages,
-  and a browser that has not chosen a name sees nothing.
-* **The limitation, plainly:** choosing a name is not proof of who you are. Anyone who gets past the birthday code
-  on the site can tap either name and read or write the chat as that person. The birthday code is checked inside
-  the page, so it is not real security either. If that ever matters, the personal links (below) are the safer way,
-  and `claim_profile` can simply be removed to go back to links only.
-* Personal links still work (`…/#pair=<secret>`, made by `npm run chat:links`, kept in `_private/`), and
-  *ⓘ → Devices* lists every device that has opened the chat.
-* iPhone Safari may clear a site's stored data if the site is not opened for about 7 days; then the moon shows the
-  two names again: tap yours and everything is there.
+**How the lock works.** The code is not checked in the page. The page sends it to the database (`dm_unlock`), which
+compares it with a salted bcrypt hash and opens a session for that one device. Every rule of the chat asks
+`current_profile()`, and that answers only while the session is open, so without the code the database gives out no
+message, file, live update or name, whatever is done to the page. (Migrations `20261217000000_dm_pin.sql` and
+`20261217010000_dm_pin_enforce.sql`; screen in `src/chat/gate.js`.)
+
+* **The session** lasts 15 minutes and is extended while the chat is on screen, at most 12 hours. Closing the chat, a
+  refresh, or leaving the page ends it. When it ends, the conversation leaves the page and the code screen returns.
+  A message still being sent then waits in the queue on the device and goes out after the code.
+* **Wrong tries:** the 5th in a row makes that device wait 1 minute, then 2, 5, 15 and 60. Twenty an hour from one
+  internet address, or sixty an hour in total, also make *new* devices wait; a device that opened the chat before is
+  not held up by that.
+* **The code and its hash are never in this repository** (it is public), in the site, in the console or in the
+  browser's storage. The hash is only in the table `dm_pins`, which no browser can read.
+* **To change the code**, run this in the Supabase SQL editor with the new six digits, then clear the editor:
+  `update public.dm_pins set pin_hash = extensions.crypt('NEW CODE', extensions.gen_salt('bf', 11)) where expires_at is null;`
+
+**Limits, plainly.**
+
+* *No HttpOnly cookie.* GitHub Pages serves files only and the database lives on another domain, so a login cookie
+  would be a third-party cookie, which iPhones block. Instead the browser keeps its invisible Supabase session in its
+  own storage, and that session opens nothing until the database has accepted the code.
+* A six-digit code is only as private as the people who know it. The waits above make guessing it take many months at best.
+* Links to photos and voice notes that were already opened keep working for up to one hour.
+* After the code, tapping a name is still not proof of who you are: both of you use the same code.
+
+**Devices.** Every browser signs itself in invisibly (Supabase anonymous sign-in); tapping a name links that browser to
+that person (`claim_profile`) and is remembered, and the database stamps every message with that person. *ⓘ → Switch
+profile* changes it. Personal links (`…/#pair=<secret>`, kept in `_private/`) still work, after the code. iPhone Safari
+may clear a site's stored data after about 7 days without a visit; then tap your name again and everything is there.
 
 ## What is stored, and where
 
@@ -61,15 +79,18 @@ Supabase's free plan has **no downloadable backups** and pauses a project after 
   passphrase in `~/Our Little Universe Backups/PASSPHRASE.txt`, and never deletes anything. If the Mac is asleep at
   21:30, it runs when the Mac wakes. Each run is logged in `backup-log.txt` there. Copy that whole folder to a USB
   drive or cloud drive now and then, so a copy exists off the Mac.
+  It cannot type the private code, so it has a key of its own (`CHAT_BACKUP_LINK` in `config.env` there, a pairing token
+  with purpose `backup`): the only thing that opens a session without the code. Keep that folder private.
 * **Restore:** `node restore.mjs "<backups>/data" restored` (with `CHAT_BACKUP_PASSPHRASE` set) gives a readable
   `chat.json`, every file as normal files, and `restore.sql`; `upload-media.mjs` puts files back. Steps are in the
   README of the private repository below.
 * **Optional, off for now:** the private repository **shaurya1234578-oss/our-little-universe-backup** can run the
   same backup every night on GitHub instead (so it does not depend on the Mac). It needs two repository secrets,
-  `CHAT_BACKUP_LINK` and `CHAT_BACKUP_PASSPHRASE`, and then *Actions → Chat backup → Enable workflow*.
+  `CHAT_BACKUP_LINK` (the Mac's backup key; a personal link no longer works here) and `CHAT_BACKUP_PASSPHRASE`, and then *Actions → Chat backup → Enable workflow*.
 * On a paid Supabase plan, daily backups (and point-in-time recovery as an add-on) are also available.
 
 ## Testing
 
-`?gallery=full` skips the code screen on `localhost` only. The end-to-end test used two separate browsers (Chrome,
+`?gallery=full` skips the *birthday* code screen on `localhost` only; nothing skips the chat's code. The preview without a
+database uses a made-up code, `246810`, which opens nothing on the live site. The end-to-end test used two separate browsers (Chrome,
 and Safari's engine at iPhone size), a third device and a stranger against the real project, plus direct API attacks.

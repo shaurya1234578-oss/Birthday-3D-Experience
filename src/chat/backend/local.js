@@ -22,9 +22,12 @@ function idb() {
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
 }
+/* the preview has no server, so its code screen is only for trying the look of it: a made-up code, never the real one */
+const PREVIEW_CODE = '246810';
 const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 
 export function createLocalBackend() {
+  let bad = 0, waitTill = 0, lockedCb = null;
   let db = null, me = null, chan = null, handlers = null, hb = 0;
   const tab = uid(), seen = new Map(), urls = new Map();
   const store = (n, mode = 'readonly') => db.transaction(n, mode).objectStore(n);
@@ -57,6 +60,20 @@ export function createLocalBackend() {
     async init() { db = await idb(); return true; },
     async profiles() { return Promise.all(PROFILES.map(p => getProfile(p.id))); },
     /* in the preview, choosing a profile is all it takes (this is not sign-in; the real backend asks for one) */
+    warm() {},
+    async unlock(pin) {
+      await new Promise(r => setTimeout(r, 350));
+      if (Date.now() < waitTill) return { ok: false, wait: Math.ceil((waitTill - Date.now()) / 1000) };
+      if (pin === PREVIEW_CODE) { bad = 0; return { ok: true }; }
+      bad++; if (bad >= 5) waitTill = Date.now() + 60e3;
+      return { ok: false, wait: bad >= 5 ? 60 : 0 };
+    },
+    async resume() { return null; },
+    async lock() { me = null; },
+    set onLocked(f) { lockedCb = f; },
+    expireNow() { if (lockedCb) lockedCb(); },
+    async stillOpen() { return true; },
+    async unread() { return null; },
     async identify(handle) { const p = PROFILES.find(x => x.handle === handle); me = await getProfile(p.id); return me; },
     get me() { return me; },
     async conversation() {
