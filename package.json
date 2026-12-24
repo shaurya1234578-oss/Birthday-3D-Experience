@@ -2,7 +2,7 @@
   "name": "birthday-3d-experience",
   "private": true,
   "version": "1.0.0",
-  "description": "Interactive birthday experience reconstructed from the supplied reference HTML.",
+  "description": "Interactive 3D birthday experience built with Three.js and Vite, with a private two-person chat.",
   "type": "module",
   "scripts": {
     "dev": "vite",

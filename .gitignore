@@ -38,7 +38,7 @@ coverage
 *.sln
 *.sw?
 
-# Test screenshots (qa/CHECKLIST.md is kept)
+# Local test screenshots and logs
 qa/*.jpg
 qa/*.png
 qa/visit*/
